@@ -1463,10 +1463,10 @@ async function advBuildPDF(id){
     doc.setFont("helvetica","normal"); doc.setFontSize(8.3); doc.setTextColor(95,105,120); doc.splitTextToSize(t[1],colW).forEach(ln=>{ doc.text(ln,x,yy); yy+=3.9; }); yy+=3.2;
     if(col) cyB=yy; else cyA=yy; });
   let ty2=Math.max(cyA,cyB)+2;
-  const by=Math.min(Math.max(ty2,250),258); doc.setFillColor(17,33,62); doc.roundedRect(L,by,R-L,28,2.5,2.5,"F");
-  doc.setTextColor(255,255,255); doc.setFont("helvetica","bold"); doc.setFontSize(12.5); doc.text("Thank you for partnering with StepStones Solutions",L+7,by+10);
-  doc.setFont("helvetica","normal"); doc.setFontSize(8.4); doc.setTextColor(170,190,220); doc.text("Software   \u00b7   Digital Marketing   \u00b7   Real Growth",L+7,by+16.5);
-  doc.setTextColor(220,230,245); doc.setFontSize(9); doc.text(CONTACT,L+7,by+22.5);
+  const by=Math.min(Math.max(ty2,246),254); const bh=30; doc.setFillColor(17,33,62); doc.roundedRect(L,by,R-L,bh,3,3,"F");
+  doc.setTextColor(255,255,255); doc.setFont("helvetica","bold"); doc.setFontSize(12.5); doc.text("Thank you for partnering with StepStones Solutions",L+9,by+12);
+  doc.setFont("helvetica","normal"); doc.setFontSize(8.6); doc.setTextColor(168,188,216); doc.text("Software      \u00b7      Digital Marketing      \u00b7      Real Growth",L+9,by+19);
+  doc.setTextColor(214,226,244); doc.setFontSize(9); doc.text(CONTACT,L+9,by+25.6);
   // ---- footers on all pages ----
   const np=doc.getNumberOfPages();
   for(let i=1;i<=np;i++){ doc.setPage(i); doc.setFont("helvetica","normal"); doc.setFontSize(7.6); doc.setTextColor(130,140,155);
