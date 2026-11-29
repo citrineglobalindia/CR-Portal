@@ -1437,14 +1437,14 @@ async function advBuildPDF(id){
   doc.setFont("helvetica","normal"); doc.setFontSize(7.4); doc.setTextColor(120,130,145);
   doc.text("* The reported reach total equals the sum of row-level reach. People may appear in multiple rows.",L,fy);
   doc.text("Source export generated "+new Date().toLocaleString("en-IN")+".",L,fy+4.5);
-  let _cy=fy+11;
+  let _chy=fy+11;
   if(lineImg||dnutImg){
-    if(_cy>214){ doc.addPage(); letterhead(); _cy=42; }
-    sec("Performance charts",_cy); _cy+=4;
-    if(lineImg){ try{ doc.addImage(lineImg,"PNG",L,_cy,118,49); }catch(_){ } }
-    if(dnutImg){ doc.setFont("helvetica","bold"); doc.setFontSize(8); doc.setTextColor(110,120,135); doc.text("Audience split",L+124,_cy-1); try{ doc.addImage(dnutImg,"PNG",L+124,_cy,52,52); }catch(_){ } }
-    _cy+=56;
-    if(agNote){ doc.setFont("helvetica","normal"); doc.setFontSize(7); doc.setTextColor(140,150,165); doc.text(agNote,L,_cy); }
+    if(_chy>214){ doc.addPage(); letterhead(); _chy=42; }
+    sec("Performance charts",_chy); _chy+=4;
+    if(lineImg){ try{ doc.addImage(lineImg,"PNG",L,_chy,118,49); }catch(_){ } }
+    if(dnutImg){ doc.setFont("helvetica","bold"); doc.setFontSize(8); doc.setTextColor(110,120,135); doc.text("Audience split",L+124,_chy-1); try{ doc.addImage(dnutImg,"PNG",L+124,_chy,52,52); }catch(_){ } }
+    _chy+=56;
+    if(agNote){ doc.setFont("helvetica","normal"); doc.setFontSize(7); doc.setTextColor(140,150,165); doc.text(agNote,L,_chy); }
   }
   // ================= PAGE 2 =================
   doc.addPage(); letterhead();
