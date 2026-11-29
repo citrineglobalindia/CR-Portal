@@ -1240,7 +1240,7 @@ function advRender(id){ const el=document.getElementById("cw-body"); if(!el)retu
   tree.forEach((c,ci)=>{ rows+=advRow(0,c,`advToggleCamp('${id}',${ci})`,true);
     if(c._open){ rows+= c._adsets==null?advMsg("Loading ad sets\u2026",1):(!c._adsets.length?advMsg("No ad sets.",1): c._adsets.map((as,si)=>{ let r=advRow(1,as,`advToggleSet('${id}',${ci},${si})`,true); if(as._open){ r+= as._ads==null?advMsg("Loading ads\u2026",2):(!as._ads.length?advMsg("No ads.",2): as._ads.map(ad=>advRow(2,ad,"",false)).join("")); } return r; }).join("")); }
   });
-  el.innerHTML=`<div class="adv-bar"><div class="adv-dates"><input type="date" class="inp" value="${ADV.from}" onchange="ADV.from=this.value"><span class="sub1">to</span><input type="date" class="inp" value="${ADV.until}" onchange="ADV.until=this.value"><button class="btn sm" onclick="advLoad('${id}')">Apply</button><span class="adv-presets"><a onclick="advPreset('${id}',7)">7d</a><a onclick="advPreset('${id}',30)">30d</a><a onclick="advPreset('${id}','month')">This month</a></span></div><label class="chk" style="margin:0"><input type="checkbox" ${ADV.active?'checked':''} onchange="ADV.active=this.checked;advLoad('${id}')"> Active only</label></div>
+  el.innerHTML=`<div class="adv-bar"><div class="adv-dates"><input type="date" class="inp" value="${ADV.from}" onchange="ADV.from=this.value"><span class="sub1">to</span><input type="date" class="inp" value="${ADV.until}" onchange="ADV.until=this.value"><button class="btn sm" onclick="advLoad('${id}')">Apply</button><span class="adv-presets"><a onclick="advPreset('${id}',0)">Today</a><a onclick="advPreset('${id}',7)">7d</a><a onclick="advPreset('${id}',30)">30d</a><a onclick="advPreset('${id}','month')">This month</a></span></div><label class="chk" style="margin:0"><input type="checkbox" ${ADV.active?'checked':''} onchange="ADV.active=this.checked;advLoad('${id}')"> Active only</label><button class="btn sm" style="margin-left:auto" onclick="advPDF('${id}')">\u2b07 Download PDF report</button></div>
    <div class="stat-row att-stats"><div class="stat"><div class="lbl">Spend</div><div class="val">${money(tSpend)}</div></div><div class="stat"><div class="lbl">Results</div><div class="val">${tRes}</div></div><div class="stat"><div class="lbl">Impressions</div><div class="val">${tImpr.toLocaleString('en-IN')}</div></div><div class="stat"><div class="lbl">Reach</div><div class="val">${tReach.toLocaleString('en-IN')}</div></div></div>
    <div class="card"><div class="tblwrap adv-scroll"><table class="tbl adv-tbl"><thead><tr><th>Campaign / Ad set / Ad</th><th>Status</th><th>Spend</th><th>Results</th><th>Cost/res</th><th>Impr.</th><th>Reach</th><th style="text-align:center">Charts</th></tr></thead><tbody>${ADV.loading?`<tr><td colspan="8" class="sub1" style="padding:22px;text-align:center">Loading from Meta\u2026</td></tr>`:(rows||`<tr><td colspan="8" class="sub1" style="padding:22px;text-align:center">No ${ADV.active?"active ":""}campaigns in this date range.</td></tr>`)}</tbody></table></div></div>`;
 }
@@ -1310,7 +1310,44 @@ async function advChart(id){
   if(pLabels.length){ doughnut("advf-plat",pLabels,pData,["#2563eb","#7c3aed","#22d3ee","#b4740f","#db2777"]); }
 }
 async function advLoad(id){ ADV.loading=true; ADV.tree=ADV.tree||[]; advRender(id); try{ const r=await callFn("meta-insights",{action:"campaigns",client_id:id,from:ADV.from,until:ADV.until,active_only:ADV.active}); ADV.tree=(r.items||[]).map(x=>({...x,_open:false,_adsets:null})); }catch(e){ ADV.tree=[]; toast(e.message||"Could not load campaigns",true); } ADV.loading=false; advRender(id); }
-function advPreset(id,p){ const t=new Date(); ADV.until=t.toISOString().slice(0,10); if(p==="month")ADV.from=new Date(t.getFullYear(),t.getMonth(),1).toISOString().slice(0,10); else ADV.from=new Date(Date.now()-p*864e5).toISOString().slice(0,10); advLoad(id); }
+function advPDF(id){
+  const tree=ADV.tree||[]; if(!tree.length){ toast("No campaigns to export for this range",true); return; }
+  const cli=(CW_CLIENT&&(CW_CLIENT.company||CW_CLIENT.full_name))||"Client";
+  const ind=(CW_CLIENT&&CW_CLIENT.industry)||""; const web=(CW_CLIENT&&CW_CLIENT.website)||"";
+  const tSpend=tree.reduce((a,c)=>a+Number(c.spend||0),0), tImpr=tree.reduce((a,c)=>a+Number(c.impressions||0),0), tReach=tree.reduce((a,c)=>a+Number(c.reach||0),0), tRes=tree.reduce((a,c)=>a+metaResult(c),0);
+  const dur=(()=>{ const a=new Date(ADV.from),b=new Date(ADV.until); const d=Math.round((b-a)/864e5)+1; return d<=1?"Daily report":(d<=7?"Weekly report":(d<=31?"Monthly report":"Performance report")); })();
+  const {jsPDF}=window.jspdf; const doc=new jsPDF();
+  const M=v=>"Rs. "+Number(v||0).toLocaleString("en-IN");
+  // header band
+  doc.setFillColor(11,18,32); doc.rect(0,0,210,30,"F");
+  doc.setTextColor(255,255,255); doc.setFont("helvetica","bold"); doc.setFontSize(16); doc.text("StepStones Solutions",14,13);
+  doc.setFont("helvetica","normal"); doc.setFontSize(9.5); doc.setTextColor(150,195,235); doc.text(dur+"  \u00b7  Meta Ads performance",14,21);
+  doc.setFont("helvetica","bold"); doc.setFontSize(12); doc.setTextColor(255,255,255); doc.text(cli,196,12,{align:"right"});
+  doc.setFont("helvetica","normal"); doc.setFontSize(9); doc.setTextColor(150,195,235);
+  doc.text(fmtD(ADV.from)+"  \u2013  "+fmtD(ADV.until),196,19,{align:"right"});
+  if(ind||web) doc.text([ind,web].filter(Boolean).join("  \u00b7  ").slice(0,60),196,25,{align:"right"});
+  // summary cards
+  let y=40; const cards=[["Spend",M(tSpend)],["Results",String(tRes)],["Cost / result",tRes?M(tSpend/tRes):"\u2014"],["Impressions",tImpr.toLocaleString("en-IN")],["Reach",tReach.toLocaleString("en-IN")]];
+  const cw=36.4, gap=2, x0=14;
+  cards.forEach((c,i)=>{ const x=x0+i*(cw+gap); doc.setFillColor(244,248,253); doc.roundedRect(x,y,cw,20,2,2,"F"); doc.setTextColor(110,125,145); doc.setFont("helvetica","normal"); doc.setFontSize(7.5); doc.text(c[0],x+3,y+6); doc.setTextColor(16,24,40); doc.setFont("helvetica","bold"); doc.setFontSize(11); doc.text(String(c[1]),x+3,y+14); });
+  y+=28;
+  // table (campaigns + loaded ad sets)
+  const body=[];
+  tree.forEach(c=>{ const r=metaResult(c); body.push([c.name||"Campaign",(c.status||"").toLowerCase(),M(c.spend),String(r),(c.spend&&r)?M(c.spend/r):"\u2014",Number(c.impressions||0).toLocaleString("en-IN"),Number(c.reach||0).toLocaleString("en-IN")]);
+    (c._adsets||[]).forEach(as=>{ const r2=metaResult(as); body.push(["   \u21b3 "+(as.name||"Ad set"),(as.status||"").toLowerCase(),M(as.spend),String(r2),(as.spend&&r2)?M(as.spend/r2):"\u2014",Number(as.impressions||0).toLocaleString("en-IN"),Number(as.reach||0).toLocaleString("en-IN")]); }); });
+  doc.autoTable({ startY:y, head:[["Campaign / Ad set","Status","Spend","Results","Cost/res","Impr.","Reach"]], body,
+    headStyles:{fillColor:[37,99,235],fontSize:8.5}, styles:{fontSize:8,cellPadding:2}, columnStyles:{0:{cellWidth:58}}, alternateRowStyles:{fillColor:[247,250,253]},
+    didParseCell:(d)=>{ if(d.section==="body"&&String(d.row.raw[0]).indexOf("\u21b3")===0){ d.cell.styles.textColor=[110,120,135]; d.cell.styles.fontSize=7.5; } } });
+  let fy=doc.lastAutoTable.finalY+10;
+  if(fy>280){ doc.addPage(); fy=20; }
+  doc.setDrawColor(230,235,242); doc.line(14,fy-4,196,fy-4);
+  doc.setFontSize(8); doc.setTextColor(120,130,145);
+  doc.text("Generated by StepStones Solutions \u00b7 "+new Date().toLocaleString("en-IN"),14,fy);
+  doc.text("Confidential \u2014 for "+cli,196,fy,{align:"right"});
+  doc.save("AdReport-"+cli.replace(/[^\w]+/g,"_").slice(0,28)+"-"+ADV.until+".pdf");
+  toast("PDF report downloaded");
+}
+function advPreset(id,p){ const t=new Date(); ADV.until=t.toISOString().slice(0,10); if(p==="month")ADV.from=new Date(t.getFullYear(),t.getMonth(),1).toISOString().slice(0,10); else if(p===0||p==="0")ADV.from=t.toISOString().slice(0,10); else ADV.from=new Date(Date.now()-p*864e5).toISOString().slice(0,10); advLoad(id); }
 async function advToggleCamp(id,ci){ const c=ADV.tree[ci]; if(!c)return; c._open=!c._open; advRender(id); if(c._open&&c._adsets==null){ try{ const r=await callFn("meta-insights",{action:"adsets",campaign_id:c.id,from:ADV.from,until:ADV.until,active_only:ADV.active,token_id:ADV.token_id}); c._adsets=(r.items||[]).map(x=>({...x,_open:false,_ads:null})); }catch(e){ c._adsets=[]; toast(e.message||"Failed",true); } advRender(id); } }
 async function advToggleSet(id,ci,si){ const as=ADV.tree[ci]&&ADV.tree[ci]._adsets&&ADV.tree[ci]._adsets[si]; if(!as)return; as._open=!as._open; advRender(id); if(as._open&&as._ads==null){ try{ const r=await callFn("meta-insights",{action:"ads",adset_id:as.id,from:ADV.from,until:ADV.until,active_only:ADV.active,token_id:ADV.token_id}); as._ads=(r.items||[]); }catch(e){ as._ads=[]; toast(e.message||"Failed",true); } advRender(id); } }
 async function metaRefreshClient(id){ toast("Syncing from Meta\u2026"); try{ const r=await callFn("meta-insights",{action:"refresh",client_id:id}); if(r.errors&&r.errors.length)toast(r.errors[0],true); else toast("Synced"); viewClientWorkspace($("#content"),id); }catch(e){ toast(e.message||"Sync failed",true); } }
