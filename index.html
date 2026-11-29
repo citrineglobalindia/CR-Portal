@@ -1342,7 +1342,7 @@ async function advBuildPDF(id){
   const dur=(()=>{ const a=new Date(ADV.from),b=new Date(ADV.until); const d=Math.round((b-a)/864e5)+1; return d<=1?"Daily report":(d<=7?"Weekly report":(d<=31?"Monthly report":"Performance report")); })();
   // logos
   let ssLogo=null, clLogo=null;
-  try{ ssLogo=await _svgToPng((typeof SSL_LOGO!=="undefined"?SSL_LOGO:"").replace("<svg ","<svg width=\"80\" height=\"80\" "),80,80); }catch(_){ }
+  ssLogo={data:SS_LOGO_DATA,w:SS_LOGO_W,h:SS_LOGO_H};
   try{ if(CW_CLIENT&&CW_CLIENT.logo_path){ clLogo=await _imgToPng(supaImg(CW_CLIENT.logo_path)); } }catch(_){ }
   // charts from cached insights
   let lineImg=null, dnutImg=null, agNote="";
