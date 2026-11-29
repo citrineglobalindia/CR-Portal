@@ -1240,7 +1240,7 @@ function advRender(id){ const el=document.getElementById("cw-body"); if(!el)retu
   tree.forEach((c,ci)=>{ rows+=advRow(0,c,`advToggleCamp('${id}',${ci})`,true);
     if(c._open){ rows+= c._adsets==null?advMsg("Loading ad sets\u2026",1):(!c._adsets.length?advMsg("No ad sets.",1): c._adsets.map((as,si)=>{ let r=advRow(1,as,`advToggleSet('${id}',${ci},${si})`,true); if(as._open){ r+= as._ads==null?advMsg("Loading ads\u2026",2):(!as._ads.length?advMsg("No ads.",2): as._ads.map(ad=>advRow(2,ad,"",false)).join("")); } return r; }).join("")); }
   });
-  el.innerHTML=`<div class="adv-bar"><div class="adv-dates"><input type="date" class="inp" value="${ADV.from}" onchange="ADV.from=this.value"><span class="sub1">to</span><input type="date" class="inp" value="${ADV.until}" onchange="ADV.until=this.value"><button class="btn sm" onclick="advLoad('${id}')">Apply</button><span class="adv-presets"><a onclick="advPreset('${id}',0)">Today</a><a onclick="advPreset('${id}',7)">7d</a><a onclick="advPreset('${id}',30)">30d</a><a onclick="advPreset('${id}','month')">This month</a></span></div><label class="chk" style="margin:0"><input type="checkbox" ${ADV.active?'checked':''} onchange="ADV.active=this.checked;advLoad('${id}')"> Active only</label><button class="btn sm" style="margin-left:auto" onclick="advPDF('${id}')">\u2b07 Download PDF report</button></div>
+  el.innerHTML=`<div class="adv-bar"><div class="adv-dates"><input type="date" class="inp" value="${ADV.from}" onchange="ADV.from=this.value"><span class="sub1">to</span><input type="date" class="inp" value="${ADV.until}" onchange="ADV.until=this.value"><button class="btn sm" onclick="advLoad('${id}')">Apply</button><span class="adv-presets"><a onclick="advPreset('${id}',0)">Today</a><a onclick="advPreset('${id}',7)">7d</a><a onclick="advPreset('${id}',30)">30d</a><a onclick="advPreset('${id}','month')">This month</a></span></div><label class="chk" style="margin:0"><input type="checkbox" ${ADV.active?'checked':''} onchange="ADV.active=this.checked;advLoad('${id}')"> Active only</label><span style="margin-left:auto;display:flex;gap:6px"><button class="btn ghost sm" onclick="advPreviewPDF('${id}')">\uD83D\uDC41 Preview</button><button class="btn sm" onclick="advPDF('${id}')">\u2b07 PDF</button></span></div>
    <div class="stat-row att-stats"><div class="stat"><div class="lbl">Spend</div><div class="val">${money(tSpend)}</div></div><div class="stat"><div class="lbl">Results</div><div class="val">${tRes}</div></div><div class="stat"><div class="lbl">Impressions</div><div class="val">${tImpr.toLocaleString('en-IN')}</div></div><div class="stat"><div class="lbl">Reach</div><div class="val">${tReach.toLocaleString('en-IN')}</div></div></div>
    <div class="card"><div class="tblwrap adv-scroll"><table class="tbl adv-tbl"><thead><tr><th>Campaign / Ad set / Ad</th><th>Status</th><th>Spend</th><th>Results</th><th>Cost/res</th><th>Impr.</th><th>Reach</th><th style="text-align:center">Charts</th></tr></thead><tbody>${ADV.loading?`<tr><td colspan="8" class="sub1" style="padding:22px;text-align:center">Loading from Meta\u2026</td></tr>`:(rows||`<tr><td colspan="8" class="sub1" style="padding:22px;text-align:center">No ${ADV.active?"active ":""}campaigns in this date range.</td></tr>`)}</tbody></table></div></div>`;
 }
@@ -1318,14 +1318,30 @@ async function advChartImg(cfg,w,h){
     setTimeout(()=>{ let url=null; try{ url=ch.toBase64Image("image/png",1); }catch(_){} ch.destroy(); cv.remove(); res(url); },80);
   }catch(_){ res(null); } });
 }
-async function advPDF(id){
-  const tree=ADV.tree||[]; if(!tree.length){ toast("No campaigns to export for this range",true); return; }
+function _svgToPng(svg,w,h){ return new Promise(res=>{ try{ const img=new Image(); const blob=new Blob([svg],{type:"image/svg+xml;charset=utf-8"}); const url=URL.createObjectURL(blob); img.onload=()=>{ const cv=document.createElement("canvas"); cv.width=w; cv.height=h; cv.getContext("2d").drawImage(img,0,0,w,h); URL.revokeObjectURL(url); let d=null; try{ d=cv.toDataURL("image/png"); }catch(_){ } res(d); }; img.onerror=()=>{ URL.revokeObjectURL(url); res(null); }; img.src=url; }catch(_){ res(null); } }); }
+function _imgToPng(url){ return new Promise(res=>{ if(!url)return res(null); const img=new Image(); img.crossOrigin="anonymous"; img.onload=()=>{ try{ const cv=document.createElement("canvas"); cv.width=img.naturalWidth||200; cv.height=img.naturalHeight||200; cv.getContext("2d").drawImage(img,0,0); res({data:cv.toDataURL("image/png"), w:cv.width, h:cv.height}); }catch(_){ res(null); } }; img.onerror=()=>res(null); img.src=url; }); }
+function pdfPreview(doc,filename){
+  let url; try{ url=doc.output("bloburl"); }catch(_){ doc.save(filename); return; }
+  let o=document.getElementById("pdfprev"); if(o)o.remove();
+  o=document.createElement("div"); o.id="pdfprev"; o.className="modal-bg"; o.style.zIndex="320";
+  o.innerHTML=`<div style="background:#fff;border-radius:14px;width:min(920px,96vw);height:92vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 30px 80px rgba(10,18,32,.4)"><div style="display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line)"><b style="flex:1">Report preview</b><button class="btn sm" id="pp-dl">\u2b07 Download</button><button class="btn ghost sm" id="pp-cl">Close</button></div><iframe src="${url}" style="flex:1;border:0;width:100%"></iframe></div>`;
+  document.body.appendChild(o);
+  document.getElementById("pp-dl").onclick=()=>doc.save(filename);
+  document.getElementById("pp-cl").onclick=()=>o.remove();
+  o.addEventListener("click",e=>{ if(e.target===o)o.remove(); });
+}
+async function advBuildPDF(id){
+  const tree=ADV.tree||[]; if(!tree.length){ toast("No campaigns to export for this range",true); return null; }
   toast("Building PDF report\u2026");
   const cli=(CW_CLIENT&&(CW_CLIENT.company||CW_CLIENT.full_name))||"Client";
   const ind=(CW_CLIENT&&CW_CLIENT.industry)||""; const web=(CW_CLIENT&&CW_CLIENT.website)||"";
   const tSpend=tree.reduce((a,c)=>a+Number(c.spend||0),0), tImpr=tree.reduce((a,c)=>a+Number(c.impressions||0),0), tReach=tree.reduce((a,c)=>a+Number(c.reach||0),0), tRes=tree.reduce((a,c)=>a+metaResult(c),0);
   const dur=(()=>{ const a=new Date(ADV.from),b=new Date(ADV.until); const d=Math.round((b-a)/864e5)+1; return d<=1?"Daily report":(d<=7?"Weekly report":(d<=31?"Monthly report":"Performance report")); })();
-  // charts from cached insights (latest synced)
+  // logos
+  let ssLogo=null, clLogo=null;
+  try{ ssLogo=await _svgToPng((typeof SSL_LOGO!=="undefined"?SSL_LOGO:"").replace("<svg ","<svg width=\"80\" height=\"80\" "),80,80); }catch(_){ }
+  try{ if(CW_CLIENT&&CW_CLIENT.logo_path){ clLogo=await _imgToPng(supaImg(CW_CLIENT.logo_path)); } }catch(_){ }
+  // charts from cached insights
   let lineImg=null, dnutImg=null, agNote="";
   try{
     const {data:ins}=await sb.from("cr_meta_insights").select("scope,data,date_from,date_to").eq("client_id",CW_CLIENT.id).in("scope",["daily","agegender"]);
@@ -1351,12 +1367,16 @@ async function advPDF(id){
   const {jsPDF}=window.jspdf; const doc=new jsPDF();
   const M=v=>"Rs. "+Number(v||0).toLocaleString("en-IN");
   doc.setFillColor(11,18,32); doc.rect(0,0,210,30,"F");
-  doc.setTextColor(255,255,255); doc.setFont("helvetica","bold"); doc.setFontSize(16); doc.text("StepStones Solutions",14,13);
-  doc.setFont("helvetica","normal"); doc.setFontSize(9.5); doc.setTextColor(150,195,235); doc.text(dur+"  \u00b7  Meta Ads performance",14,21);
-  doc.setFont("helvetica","bold"); doc.setFontSize(12); doc.setTextColor(255,255,255); doc.text(cli,196,12,{align:"right"});
+  if(ssLogo){ try{ doc.addImage(ssLogo,"PNG",14,7,15,15); }catch(_){ } }
+  const tx=ssLogo?33:14;
+  doc.setTextColor(255,255,255); doc.setFont("helvetica","bold"); doc.setFontSize(16); doc.text("StepStones Solutions",tx,14);
+  doc.setFont("helvetica","normal"); doc.setFontSize(9.5); doc.setTextColor(150,195,235); doc.text(dur+"  \u00b7  Meta Ads performance",tx,21);
+  const rx=clLogo?172:196;
+  if(clLogo){ try{ const ar=clLogo.w/clLogo.h; let lw=18,lh=18; if(ar>1){lh=18/ar;} else {lw=18*ar;} doc.addImage(clLogo.data,"PNG",196-lw,6,lw,lh); }catch(_){ } }
+  doc.setFont("helvetica","bold"); doc.setFontSize(12); doc.setTextColor(255,255,255); doc.text(cli,rx,12,{align:"right"});
   doc.setFont("helvetica","normal"); doc.setFontSize(9); doc.setTextColor(150,195,235);
-  doc.text(fmtD(ADV.from)+"  \u2013  "+fmtD(ADV.until),196,19,{align:"right"});
-  if(ind||web) doc.text([ind,web].filter(Boolean).join("  \u00b7  ").slice(0,60),196,25,{align:"right"});
+  doc.text(fmtD(ADV.from)+"  \u2013  "+fmtD(ADV.until),rx,19,{align:"right"});
+  if(ind||web) doc.text([ind,web].filter(Boolean).join("  \u00b7  ").slice(0,52),rx,25,{align:"right"});
   let y=40; const cards=[["Spend",M(tSpend)],["Results",String(tRes)],["Cost / result",tRes?M(tSpend/tRes):"\u2014"],["Impressions",tImpr.toLocaleString("en-IN")],["Reach",tReach.toLocaleString("en-IN")]];
   const cw=36.4, gap=2, x0=14;
   cards.forEach((c,i)=>{ const x=x0+i*(cw+gap); doc.setFillColor(244,248,253); doc.roundedRect(x,y,cw,20,2,2,"F"); doc.setTextColor(110,125,145); doc.setFont("helvetica","normal"); doc.setFontSize(7.5); doc.text(c[0],x+3,y+6); doc.setTextColor(16,24,40); doc.setFont("helvetica","bold"); doc.setFontSize(11); doc.text(String(c[1]),x+3,y+14); });
@@ -1364,7 +1384,7 @@ async function advPDF(id){
   if(lineImg||dnutImg){
     doc.setTextColor(16,24,40); doc.setFont("helvetica","bold"); doc.setFontSize(11); doc.text("Performance",14,y); y+=3;
     if(lineImg){ try{ doc.addImage(lineImg,"PNG",14,y,118,49); }catch(_){ } }
-    if(dnutImg){ try{ doc.addImage(dnutImg,"PNG",140,y,56,56); }catch(_){ } doc.setFontSize(8); doc.setTextColor(110,120,135); doc.text("Audience split",140,y-1); }
+    if(dnutImg){ doc.setFontSize(8); doc.setTextColor(110,120,135); doc.text("Audience split",140,y-1); try{ doc.addImage(dnutImg,"PNG",140,y,56,56); }catch(_){ } }
     y+=54;
     if(agNote){ doc.setFontSize(7); doc.setTextColor(140,150,165); doc.text(agNote,14,y); y+=5; }
   }
@@ -1380,9 +1400,11 @@ async function advPDF(id){
   doc.setFontSize(8); doc.setTextColor(120,130,145);
   doc.text("Generated by StepStones Solutions \u00b7 "+new Date().toLocaleString("en-IN"),14,fy);
   doc.text("Confidential \u2014 for "+cli,196,fy,{align:"right"});
-  doc.save("AdReport-"+cli.replace(/[^\w]+/g,"_").slice(0,28)+"-"+ADV.until+".pdf");
-  toast("PDF report downloaded");
+  const filename="AdReport-"+cli.replace(/[^\w]+/g,"_").slice(0,28)+"-"+ADV.until+".pdf";
+  return {doc,filename};
 }
+async function advPDF(id){ const r=await advBuildPDF(id); if(!r)return; r.doc.save(r.filename); toast("PDF report downloaded"); }
+async function advPreviewPDF(id){ const r=await advBuildPDF(id); if(!r)return; pdfPreview(r.doc,r.filename); }
 function advPreset(id,p){ const t=new Date(); ADV.until=t.toISOString().slice(0,10); if(p==="month")ADV.from=new Date(t.getFullYear(),t.getMonth(),1).toISOString().slice(0,10); else if(p===0||p==="0")ADV.from=t.toISOString().slice(0,10); else ADV.from=new Date(Date.now()-p*864e5).toISOString().slice(0,10); advLoad(id); }
 async function advToggleCamp(id,ci){ const c=ADV.tree[ci]; if(!c)return; c._open=!c._open; advRender(id); if(c._open&&c._adsets==null){ try{ const r=await callFn("meta-insights",{action:"adsets",campaign_id:c.id,from:ADV.from,until:ADV.until,active_only:ADV.active,token_id:ADV.token_id}); c._adsets=(r.items||[]).map(x=>({...x,_open:false,_ads:null})); }catch(e){ c._adsets=[]; toast(e.message||"Failed",true); } advRender(id); } }
 async function advToggleSet(id,ci,si){ const as=ADV.tree[ci]&&ADV.tree[ci]._adsets&&ADV.tree[ci]._adsets[si]; if(!as)return; as._open=!as._open; advRender(id); if(as._open&&as._ads==null){ try{ const r=await callFn("meta-insights",{action:"ads",adset_id:as.id,from:ADV.from,until:ADV.until,active_only:ADV.active,token_id:ADV.token_id}); as._ads=(r.items||[]); }catch(e){ as._ads=[]; toast(e.message||"Failed",true); } advRender(id); } }
