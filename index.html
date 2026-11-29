@@ -1383,17 +1383,29 @@ async function advBuildPDF(id){
     doc.setDrawColor(222,228,236); doc.setLineWidth(0.3); doc.line(L,28,R,28);
   }
   function sec(t,yy){ doc.setFillColor(37,99,235); doc.rect(L,yy-4,1.6,5,"F"); doc.setFont("helvetica","bold"); doc.setFontSize(12); doc.setTextColor(16,24,40); doc.text(t,L+4.5,yy); }
-  // ===== PAGE 1 HEADER: headline band + StepStones (left) + client (right) =====
+  // ===== PAGE 1 HEADER: headline + two-column letterhead =====
   doc.setFillColor(17,33,62); doc.rect(0,0,PW,16,"F");
   doc.setTextColor(255,255,255); doc.setFont("helvetica","bold"); doc.setFontSize(14); doc.text("META ADS PERFORMANCE REPORT",PW/2,10.6,{align:"center"});
-  if(ssLogo&&ssLogo.data){ try{ const ar=ssLogo.w/ssLogo.h; const lw=48, lh=lw/ar; doc.addImage(ssLogo.data,"JPEG",L,22,lw,lh); }catch(_){ } }
-  else { doc.setTextColor(16,24,40); doc.setFont("helvetica","bold"); doc.setFontSize(14); doc.text("StepStones Solutions",L,32); }
-  if(clLogo){ try{ const ar=clLogo.w/clLogo.h; let lw=26,lh=26; if(ar>1)lh=26/ar; else lw=26*ar; doc.addImage(clLogo.data,"PNG",R-lw,22,lw,lh); }catch(_){ } }
-  doc.setFont("helvetica","bold"); doc.setFontSize(12.5); doc.setTextColor(16,24,40); doc.text(String(cli),R,50,{align:"right"});
-  doc.setFillColor(244,247,251); doc.roundedRect(L,55,R-L,12,1.8,1.8,"F"); doc.setFillColor(37,99,235); doc.rect(L,55,1.5,12,"F");
-  doc.setFont("helvetica","bold"); doc.setFontSize(9.5); doc.setTextColor(30,40,56); doc.text(dur+"   ·   "+longD(ADV.from)+" to "+longD(ADV.until),L+4.5,62.5);
-  doc.setFont("helvetica","normal"); doc.setFontSize(8.6); doc.setTextColor(100,112,130); doc.text(([ind,web].filter(Boolean).join("   ·   ")||"Prepared for "+cli).slice(0,46),R-3,62.5,{align:"right"});
-  let sy=75;
+  // --- left: StepStones ---
+  if(ssLogo&&ssLogo.data){ try{ const ar=ssLogo.w/ssLogo.h; const lw=44, lh=lw/ar; doc.addImage(ssLogo.data,"JPEG",L,22,lw,lh); }catch(_){ } }
+  let ly=49;
+  doc.setFont("helvetica","bold"); doc.setFontSize(10); doc.setTextColor(16,24,40); doc.text("StepStones Solutions",L,ly); ly+=4.8;
+  doc.setFont("helvetica","normal"); doc.setFontSize(8); doc.setTextColor(110,120,135);
+  [ADDR1,ADDR2,"Email: contact@stepstones.in","Contact: +91 82960 38055"].forEach(t=>{ doc.text(t,L,ly); ly+=4.3; });
+  // --- right: client ---
+  const clAddr=(CW_CLIENT&&(CW_CLIENT.billing_address||CW_CLIENT.address))||""; const clEmail=(CW_CLIENT&&(CW_CLIENT.email||CW_CLIENT.contact_email))||""; const clPhone=(CW_CLIENT&&(CW_CLIENT.phone||CW_CLIENT.whatsapp))||"";
+  if(clLogo){ try{ const ar=clLogo.w/clLogo.h; let lw=28,lh=28; if(ar>1)lh=28/ar; else lw=28*ar; doc.addImage(clLogo.data,"PNG",R-lw,22,lw,lh); }catch(_){ } }
+  let ry=49;
+  doc.setFont("helvetica","bold"); doc.setFontSize(10); doc.setTextColor(16,24,40); doc.text(String(cli),R,ry,{align:"right"}); ry+=4.8;
+  doc.setFont("helvetica","normal"); doc.setFontSize(8); doc.setTextColor(110,120,135);
+  const rl=[]; if(ind)rl.push(ind); if(clAddr)rl.push(clAddr); if(clEmail)rl.push("Email: "+clEmail); if(clPhone)rl.push("Contact: "+clPhone); if(!rl.length&&web)rl.push(web);
+  rl.slice(0,4).forEach(t=>{ doc.text(String(t).slice(0,48),R,ry,{align:"right"}); ry+=4.3; });
+  // --- period strip ---
+  const _by=Math.max(ly,ry)+2;
+  doc.setDrawColor(226,233,242); doc.line(L,_by,R,_by);
+  doc.setFillColor(37,99,235); doc.rect(L,_by+2.5,1.5,6,"F");
+  doc.setFont("helvetica","bold"); doc.setFontSize(9.5); doc.setTextColor(30,40,56); doc.text(dur+"   ·   "+longD(ADV.from)+" to "+longD(ADV.until),L+4.5,_by+7.5);
+  let sy=_by+18;
   sec("Performance summary",sy);
   const mets=[["Ad spend","Rs. "+money2(tSpend)],["Results",String(tRes)],["Cost per result",tRes?"Rs. "+money2(tSpend/tRes):"—"],["Impressions",intf(tImpr)],["Reported reach*",intf(tReach)]];
   const _gap=3, _cw=((R-L)-_gap*4)/5, _cy=sy+4, _ch=21;
