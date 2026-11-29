@@ -1392,7 +1392,7 @@ async function advBuildPDF(id){
   doc.setFont("helvetica","bold"); doc.setFontSize(12.5); doc.setTextColor(16,24,40); doc.text(String(cli),R,50,{align:"right"});
   doc.setFillColor(244,247,251); doc.roundedRect(L,55,R-L,12,1.8,1.8,"F"); doc.setFillColor(37,99,235); doc.rect(L,55,1.5,12,"F");
   doc.setFont("helvetica","bold"); doc.setFontSize(9.5); doc.setTextColor(30,40,56); doc.text(dur+"   ·   "+longD(ADV.from)+" to "+longD(ADV.until),L+4.5,62.5);
-  doc.setFont("helvetica","normal"); doc.setFontSize(8.6); doc.setTextColor(100,112,130); doc.text(("Prepared for "+cli+(ind?"  ·  "+ind:"")+(web?"  ·  "+web:"")).slice(0,70),R-3,62.5,{align:"right"});
+  doc.setFont("helvetica","normal"); doc.setFontSize(8.6); doc.setTextColor(100,112,130); doc.text(([ind,web].filter(Boolean).join("   ·   ")||"Prepared for "+cli).slice(0,46),R-3,62.5,{align:"right"});
   let sy=75;
   sec("Performance summary",sy);
   const mets=[["Ad spend","Rs. "+money2(tSpend)],["Results",String(tRes)],["Cost per result",tRes?"Rs. "+money2(tSpend/tRes):"—"],["Impressions",intf(tImpr)],["Reported reach*",intf(tReach)]];
