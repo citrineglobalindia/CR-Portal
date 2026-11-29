@@ -1320,6 +1320,7 @@ async function advChartImg(cfg,w,h){
 }
 function _svgToPng(svg,w,h){ return new Promise(res=>{ try{ const img=new Image(); const blob=new Blob([svg],{type:"image/svg+xml;charset=utf-8"}); const url=URL.createObjectURL(blob); img.onload=()=>{ const cv=document.createElement("canvas"); cv.width=w; cv.height=h; cv.getContext("2d").drawImage(img,0,0,w,h); URL.revokeObjectURL(url); let d=null; try{ d=cv.toDataURL("image/png"); }catch(_){ } res(d); }; img.onerror=()=>{ URL.revokeObjectURL(url); res(null); }; img.src=url; }catch(_){ res(null); } }); }
 function _imgToPng(url){ return new Promise(res=>{ if(!url)return res(null); const img=new Image(); if(!/^data:/.test(url)) img.crossOrigin="anonymous"; img.onload=()=>{ try{ const cv=document.createElement("canvas"); cv.width=img.naturalWidth||200; cv.height=img.naturalHeight||200; cv.getContext("2d").drawImage(img,0,0); res({data:cv.toDataURL("image/png"), w:cv.width, h:cv.height}); }catch(_){ res(null); } }; img.onerror=()=>res(null); img.src=url; }); }
+function _imgToJpg(url){ return new Promise(res=>{ if(!url)return res(null); const img=new Image(); if(!/^data:/.test(url)) img.crossOrigin="anonymous"; img.onload=()=>{ try{ const cv=document.createElement("canvas"); cv.width=img.naturalWidth||200; cv.height=img.naturalHeight||200; const ctx=cv.getContext("2d"); ctx.fillStyle="#ffffff"; ctx.fillRect(0,0,cv.width,cv.height); ctx.drawImage(img,0,0); res({data:cv.toDataURL("image/jpeg",0.92), w:cv.width, h:cv.height}); }catch(_){ res(null); } }; img.onerror=()=>res(null); img.src=url; }); }
 function pdfPreview(doc,filename){
   let url; try{ url=doc.output("bloburl"); }catch(_){ doc.save(filename); return; }
   let o=document.getElementById("pdfprev"); if(o)o.remove();
@@ -1369,7 +1370,7 @@ async function advBuildPDF(id){
   const {jsPDF}=window.jspdf; const doc=new jsPDF();
   const M=v=>"Rs. "+Number(v||0).toLocaleString("en-IN");
   let _ssOK=false;
-  if(ssLogo&&ssLogo.data){ try{ const ar=ssLogo.w/ssLogo.h; const lw=52, lh=lw/ar; doc.addImage(ssLogo.data,"PNG",14,9,lw,lh); _ssOK=true; }catch(e){ console.warn("logo",e); } }
+  if(ssLogo&&ssLogo.data){ try{ const ar=ssLogo.w/ssLogo.h; const lw=52, lh=lw/ar; doc.addImage(ssLogo.data,"JPEG",14,9,lw,lh); _ssOK=true; }catch(e){ console.warn("logo",e); } }
   if(!_ssOK){ doc.setTextColor(11,18,32); doc.setFont("helvetica","bold"); doc.setFontSize(17); doc.text("StepStones Solutions",14,20); }
   let rx=196;
   if(clLogo){ try{ const ar=clLogo.w/clLogo.h; let lw=20,lh=20; if(ar>1){lh=20/ar;} else {lw=20*ar;} doc.addImage(clLogo.data,"PNG",196-lw,9,lw,lh); rx=196-lw-4; }catch(_){ } }
