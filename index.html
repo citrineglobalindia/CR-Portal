@@ -1405,7 +1405,8 @@ async function advBuildPDF(id){
   doc.setDrawColor(226,233,242); doc.line(L,_by,R,_by);
   doc.setFillColor(37,99,235); doc.rect(L,_by+2.5,1.5,6,"F");
   doc.setFont("helvetica","bold"); doc.setFontSize(9.5); doc.setTextColor(30,40,56); doc.text(dur+"   ·   "+longD(ADV.from)+" to "+longD(ADV.until),L+4.5,_by+7.5);
-  let sy=_by+18;
+  doc.setFont("helvetica","normal"); doc.setFontSize(8.6); doc.setTextColor(100,112,130); doc.text(("This "+dur.toLowerCase()+" summarises "+cli+"’s Meta ads performance from "+longD(ADV.from)+" to "+longD(ADV.until)+".").slice(0,118),L,_by+14);
+  let sy=_by+24;
   sec("Performance summary",sy);
   const mets=[["Ad spend","Rs. "+money2(tSpend)],["Results",String(tRes)],["Cost per result",tRes?"Rs. "+money2(tSpend/tRes):"—"],["Impressions",intf(tImpr)],["Reported reach*",intf(tReach)]];
   const _gap=3, _cw=((R-L)-_gap*4)/5, _cy=sy+4, _ch=21;
@@ -1436,17 +1437,19 @@ async function advBuildPDF(id){
   doc.setFont("helvetica","normal"); doc.setFontSize(7.4); doc.setTextColor(120,130,145);
   doc.text("* The reported reach total equals the sum of row-level reach. People may appear in multiple rows.",L,fy);
   doc.text("Source export generated "+new Date().toLocaleString("en-IN")+".",L,fy+4.5);
+  let _cy=fy+11;
+  if(lineImg||dnutImg){
+    if(_cy>214){ doc.addPage(); letterhead(); _cy=42; }
+    sec("Performance charts",_cy); _cy+=4;
+    if(lineImg){ try{ doc.addImage(lineImg,"PNG",L,_cy,118,49); }catch(_){ } }
+    if(dnutImg){ doc.setFont("helvetica","bold"); doc.setFontSize(8); doc.setTextColor(110,120,135); doc.text("Audience split",L+124,_cy-1); try{ doc.addImage(dnutImg,"PNG",L+124,_cy,52,52); }catch(_){ } }
+    _cy+=56;
+    if(agNote){ doc.setFont("helvetica","normal"); doc.setFontSize(7); doc.setTextColor(140,150,165); doc.text(agNote,L,_cy); }
+  }
   // ================= PAGE 2 =================
   doc.addPage(); letterhead();
   let py=40;
-  sec("Source charts and reporting terms",py); py+=7;
-  doc.setFont("helvetica","normal"); doc.setFontSize(8.6); doc.setTextColor(90,100,115);
-  if(agNote){ doc.text(agNote.replace("Charts reflect last sync","Charts reflect the export’s last sync range of").replace(" – "," to "),L,py); py+=4.6; }
-  doc.text("The chart range may differ from the reporting period on page 1.",L,py); py+=8;
-  if(lineImg){ try{ doc.addImage(lineImg,"PNG",L,py,118,49); }catch(_){ } }
-  if(dnutImg){ try{ doc.addImage(dnutImg,"PNG",L+124,py,52,52); }catch(_){ } }
-  if(lineImg||dnutImg) py+=58;
-  sec("Terms and conditions",py); py+=7;
+  sec("Reporting terms",py); py+=8;
   const terms=[
     ["Data source and timing","Figures reflect the Meta Ads data synced into the CRM. Later syncs or attribution updates may change them."],
     ["Definition of results","Results are reported as labelled by Meta. Confirm the event type in Ads Manager before treating these results as unique or qualified enquiries, bookings, or sales."],
