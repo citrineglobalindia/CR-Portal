@@ -1319,7 +1319,7 @@ async function advChartImg(cfg,w,h){
   }catch(_){ res(null); } });
 }
 function _svgToPng(svg,w,h){ return new Promise(res=>{ try{ const img=new Image(); const blob=new Blob([svg],{type:"image/svg+xml;charset=utf-8"}); const url=URL.createObjectURL(blob); img.onload=()=>{ const cv=document.createElement("canvas"); cv.width=w; cv.height=h; cv.getContext("2d").drawImage(img,0,0,w,h); URL.revokeObjectURL(url); let d=null; try{ d=cv.toDataURL("image/png"); }catch(_){ } res(d); }; img.onerror=()=>{ URL.revokeObjectURL(url); res(null); }; img.src=url; }catch(_){ res(null); } }); }
-function _imgToPng(url){ return new Promise(res=>{ if(!url)return res(null); const img=new Image(); img.crossOrigin="anonymous"; img.onload=()=>{ try{ const cv=document.createElement("canvas"); cv.width=img.naturalWidth||200; cv.height=img.naturalHeight||200; cv.getContext("2d").drawImage(img,0,0); res({data:cv.toDataURL("image/png"), w:cv.width, h:cv.height}); }catch(_){ res(null); } }; img.onerror=()=>res(null); img.src=url; }); }
+function _imgToPng(url){ return new Promise(res=>{ if(!url)return res(null); const img=new Image(); if(!/^data:/.test(url)) img.crossOrigin="anonymous"; img.onload=()=>{ try{ const cv=document.createElement("canvas"); cv.width=img.naturalWidth||200; cv.height=img.naturalHeight||200; cv.getContext("2d").drawImage(img,0,0); res({data:cv.toDataURL("image/png"), w:cv.width, h:cv.height}); }catch(_){ res(null); } }; img.onerror=()=>res(null); img.src=url; }); }
 function pdfPreview(doc,filename){
   let url; try{ url=doc.output("bloburl"); }catch(_){ doc.save(filename); return; }
   let o=document.getElementById("pdfprev"); if(o)o.remove();
