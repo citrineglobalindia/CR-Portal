@@ -1481,9 +1481,10 @@ async function advBuildPDF(id){
     if(col) cyB=yy; else cyA=yy; });
   let ty2=Math.max(cyA,cyB)+2;
   const by=Math.min(Math.max(ty2,246),254); const bh=30; doc.setFillColor(17,33,62); doc.roundedRect(L,by,R-L,bh,3,3,"F");
-  doc.setTextColor(255,255,255); doc.setFont("helvetica","bold"); doc.setFontSize(12.5); doc.text("Thank you for partnering with StepStones Solutions",L+9,by+12);
-  doc.setFont("helvetica","normal"); doc.setFontSize(8.6); doc.setTextColor(168,188,216); doc.text("Software      \u00b7      Digital Marketing      \u00b7      Real Growth",L+9,by+19);
-  doc.setTextColor(214,226,244); doc.setFontSize(9); doc.text(CONTACT,L+9,by+25.6);
+  const _cx=L+(R-L)/2;
+  doc.setTextColor(255,255,255); doc.setFont("helvetica","bold"); doc.setFontSize(12.5); doc.text("Thank you for partnering with StepStones Solutions",_cx,by+12,{align:"center"});
+  doc.setFont("helvetica","normal"); doc.setFontSize(8.6); doc.setTextColor(168,188,216); doc.text("Software      \u00b7      Digital Marketing      \u00b7      Real Growth",_cx,by+19,{align:"center"});
+  doc.setTextColor(214,226,244); doc.setFontSize(9); doc.text(CONTACT,_cx,by+25.6,{align:"center"});
   // ---- footers on all pages ----
   const np=doc.getNumberOfPages();
   for(let i=1;i<=np;i++){ doc.setPage(i); doc.setFont("helvetica","normal"); doc.setFontSize(7.6); doc.setTextColor(130,140,155);
