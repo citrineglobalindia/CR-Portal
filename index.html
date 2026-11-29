@@ -1345,13 +1345,24 @@ async function advBuildPDF(id){
   ssLogo={data:SS_LOGO_DATA,w:SS_LOGO_W,h:SS_LOGO_H};
   try{ if(CW_CLIENT&&CW_CLIENT.logo_path){ clLogo=await _imgToPng(supaImg(CW_CLIENT.logo_path)); } }catch(_){ }
   // charts from cached insights
-  let lineImg=null, dnutImg=null, agNote="";
+  let lineImg=null, dnutImg=null, agNote="", chartsLive=false;
   try{
-    const {data:ins}=await sb.from("cr_meta_insights").select("scope,data,date_from,date_to").eq("client_id",CW_CLIENT.id).in("scope",["daily","agegender"]);
-    const daily=((ins||[]).find(x=>x.scope==="daily")||{}).data||[];
-    const ag=((ins||[]).find(x=>x.scope==="agegender")||{}).data||[];
-    const drow=((ins||[]).find(x=>x.scope==="daily")||{});
-    if(drow&&drow.date_from) agNote="Charts reflect last sync: "+fmtD(drow.date_from)+" \u2013 "+fmtD(drow.date_to);
+    let daily=[], ag=[];
+    try{
+      const acct = CW_CLIENT.meta_ad_account ? (String(CW_CLIENT.meta_ad_account).startsWith("act_")?CW_CLIENT.meta_ad_account:"act_"+CW_CLIENT.meta_ad_account) : null;
+      if(acct){
+        const live = await callFn("meta-insights",{action:"entity_charts", id:acct, from:ADV.from, until:ADV.until, client_id:ADV.client_id, token_id:ADV.token_id});
+        daily = live.daily||[]; ag = live.agegender||[];
+        if(daily.length){ chartsLive=true; agNote="Charts for "+fmtD(ADV.from)+" \u2013 "+fmtD(ADV.until); }
+      }
+    }catch(_){ }
+    if(!daily.length){
+      const {data:ins}=await sb.from("cr_meta_insights").select("scope,data,date_from,date_to").eq("client_id",CW_CLIENT.id).in("scope",["daily","agegender"]);
+      daily=((ins||[]).find(x=>x.scope==="daily")||{}).data||[];
+      ag=((ins||[]).find(x=>x.scope==="agegender")||{}).data||[];
+      const drow=((ins||[]).find(x=>x.scope==="daily")||{});
+      if(drow&&drow.date_from) agNote="Charts reflect last sync: "+fmtD(drow.date_from)+" \u2013 "+fmtD(drow.date_to);
+    }
     if(daily.length){
       const labels=daily.map(x=>x.date_start?fmtD(x.date_start):""); const spendA=daily.map(x=>Number(x.spend||0)); const resA=daily.map(x=>metaResult(x));
       lineImg=await advChartImg({type:"line",data:{labels,datasets:[
@@ -1443,7 +1454,7 @@ async function advBuildPDF(id){
   doc.addPage(); letterhead();
   let py=40;
   sec("Performance & audience",py); py+=6;
-  if(agNote){ doc.setFont("helvetica","normal"); doc.setFontSize(8.6); doc.setTextColor(95,105,120); doc.text(agNote.replace("Charts reflect last sync","Source charts synced for").replace(" \u2013 "," to "),L,py); py+=4.4; doc.text("The chart range may differ from the reporting period on page 1.",L,py); py+=6; }
+  if(agNote){ doc.setFont("helvetica","normal"); doc.setFontSize(8.6); doc.setTextColor(95,105,120); doc.text(agNote.replace("Charts reflect last sync","Source charts synced for").replace("Charts for","Source charts for").replace(" \u2013 "," to "),L,py); py+=4.4; if(!chartsLive){ doc.text("The chart range may differ from the reporting period on page 1.",L,py); py+=4.4; } py+=2; }
   if(lineImg){ doc.setFillColor(238,244,254); doc.roundedRect(L,py,R-L,64,2.5,2.5,"F"); doc.setFont("helvetica","bold"); doc.setFontSize(10); doc.setTextColor(17,33,62); doc.text("Performance trend",L+5,py+8); try{ doc.addImage(lineImg,"PNG",L+5,py+11,(R-L)-10,48); }catch(_){ } py+=70; }
   if(dnutImg){ doc.setFillColor(238,244,254); doc.roundedRect(L,py,R-L,52,2.5,2.5,"F"); try{ doc.addImage(dnutImg,"PNG",L+6,py+4,44,44); }catch(_){ } doc.setFont("helvetica","bold"); doc.setFontSize(11); doc.setTextColor(17,33,62); doc.text("Audience split",L+62,py+14);
     const lg=[["Men",[124,58,237]],["Women",[34,211,238]],["Uncategorised",[148,163,184]]]; let lyy=py+22; doc.setFont("helvetica","normal"); doc.setFontSize(8.8);
