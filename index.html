@@ -1383,20 +1383,17 @@ async function advBuildPDF(id){
     doc.setDrawColor(222,228,236); doc.setLineWidth(0.3); doc.line(L,28,R,28);
   }
   function sec(t,yy){ doc.setFillColor(37,99,235); doc.rect(L,yy-4,1.6,5,"F"); doc.setFont("helvetica","bold"); doc.setFontSize(12); doc.setTextColor(16,24,40); doc.text(t,L+4.5,yy); }
-  letterhead();
-  // ---- title + prepared-for ----
-  let y=40;
-  doc.setTextColor(16,24,40); doc.setFont("helvetica","bold"); doc.setFontSize(16); doc.text(titleWord,L,y);
-  doc.setFont("helvetica","normal"); doc.setFontSize(11); doc.setTextColor(60,90,150); doc.text("Meta Ads Performance",L,y+6.5);
-  doc.setFontSize(9.5); doc.setTextColor(110,120,135); doc.text(longD(ADV.from)+" to "+longD(ADV.until),L,y+12);
-  let rx=R;
-  if(clLogo){ try{ const ar=clLogo.w/clLogo.h; let lw=20,lh=20; if(ar>1)lh=20/ar; else lw=20*ar; doc.addImage(clLogo.data,"PNG",R-lw,y-3,lw,lh); rx=R-lw-4; }catch(_){ } }
-  doc.setFont("helvetica","bold"); doc.setFontSize(7.5); doc.setTextColor(130,140,155); doc.text("PREPARED FOR",rx,y,{align:"right"});
-  doc.setFont("helvetica","bold"); doc.setFontSize(14); doc.setTextColor(16,24,40); doc.text(String(cli),rx,y+7,{align:"right"});
-  doc.setFont("helvetica","normal"); doc.setFontSize(9); doc.setTextColor(110,120,135); if(ind||web) doc.text([ind,web].filter(Boolean).join("  •  ").slice(0,48),rx,y+12,{align:"right"});
-  doc.setDrawColor(230,235,242); doc.line(L,y+17,R,y+17);
-  // ---- performance summary ----
-  let sy=y+26;
+  // ===== PAGE 1 HEADER: headline band + StepStones (left) + client (right) =====
+  doc.setFillColor(17,33,62); doc.rect(0,0,PW,16,"F");
+  doc.setTextColor(255,255,255); doc.setFont("helvetica","bold"); doc.setFontSize(14); doc.text("META ADS PERFORMANCE REPORT",PW/2,10.6,{align:"center"});
+  if(ssLogo&&ssLogo.data){ try{ const ar=ssLogo.w/ssLogo.h; const lw=48, lh=lw/ar; doc.addImage(ssLogo.data,"JPEG",L,22,lw,lh); }catch(_){ } }
+  else { doc.setTextColor(16,24,40); doc.setFont("helvetica","bold"); doc.setFontSize(14); doc.text("StepStones Solutions",L,32); }
+  if(clLogo){ try{ const ar=clLogo.w/clLogo.h; let lw=26,lh=26; if(ar>1)lh=26/ar; else lw=26*ar; doc.addImage(clLogo.data,"PNG",R-lw,22,lw,lh); }catch(_){ } }
+  doc.setFont("helvetica","bold"); doc.setFontSize(12.5); doc.setTextColor(16,24,40); doc.text(String(cli),R,50,{align:"right"});
+  doc.setFillColor(244,247,251); doc.roundedRect(L,55,R-L,12,1.8,1.8,"F"); doc.setFillColor(37,99,235); doc.rect(L,55,1.5,12,"F");
+  doc.setFont("helvetica","bold"); doc.setFontSize(9.5); doc.setTextColor(30,40,56); doc.text(dur+"   ·   "+longD(ADV.from)+" to "+longD(ADV.until),L+4.5,62.5);
+  doc.setFont("helvetica","normal"); doc.setFontSize(8.6); doc.setTextColor(100,112,130); doc.text(("Prepared for "+cli+(ind?"  ·  "+ind:"")+(web?"  ·  "+web:"")).slice(0,70),R-3,62.5,{align:"right"});
+  let sy=75;
   sec("Performance summary",sy);
   const mets=[["Ad spend","Rs. "+money2(tSpend)],["Results",String(tRes)],["Cost per result",tRes?"Rs. "+money2(tSpend/tRes):"—"],["Impressions",intf(tImpr)],["Reported reach*",intf(tReach)]];
   const _gap=3, _cw=((R-L)-_gap*4)/5, _cy=sy+4, _ch=21;
