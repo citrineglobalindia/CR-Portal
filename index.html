@@ -2612,13 +2612,25 @@ async function viewLeads(c){
   await leadLoad(); leadRender();
 }
 function leadView(v){ LEAD.view=v; leadRender(); }
-async function leadLoad(){ const {data}=await sb.from('cr_leads').select('*').order('created_at',{ascending:false}); LEAD.rows=data||[]; }
+async function leadLoad(){
+  const {data}=await sb.from('cr_leads').select('*').order('created_at',{ascending:false}); LEAD.rows=data||[];
+  try{
+    const cids=[...new Set(LEAD.rows.map(l=>l.client_id).filter(Boolean))];
+    let cmap={}; if(cids.length){ const {data:cs}=await sb.from('cr_profiles').select('id,company,full_name').in('id',cids); (cs||[]).forEach(c=>cmap[c.id]=c.company||c.full_name); }
+    const eids=[...new Set(LEAD.rows.map(l=>l.wa_enquiry_id).filter(Boolean))];
+    let emap={}; if(eids.length){ try{ const {data:es}=await sb.from('cr_wa_enquiries').select('id,attribution,ad_headline,ad_id,project_id').in('id',eids); (es||[]).forEach(e=>emap[e.id]=e); }catch(_){ } }
+    let pmap={}; const pids=[...new Set(Object.values(emap).map(e=>e.project_id).filter(Boolean))];
+    if(pids.length){ try{ const {data:ps}=await sb.from('cr_projects').select('id,name').in('id',pids); (ps||[]).forEach(p=>pmap[p.id]=p.name); }catch(_){ } }
+    LEAD.rows.forEach(l=>{ l._client=cmap[l.client_id]||null; const e=l.wa_enquiry_id?emap[l.wa_enquiry_id]:null; l._enq=e; l._proj=e&&e.project_id?pmap[e.project_id]:null; });
+  }catch(_){ }
+}
 function leadFiltered(){
   const dupes=LEAD.dupe?leadDupeIds():null;
   let rows=LEAD.rows.filter(l=>{
     if(LEAD.stage&&l.stage!==LEAD.stage)return false;
     if(LEAD.temp&&l.temp!==LEAD.temp)return false;
     if(LEAD.source&&(l.source||'')!==LEAD.source)return false;
+    if(LEAD.client&&(l._client||'')!==LEAD.client)return false;
     if(LEAD.need&&!leadNeedsAttn(l))return false;
     if(dupes&&!dupes.has(l.id))return false;
     if(LEAD.q){const q=LEAD.q.toLowerCase(); if(!((l.name||'')+' '+(l.phone||'')+' '+(l.email||'')+' '+(l.company||'')+' '+(l.city||'')).toLowerCase().includes(q))return false;}
@@ -2646,6 +2658,7 @@ function leadRender(){
   const filters=`<div class="lead-filt"><input class="inp" style="flex:1;min-width:220px" placeholder="Search name, phone, email, city…" value="${esc(LEAD.q)}" oninput="LEAD.q=this.value;leadRenderBody()">
     <select class="inp" style="max-width:150px" onchange="LEAD.stage=this.value;leadRenderBody()"><option value="">All stages</option>${LEAD_STAGES.map(s=>`<option value="${s[0]}" ${LEAD.stage===s[0]?'selected':''}>${s[1]}</option>`).join('')}</select>
     <select class="inp" style="max-width:140px" onchange="LEAD.source=this.value;leadRenderBody()"><option value="">All sources</option>${sources.map(s=>`<option ${LEAD.source===s?'selected':''}>${esc(s)}</option>`).join('')}</select>
+    <select class="inp" style="max-width:150px" onchange="LEAD.client=this.value;leadRenderBody()"><option value="">All clients</option>${[...new Set(LEAD.rows.map(l=>l._client).filter(Boolean))].sort().map(c=>`<option ${LEAD.client===c?'selected':''}>${esc(c)}</option>`).join('')}</select>
     <select class="inp" style="max-width:130px" onchange="LEAD.temp=this.value;leadRenderBody()"><option value="">Any temp</option><option value="hot" ${LEAD.temp==='hot'?'selected':''}>Hot</option><option value="warm" ${LEAD.temp==='warm'?'selected':''}>Warm</option><option value="cold" ${LEAD.temp==='cold'?'selected':''}>Cold</option></select>
     <select class="inp" style="max-width:130px" onchange="LEAD.sort=this.value;leadRenderBody()"><option value="newest" ${LEAD.sort==='newest'?'selected':''}>Newest</option><option value="oldest" ${LEAD.sort==='oldest'?'selected':''}>Oldest</option><option value="name" ${LEAD.sort==='name'?'selected':''}>Name</option><option value="value" ${LEAD.sort==='value'?'selected':''}>Value</option></select></div>`;
   b.innerHTML=stats+(LEAD.view==='pipeline'?'':filters)+`<div id="lead-inner"></div>`;
@@ -2660,7 +2673,7 @@ function leadRenderBody(){
   const chips=`<div class="lead-chips"><button class="lchip ${LEAD.need?'on':''}" onclick="LEAD.need=!LEAD.need;LEAD.dupe=false;leadRenderBody()">⚠ Needs attention ${needN}</button><button class="lchip ${LEAD.dupe?'on':''}" onclick="LEAD.dupe=!LEAD.dupe;LEAD.need=false;leadRenderBody()">⧉ Duplicates ${dupN}</button><button class="lchip ${LEAD.source==='WhatsApp'?'on':''}" onclick="LEAD.source=LEAD.source==='WhatsApp'?'':'WhatsApp';LEAD.need=false;LEAD.dupe=false;leadRenderBody()">💬 WhatsApp</button><span class="sub1" style="margin-left:auto">${rows.length} of ${LEAD.rows.length} leads</span></div>`;
   el.innerHTML=chips+`<div class="card"><table class="tbl"><thead><tr><th>Lead</th><th>Last contact</th><th>Company</th><th>Source</th><th>Stage</th><th>Owner</th><th>Follow-up</th><th style="text-align:right">Actions</th></tr></thead><tbody>
    ${rows.map(l=>`<tr class="rowlink ${leadNeedsAttn(l)?'attn':''}" onclick="leadDetail('${l.id}')"><td><div class="cell-lead"><span class="av2" style="background:${avatarColor(l.name||'')}">${initials(l.name||'?')}</span><div><b>${esc(l.name||'—')}</b> <span class="status ${tempCls(l.temp)}" style="font-size:10px;padding:1px 6px">${esc(l.temp||'warm')}</span><div class="sub1">${esc(leadMask(l.phone)||l.email||'')}${l.city?' · '+esc(l.city):''}</div></div></div></td>
-   <td>${leadDayChip(l)}</td><td>${esc(l.company||'—')}</td><td>${esc(l.source||'—')}</td><td><span class="status ${leadStageCls(l.stage)}">${leadStageLbl(l.stage)}</span></td><td>${esc(l.owner_name||'—')}</td><td>${l.next_follow_up?fmtD(l.next_follow_up):'<span class="sub1">—</span>'}</td>
+   <td>${leadDayChip(l)}</td><td>${esc(l.company||l._client||'—')}</td><td>${esc(l.source||'—')}${l._enq?(l._enq.attribution==='ad'?`<div class="sub1" style="color:#15803d">\uD83C\uDFAF ${esc(l._enq.ad_headline||('Ad '+(l._enq.ad_id||'')))}${l._proj?' \u00b7 '+esc(l._proj):''}</div>`:`<div class="sub1">Source unknown</div>`):''}</td><td><span class="status ${leadStageCls(l.stage)}">${leadStageLbl(l.stage)}</span></td><td>${esc(l.owner_name||'—')}</td><td>${l.next_follow_up?fmtD(l.next_follow_up):'<span class="sub1">—</span>'}</td>
    <td style="text-align:right" onclick="event.stopPropagation()">${l.phone?`<a class="ic-btn" href="tel:${telLink(l.phone)}" title="Call">📞</a> <a class="ic-btn" href="${waLink(l.phone)}" target="_blank" title="WhatsApp">💬</a>`:''} <a class="ic-btn" onclick="leadDetail('${l.id}')" title="Open">›</a></td></tr>`).join('')||`<tr><td colspan="8" style="text-align:center;padding:26px" class="sub1">No leads match. Add a lead or adjust filters.</td></tr>`}
    </tbody></table></div>`;
 }
