@@ -1368,8 +1368,9 @@ async function advBuildPDF(id){
   }catch(_){ }
   const {jsPDF}=window.jspdf; const doc=new jsPDF();
   const M=v=>"Rs. "+Number(v||0).toLocaleString("en-IN");
-  if(ssLogo&&ssLogo.data){ try{ const ar=ssLogo.w/ssLogo.h; const lw=52, lh=lw/ar; doc.addImage(ssLogo.data,"PNG",14,9,lw,lh); }catch(_){ } }
-  else { doc.setTextColor(11,18,32); doc.setFont("helvetica","bold"); doc.setFontSize(17); doc.text("StepStones Solutions",14,20); }
+  let _ssOK=false;
+  if(ssLogo&&ssLogo.data){ try{ const ar=ssLogo.w/ssLogo.h; const lw=52, lh=lw/ar; doc.addImage(ssLogo.data,"PNG",14,9,lw,lh); _ssOK=true; }catch(e){ console.warn("logo",e); } }
+  if(!_ssOK){ doc.setTextColor(11,18,32); doc.setFont("helvetica","bold"); doc.setFontSize(17); doc.text("StepStones Solutions",14,20); }
   let rx=196;
   if(clLogo){ try{ const ar=clLogo.w/clLogo.h; let lw=20,lh=20; if(ar>1){lh=20/ar;} else {lw=20*ar;} doc.addImage(clLogo.data,"PNG",196-lw,9,lw,lh); rx=196-lw-4; }catch(_){ } }
   doc.setTextColor(16,24,40); doc.setFont("helvetica","bold"); doc.setFontSize(13); doc.text(cli,rx,15,{align:"right"});
