@@ -1437,29 +1437,33 @@ async function advBuildPDF(id){
   doc.setFont("helvetica","normal"); doc.setFontSize(7.4); doc.setTextColor(120,130,145);
   doc.text("* The reported reach total equals the sum of row-level reach. People may appear in multiple rows.",L,fy);
   doc.text("Source export generated "+new Date().toLocaleString("en-IN")+".",L,fy+4.5);
-  let _chy=fy+11;
-  if(lineImg||dnutImg){
-    if(_chy>214){ doc.addPage(); letterhead(); _chy=42; }
-    sec("Performance charts",_chy); _chy+=4;
-    if(lineImg){ try{ doc.addImage(lineImg,"PNG",L,_chy,118,49); }catch(_){ } }
-    if(dnutImg){ doc.setFont("helvetica","bold"); doc.setFontSize(8); doc.setTextColor(110,120,135); doc.text("Audience split",L+124,_chy-1); try{ doc.addImage(dnutImg,"PNG",L+124,_chy,52,52); }catch(_){ } }
-    _chy+=56;
-    if(agNote){ doc.setFont("helvetica","normal"); doc.setFontSize(7); doc.setTextColor(140,150,165); doc.text(agNote,L,_chy); }
-  }
+
+
   // ================= PAGE 2 =================
   doc.addPage(); letterhead();
   let py=40;
-  sec("Reporting terms",py); py+=8;
+  sec("Performance & audience",py); py+=6;
+  if(agNote){ doc.setFont("helvetica","normal"); doc.setFontSize(8.6); doc.setTextColor(95,105,120); doc.text(agNote.replace("Charts reflect last sync","Source charts synced for").replace(" \u2013 "," to "),L,py); py+=4.4; doc.text("The chart range may differ from the reporting period on page 1.",L,py); py+=6; }
+  if(lineImg){ doc.setFillColor(238,244,254); doc.roundedRect(L,py,R-L,64,2.5,2.5,"F"); doc.setFont("helvetica","bold"); doc.setFontSize(10); doc.setTextColor(17,33,62); doc.text("Performance trend",L+5,py+8); try{ doc.addImage(lineImg,"PNG",L+5,py+11,(R-L)-10,48); }catch(_){ } py+=70; }
+  if(dnutImg){ doc.setFillColor(238,244,254); doc.roundedRect(L,py,R-L,52,2.5,2.5,"F"); try{ doc.addImage(dnutImg,"PNG",L+6,py+4,44,44); }catch(_){ } doc.setFont("helvetica","bold"); doc.setFontSize(11); doc.setTextColor(17,33,62); doc.text("Audience split",L+62,py+14);
+    const lg=[["Men",[124,58,237]],["Women",[34,211,238]],["Uncategorised",[148,163,184]]]; let lyy=py+22; doc.setFont("helvetica","normal"); doc.setFontSize(8.8);
+    lg.forEach(g=>{ doc.setFillColor(g[1][0],g[1][1],g[1][2]); doc.roundedRect(L+62,lyy-2.6,3.2,3.2,0.6,0.6,"F"); doc.setTextColor(80,92,110); doc.text(g[0],L+68,lyy); lyy+=6.2; });
+    py+=58; }
+  sec("Terms and conditions",py); py+=7;
   const terms=[
     ["Data source and timing","Figures reflect the Meta Ads data synced into the CRM. Later syncs or attribution updates may change them."],
-    ["Definition of results","Results are reported as labelled by Meta. Confirm the event type in Ads Manager before treating these results as unique or qualified enquiries, bookings, or sales."],
+    ["Definition of results","Results are reported as labelled by Meta. Confirm the event type in Ads Manager before treating them as unique or qualified enquiries, bookings, or sales."],
     ["Cost and reach","Cost per result is shown to two decimal places. Reported reach may include overlap across rows."],
     ["Report use","Use this report for campaign review. For billing and taxes, refer to the relevant invoices."],
     ["Confidentiality","This report is prepared for "+cli+". Share it externally only with permission."]
   ];
-  terms.forEach(t=>{ doc.setFont("helvetica","bold"); doc.setFontSize(9.5); doc.setTextColor(30,38,52); doc.text(t[0],L,py); py+=4.6;
-    doc.setFont("helvetica","normal"); doc.setFontSize(8.6); doc.setTextColor(90,100,115); const ls=doc.splitTextToSize(t[1],R-L); ls.forEach(ln=>{ doc.text(ln,L,py); py+=4.4; }); py+=2.5; });
-  const by=254; doc.setFillColor(17,33,62); doc.roundedRect(L,by,R-L,28,2.5,2.5,"F");
+  const colX=[L, L+(R-L)/2+3]; const colW=(R-L)/2-6; let cyA=py, cyB=py;
+  terms.forEach((t,i)=>{ const col=i%2; const x=col?colX[1]:colX[0]; let yy=col?cyB:cyA;
+    doc.setFont("helvetica","bold"); doc.setFontSize(9.3); doc.setTextColor(30,38,52); doc.text(t[0],x,yy); yy+=4.4;
+    doc.setFont("helvetica","normal"); doc.setFontSize(8.3); doc.setTextColor(95,105,120); doc.splitTextToSize(t[1],colW).forEach(ln=>{ doc.text(ln,x,yy); yy+=3.9; }); yy+=3.2;
+    if(col) cyB=yy; else cyA=yy; });
+  let ty2=Math.max(cyA,cyB)+2;
+  const by=Math.min(Math.max(ty2,250),258); doc.setFillColor(17,33,62); doc.roundedRect(L,by,R-L,28,2.5,2.5,"F");
   doc.setTextColor(255,255,255); doc.setFont("helvetica","bold"); doc.setFontSize(12.5); doc.text("Thank you for partnering with StepStones Solutions",L+7,by+10);
   doc.setFont("helvetica","normal"); doc.setFontSize(8.4); doc.setTextColor(170,190,220); doc.text("Software   \u00b7   Digital Marketing   \u00b7   Real Growth",L+7,by+16.5);
   doc.setTextColor(220,230,245); doc.setFontSize(9); doc.text(CONTACT,L+7,by+22.5);
