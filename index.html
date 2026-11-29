@@ -1389,13 +1389,28 @@ async function viewAdAnalytics(c){
   const totSpend=(clients||[]).reduce((t,cl)=>{const ov=byC[cl.id]&&byC[cl.id].data&&byC[cl.id].data[0];return t+(ov?Number(ov.spend||0):0);},0);
   const totRes=(clients||[]).reduce((t,cl)=>{const ov=byC[cl.id]&&byC[cl.id].data&&byC[cl.id].data[0];return t+(ov?metaResult(ov):0);},0);
   const linked=(clients||[]).filter(cl=>cl.meta_ad_account).length;
-  b.innerHTML=`<div class="stat-row att-stats"><div class="stat"><div class="lbl">Clients linked</div><div class="val">${linked}/${(clients||[]).length}</div></div><div class="stat"><div class="lbl">Total spend (30d)</div><div class="val">${money(totSpend)}</div></div><div class="stat"><div class="lbl">Total results</div><div class="val">${totRes}</div></div><div class="stat"><div class="lbl">Blended cost/result</div><div class="val">${totRes?money(totSpend/totRes):'\u2014'}</div></div></div>
+  b.innerHTML=`<div class="adv-bar" style="margin-bottom:14px"><div class="adv-presets" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span class="sub1" style="margin-right:4px">Period:</span><a class="lchip ${ADA.label==='Today'?'on':''}" onclick="adaPreset('today')">Today</a><a class="lchip ${ADA.label==='This week'?'on':''}" onclick="adaPreset('week')">This week</a><a class="lchip ${ADA.label==='This month'?'on':''}" onclick="adaPreset('month')">This month</a><a class="lchip ${ADA.label==='Last 3 months'?'on':''}" onclick="adaPreset('3m')">3 months</a></div><div style="display:flex;gap:6px;align-items:center;margin-left:auto"><input type="date" class="inp" style="max-width:150px" value="${ADA.from}" onchange="ADA.from=this.value;ADA.label='Custom'"><span class="sub1">to</span><input type="date" class="inp" style="max-width:150px" value="${ADA.until}" onchange="ADA.until=this.value;ADA.label='Custom'"><button class="btn sm" onclick="adaSync()">Apply</button></div></div>
+   <div class="stat-row att-stats"><div class="stat"><div class="lbl">Clients linked</div><div class="val">${linked}/${(clients||[]).length}</div></div><div class="stat"><div class="lbl">Total spend (${esc(ADA.label)})</div><div class="val">${money(totSpend)}</div></div><div class="stat"><div class="lbl">Total results</div><div class="val">${totRes}</div></div><div class="stat"><div class="lbl">Blended cost/result</div><div class="val">${totRes?money(totSpend/totRes):'\u2014'}</div></div></div>
    <div class="card"><table class="tbl"><thead><tr><th>Client</th><th>Ad account</th><th>Spend</th><th>Results</th><th>Cost/result</th><th>Impressions</th><th>Reach</th><th>Synced</th></tr></thead><tbody>${rows||`<tr><td colspan="8" class="sub1" style="text-align:center;padding:24px">No clients.</td></tr>`}</tbody></table></div>`;
 }
 async function metaSaveToken(){ const t=v("meta-tok"); const lbl=v("meta-tok-label"); if(!t){toast("Paste a token",true);return;} try{ await callFn("meta-insights",{action:"save_token",token:t,label:lbl||undefined}); toast("Token added"); viewAdAnalytics($("#content")); }catch(e){ toast(e.message||"Failed",true); } }
 async function metaTest(id){ try{ const r=await callFn("meta-insights",{action:"test",token_id:id}); toast("Connected as "+(r.name||"Meta")); }catch(e){ toast(e.message||"Test failed",true); } }
 async function metaDeleteToken(id,label){ if(!confirm('Remove token "'+label+'"? Clients using it will stop updating until re-mapped.'))return; try{ await callFn("meta-insights",{action:"delete_token",token_id:id}); toast("Token removed"); viewAdAnalytics($("#content")); }catch(e){ toast(e.message||"Failed",true); } }
 async function metaSyncClient(id){ toast("Syncing client from Meta\u2026"); try{ const r=await callFn("meta-insights",{action:"refresh",client_id:id}); if(r.errors&&r.errors.length)toast(r.errors[0],true); else toast("Synced"); viewAdAnalytics($("#content")); }catch(e){ toast(e.message||"Sync failed",true); } }
+let ADA={from:new Date(new Date().getFullYear(),new Date().getMonth(),1).toISOString().slice(0,10), until:new Date().toISOString().slice(0,10), label:"This month"};
+function adaPreset(kind){
+  const t=new Date(); const iso=d=>d.toISOString().slice(0,10);
+  if(kind==="today"){ ADA.from=iso(t); ADA.until=iso(t); ADA.label="Today"; }
+  else if(kind==="week"){ const d=new Date(t); const dow=(d.getDay()+6)%7; d.setDate(d.getDate()-dow); ADA.from=iso(d); ADA.until=iso(t); ADA.label="This week"; }
+  else if(kind==="month"){ ADA.from=iso(new Date(t.getFullYear(),t.getMonth(),1)); ADA.until=iso(t); ADA.label="This month"; }
+  else if(kind==="3m"){ const d=new Date(t); d.setMonth(d.getMonth()-3); ADA.from=iso(d); ADA.until=iso(t); ADA.label="Last 3 months"; }
+  adaSync();
+}
+async function adaSync(){
+  toast("Syncing "+(ADA.label||"range")+"\u2026 this can take a moment");
+  try{ const r=await callFn("meta-insights",{action:"refresh",from:ADA.from,until:ADA.until}); toast("Synced "+r.refreshed+" client(s)"+(r.errors&&r.errors.length?" \u00b7 "+r.errors.length+" error(s)":"")); viewAdAnalytics($("#content")); }
+  catch(e){ toast(e.message||"Sync failed",true); }
+}
 async function metaRefreshAll(){ toast("Syncing all clients\u2026 this can take a moment"); try{ const r=await callFn("meta-insights",{action:"refresh"}); toast("Synced "+r.refreshed+" client(s)"+(r.errors&&r.errors.length?" \u00b7 "+r.errors.length+" error(s)":"")); viewAdAnalytics($("#content")); }catch(e){ toast(e.message||"Sync failed",true); } }
 let _mapC={};
 function campLbl(cl){ const n=(cl.meta_campaign_ids||[]).length; if(!cl.meta_ad_account) return "No account \u2014 maps nothing yet"; return n?`<span style="color:#2563eb;font-weight:700">${n} campaign(s) selected</span> \u00b7 shared-account mode`:"All campaigns in this account"; }
