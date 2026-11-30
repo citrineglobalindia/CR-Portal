@@ -871,10 +871,10 @@ button{font-family:inherit;cursor:pointer}
 .cd2-tabs{display:inline-flex;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:4px;gap:4px;margin-bottom:16px}
 .cd2-tabs button{border:0;background:transparent;padding:8px 16px;border-radius:9px;font-weight:700;font-size:13px;color:var(--muted);cursor:pointer;display:inline-flex;align-items:center;gap:6px}
 .cd2-tabs button.on{background:#fff;color:var(--blue);box-shadow:0 1px 3px rgba(16,26,42,.1)}
-.pvphones{display:flex;gap:22px;justify-content:center;flex-wrap:wrap}
-.pvph-col{display:flex;flex-direction:column;align-items:center;gap:12px}
+.pvphones{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px;justify-items:center}
+.pvph-col{display:flex;flex-direction:column;align-items:center;gap:12px;width:100%}
 .pvph-ttl{display:inline-flex;align-items:center;gap:8px;font-weight:800;font-size:14px;background:var(--panel2);border:1px solid var(--line);padding:7px 16px;border-radius:999px}
-.devwrap{padding:7px;border-radius:40px;width:272px}
+.devwrap{padding:7px;border-radius:40px;width:100%;max-width:290px}
 .devwrap.ig{background:linear-gradient(160deg,#feda75,#fa7e1e,#d62976,#962fbf)}
 .devwrap.fb{background:linear-gradient(160deg,#5aa6ff,#1877F2)}
 .dev{background:#fff;border-radius:34px;overflow:hidden}
