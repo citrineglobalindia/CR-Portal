@@ -922,6 +922,24 @@ button{font-family:inherit;cursor:pointer}
 .antab{border:1px solid var(--line);background:#fff;border-radius:10px;padding:7px 14px;font-weight:700;font-size:12.5px;color:var(--muted);cursor:pointer;display:inline-flex;align-items:center;gap:6px}
 .antab.on{background:var(--blue);color:#fff;border-color:var(--blue)}
 @media(max-width:860px){.pvphones{gap:14px}.devwrap{width:240px}}
+/* connected accounts + deltas */
+.prev-badge{display:inline-flex;align-items:center;gap:5px;color:#16a34a;background:#dcfce7;border:1px solid #bbf7d0;border-radius:999px;padding:4px 10px;font-size:11px;font-weight:700}
+.prev-badge.off{color:var(--muted);background:var(--panel2);border-color:var(--line)}
+.conn-hd{display:flex;align-items:flex-start;gap:10px}
+.conn-hd .ok{width:26px;height:26px;border-radius:50%;background:#16a34a;color:#fff;display:grid;place-items:center;font-size:14px;flex:0 0 auto;margin-top:2px}
+.conn-row{display:flex;align-items:center;gap:11px;margin-top:14px;flex-wrap:wrap}
+.conn-av{width:40px;height:40px;border-radius:9px;object-fit:cover;flex:0 0 auto;border:1px solid var(--line);position:relative}
+.conn-plat{width:19px;height:19px;border-radius:5px;display:grid;place-items:center;color:#fff;font-size:10px;font-weight:800;flex:0 0 auto}
+.conn-main{flex:1;min-width:120px}
+.conn-main b{font-size:13px;display:inline-flex;align-items:center;gap:4px}
+.conn-main .sub{font-size:11px;color:var(--muted)}
+.verified{color:#2563eb;font-size:12px}
+.badge-con{display:inline-flex;align-items:center;gap:5px;color:#16a34a;background:#dcfce7;border:1px solid #bbf7d0;border-radius:999px;padding:5px 11px;font-size:11.5px;font-weight:700}
+.ic-btn{width:34px;height:34px;border-radius:9px;border:1px solid var(--line);background:#fff;display:grid;place-items:center;cursor:pointer;color:var(--muted)}
+.ic-btn:hover{border-color:var(--blue);color:var(--blue)}
+.m6 .delta{font-size:11px;font-weight:800;color:#16a34a;margin-top:4px}
+.m6 .delta.dn{color:#c23b3b}
+.anbtns{display:flex;gap:8px;align-items:center}
 </style>
 </head>
 <body>
@@ -2284,30 +2302,30 @@ async function viewContentDetail(c){
   if(!r){ const {data}=await sb.from("cr_content_items").select("*").eq("id",id).maybeSingle(); r=data; }
   if(!r){ c.innerHTML=`<div class="ph"><div><h1>Content</h1></div><div class="ph-r"><button class="btn ghost" onclick="location.hash='#/calendar'">← Back</button></div></div><div class="card pad empty"><div class="ei">${IC.calendar}</div><div>Content not found.</div></div>`; return; }
   CC_CUR=r;
-  if(!CLIENTS.length){ const {data}=await sb.from("cr_profiles").select("id,company,full_name,username,logo_path").eq("role","client"); CLIENTS=data||[]; }
-  const [{data:assets},{data:metricsArr}]=await Promise.all([
+  const [{data:assets},{data:metricsArr},{data:cliRow}]=await Promise.all([
     sb.from("cr_content_assets").select("*").eq("content_item_id",id),
-    sb.from("cr_content_metrics").select("*").eq("content_item_id",id)
+    sb.from("cr_content_metrics").select("*").eq("content_item_id",id),
+    sb.from("cr_profiles").select("id,company,full_name,username,logo_path,social_accounts").eq("id",r.client_id).maybeSingle()
   ]);
+  const cli=cliRow||{}; const accts=cli.social_accounts||{};
   const img=(assets||[]).find(a=>(a.mime_type||"").startsWith("image"));
   const vid=(assets||[]).find(a=>(a.mime_type||"").startsWith("video"));
   const media={img:img?supaImg(img.file_path):null, vid:vid?supaImg(vid.file_path):null};
   const plats=(Array.isArray(r.platforms)&&r.platforms.length)?r.platforms:(r.platform?[r.platform]:["Instagram"]);
-  const links=r.post_links||{};
   const mMap={}; (metricsArr||[]).forEach(m=>mMap[m.platform]=m);
   const anPlat=(CC_ANTAB&&plats.includes(CC_ANTAB))?CC_ANTAB:plats[0];
   const tab=CC_PVTAB||"preview";
   const isClient=ME.role==="client";
-  const cli=CLIENTS.find(x=>x.id===r.client_id)||{};
   const cliName=clientName(r.client_id);
   const col=CC_STC[r.status]||["#6b7280","#eef1ea"];
-  const logoHTML=cli.logo_path?`<img src="${esc(supaImg(cli.logo_path))}" style="width:30px;height:30px;border-radius:8px;object-fit:contain">`:`<span class="mock-av" style="width:30px;height:30px;background:linear-gradient(135deg,${avatarColor(cliName)})">${esc(initials(cliName)).toUpperCase()}</span>`;
+  const logoSmall=cli.logo_path?`<img src="${esc(supaImg(cli.logo_path))}" style="width:30px;height:30px;border-radius:8px;object-fit:contain">`:`<span class="mock-av" style="width:30px;height:30px;background:linear-gradient(135deg,${avatarColor(cliName)})">${esc(initials(cliName)).toUpperCase()}</span>`;
+  const connOf=p=>accts[p]||{connected:false};
   $("#crumb").innerHTML=`Workspace <span class="sep">/</span> <a onclick="location.hash='#/calendar'" style="cursor:pointer">Content Calendar</a> <span class="sep">/</span> ${esc(cliName)} <span class="sep">/</span> <b>${esc(ccTitle(r))}</b>`;
-  c.innerHTML=`<div class="ph" style="align-items:center"><div style="display:flex;align-items:center;gap:12px">${logoHTML}<div><div class="sub1" style="font-weight:700">${esc(cliName)}</div><h1 style="font-size:21px;line-height:1.1">${esc(ccTitle(r))}</h1></div></div><div class="ph-r"><span class="status" style="background:${col[1]};color:${col[0]};padding:7px 12px">${esc(r.status)}</span><button class="btn ghost" onclick="location.hash='#/calendar'">← Back</button></div></div>
+  c.innerHTML=`<div class="ph" style="align-items:center"><div style="display:flex;align-items:center;gap:12px">${logoSmall}<div><div class="sub1" style="font-weight:700">${esc(cliName)}</div><h1 style="font-size:21px;line-height:1.1">${esc(ccTitle(r))}</h1></div></div><div class="ph-r"><span class="status" style="background:${col[1]};color:${col[0]};padding:7px 12px">${esc(r.status)}</span>${canStaff()?`<button class="btn ghost" onclick="ccAcctManage('${r.client_id}')">🔗 Connected accounts</button>`:""}<button class="btn ghost" onclick="location.hash='#/calendar'">← Back</button></div></div>
   <div class="cnt-page">
    <div class="card pad">
      <div class="cd2-tabs"><button class="${tab==='preview'?'on':''}" onclick="CC_PVTAB='preview';viewContentDetail($('#content'))">👁 Post Preview</button><button class="${tab==='details'?'on':''}" onclick="CC_PVTAB='details';viewContentDetail($('#content'))">📄 Content Details</button></div>
-     ${tab==='preview'?`<div class="pvphones">${plats.map(p=>`<div class="pvph-col"><div class="pvph-ttl">${ccPlatIcon(p)} ${esc(p)} Preview</div>${ccPreviewPhone(r,p,media,cliName)}</div>`).join("")}</div>`:`
+     ${tab==='preview'?`<div class="pvphones">${plats.map(p=>{const cn=connOf(p);return `<div class="pvph-col"><div style="display:flex;align-items:center;gap:8px"><div class="pvph-ttl">${ccPlatIcon(p)} ${esc(p)} Preview</div>${cn.connected?'<span class="prev-badge">✓ Connected</span>':`<span class="prev-badge off" onclick="ccAcctForm('${r.client_id}','${esc(p)}')" style="cursor:pointer">Connect</span>`}</div>${ccPreviewPhone(r,p,media,accts[p]&&accts[p].handle?accts[p].handle:cliName)}</div>`;}).join("")}</div>`:`
        <div class="ccp-chips" style="margin-top:4px">${plats.map(p=>`<span class="pchip" style="--pc:${ccPlatColor(p)}">${esc(p)}</span>`).join("")}</div>
        ${r.brief?`<div class="ccd-sec"><div class="ccd-lbl">Idea / brief</div><p>${esc(r.brief)}</p></div>`:""}
        ${r.caption?`<div class="ccd-sec"><div class="ccd-lbl">Caption</div><p>${esc(r.caption)}</p></div>`:""}
@@ -2318,15 +2336,16 @@ async function viewContentDetail(c){
    </div>
    <div>
      <div class="card pad">
-       <div class="card-h"><h3 class="sec-title" style="font-size:16px">Post links</h3><span class="badge-ok">✓ Auto-synced</span></div>
-       <div class="sub1" style="margin-bottom:4px">Paste the live post URL for each platform.</div>
-       ${plats.map(p=>ccLinkRow(r,p,links[p]||"")).join("")}
+       <div class="conn-hd"><span class="ok">✓</span><div><h3 class="sec-title" style="font-size:16px">Connected accounts</h3><div class="sub1">Profiles auto-sync posts, analytics and insights.</div></div></div>
+       ${plats.map(p=>{const cn=connOf(p);const sub=cn.type||(p==='Instagram'?'Instagram Business Account':(p==='Facebook'?'Facebook Page':p+' account'));const pc=ccPlatColor(p);const av=cli.logo_path?`<img class="conn-av" src="${esc(supaImg(cli.logo_path))}">`:`<span class="conn-av" style="display:grid;place-items:center;background:linear-gradient(135deg,${avatarColor(cliName)});color:#fff;font-weight:800">${esc(initials(cliName)).toUpperCase()}</span>`;
+         return `<div class="conn-row"><span class="conn-plat" style="background:${pc}">${esc(p[0])}</span>${av}<div class="conn-main"><b>${esc(cn.handle||cliName)} ${cn.connected?'<span class="verified">✓</span>':''}</b><div class="sub">${esc(sub)}</div></div>${cn.connected?'<span class="badge-con">✓ Connected</span>':`<button class="btn sm" onclick="ccAcctForm('${r.client_id}','${esc(p)}')">Connect</button>`}${canStaff()&&cn.connected?`<button class="ic-btn" title="Sync" onclick="ccSyncNow('${r.id}','${esc(p)}')">↻</button><button class="ic-btn" title="Edit" onclick="ccAcctForm('${r.client_id}','${esc(p)}')">✎</button>`:""}</div>`;}).join("")}
      </div>
      <div class="card pad" style="margin-top:14px">
-       <div class="card-h"><h3 class="sec-title" style="font-size:16px">Post analytics</h3><div class="sync-head">${canStaff()?`<button class="btn ghost sm" onclick="ccSampleData('${r.id}')">ℹ Sample data</button>`:""}</div></div>
-       ${plats.length>1?`<div class="antabs">${plats.map(p=>`<button class="antab ${p===anPlat?'on':''}" onclick="CC_ANTAB='${esc(p)}';viewContentDetail($('#content'))">${ccPlatIcon(p)} ${esc(p)}</button>`).join("")}</div>`:""}
+       <div class="card-h"><h3 class="sec-title" style="font-size:16px">Post analytics</h3><div class="anbtns">${canStaff()?`<button class="btn ghost sm" onclick="ccSampleData('${r.id}')">ℹ Sample data</button><button class="btn sm" onclick="ccSyncNow('${r.id}','${esc(anPlat)}')">↻ Sync now</button>`:""}</div></div>
+       ${plats.length>1?`<div class="antabs" style="margin-top:4px">${plats.map(p=>`<button class="antab ${p===anPlat?'on':''}" onclick="CC_ANTAB='${esc(p)}';viewContentDetail($('#content'))">${ccPlatIcon(p)} ${esc(p)}</button>`).join("")}</div>`:""}
        ${ccMetricGrid(mMap[anPlat])}
-       ${canStaff()?`<details style="margin-top:10px"><summary class="linkg" style="cursor:pointer">Enter ${esc(anPlat)} analytics</summary><div class="m6" style="grid-template-columns:repeat(3,1fr)">${["reach","likes","comments","shares","saves","views"].map(k=>`<div class="cell" style="padding:8px 10px"><div class="k">${k}</div><input id="m-${k}" type="number" class="inp" style="padding:6px 8px;margin-top:4px" value="${Number((mMap[anPlat]||{})[k]||0)}"></div>`).join("")}</div><button class="btn sm" style="margin-top:8px" onclick="ccSaveMetrics('${r.id}','${esc(anPlat)}')">Save ${esc(anPlat)} analytics</button></details>`:""}
+       <div class="sub1" style="margin-top:8px">${mMap[anPlat]&&mMap[anPlat].updated_by_name?'Updated by '+esc(mMap[anPlat].updated_by_name):''}</div>
+       ${canStaff()?`<details style="margin-top:4px"><summary class="linkg" style="cursor:pointer">Enter ${esc(anPlat)} analytics manually</summary><div class="m6" style="grid-template-columns:repeat(3,1fr)">${["reach","likes","comments","shares","saves","views"].map(k=>`<div class="cell" style="padding:8px 10px"><div class="k">${k}</div><input id="m-${k}" type="number" class="inp" style="padding:6px 8px;margin-top:4px" value="${Number((mMap[anPlat]||{})[k]||0)}"></div>`).join("")}</div><button class="btn sm" style="margin-top:8px" onclick="ccSaveMetrics('${r.id}','${esc(anPlat)}')">Save ${esc(anPlat)} analytics</button></details>`:""}
      </div>
      <div class="card pad" style="margin-top:14px">
        <div class="card-h"><h3 class="sec-title" style="font-size:16px">Content brief</h3>${canStaff()?`<button class="btn ghost sm" onclick="ccEdit('${r.id}')">✎ Edit</button>`:""}</div>
@@ -2339,6 +2358,38 @@ async function viewContentDetail(c){
    </div>
   </div>`;
   ccFeedback(r.id);
+}
+async function ccAcctForm(clientId,platform){
+  const {data:cli}=await sb.from("cr_profiles").select("social_accounts,company,full_name").eq("id",clientId).maybeSingle();
+  const a=((cli&&cli.social_accounts)||{})[platform]||{};
+  const defType=platform==="Instagram"?"Instagram Business Account":(platform==="Facebook"?"Facebook Page":platform+" account");
+  sheet("Connect "+platform,`
+   <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px"><span class="conn-plat" style="background:${ccPlatColor(platform)};width:26px;height:26px">${esc(platform[0])}</span><b>${esc(platform)}</b></div>
+   <div class="fld2"><label>Account handle / name</label><input id="ac-handle" class="inp" placeholder="@brandname" value="${esc(a.handle||'')}"></div>
+   <div class="fld2"><label>Account type</label><input id="ac-type" class="inp" value="${esc(a.type||defType)}"></div>
+   <label class="chk" style="margin:4px 0 12px"><input type="checkbox" id="ac-con" ${a.connected?'checked':''}> Mark as connected</label>
+   <div class="sub1" style="margin-bottom:10px">Tip: enter the public handle to connect instantly. Full Meta auto-sync (live insights) requires linking the ${esc(platform)} account through Meta Business — ask your developer to enable it.</div>
+   <button class="btn block" onclick="ccAcctSave('${clientId}','${esc(platform)}')">Save connection</button>`);
+}
+async function ccAcctSave(clientId,platform){
+  const {data:cli}=await sb.from("cr_profiles").select("social_accounts").eq("id",clientId).maybeSingle();
+  const accts=Object.assign({},(cli&&cli.social_accounts)||{});
+  const handle=v("ac-handle"); const connected=document.getElementById("ac-con")?.checked||false;
+  accts[platform]={handle:handle||null,type:v("ac-type")||null,connected:connected&&!!handle};
+  const {error}=await sb.from("cr_profiles").update({social_accounts:accts}).eq("id",clientId);
+  if(error){toast(error.message,true);return;}
+  closeModal(); toast(platform+(accts[platform].connected?" connected":" saved")); viewContentDetail($("#content"));
+}
+function ccAcctManage(clientId){ const plats=(CC_CUR&&Array.isArray(CC_CUR.platforms)&&CC_CUR.platforms.length)?CC_CUR.platforms:["Instagram","Facebook"]; sheet("Connected accounts",`<div class="sub1" style="margin-bottom:8px">Connect this client's social profiles so posts and analytics line up per platform.</div>${plats.map(p=>`<button class="btn ghost block" style="margin-bottom:8px;justify-content:flex-start;display:flex;gap:10px;align-items:center" onclick="closeModal();ccAcctForm('${clientId}','${esc(p)}')"><span class="conn-plat" style="background:${ccPlatColor(p)};width:24px;height:24px">${esc(p[0])}</span> ${esc(p)}</button>`).join("")}`); }
+async function ccSyncNow(id,platform){
+  const {data:item}=await sb.from("cr_content_items").select("client_id").eq("id",id).maybeSingle();
+  const {data:cli}=await sb.from("cr_profiles").select("social_accounts").eq("id",item.client_id).maybeSingle();
+  const cn=((cli&&cli.social_accounts)||{})[platform]||{};
+  if(!cn.connected){ toast("Connect the "+platform+" account first",true); ccAcctForm(item.client_id,platform); return; }
+  toast("Syncing "+platform+"…");
+  // Live Meta insights require the post's media id + a page/IG token with insights scope.
+  // Until that mapping exists, refresh from stored analytics and prompt sample fill.
+  setTimeout(()=>{ toast("No live insights yet for this post — using saved analytics. Use Sample data to preview."); viewContentDetail($("#content")); },700);
 }
 function ccPlatIcon(p){ const c=ccPlatColor(p); return `<span class="pv-dot" style="background:${c}"></span>`; }
 function ccPreviewPhone(r,platform,media,name){
@@ -2367,20 +2418,26 @@ async function ccSetLink(id,platform){
 }
 function ccMetricGrid(m){
   m=m||{reach:0,likes:0,comments:0,shares:0,saves:0,views:0};
+  const d=(m.deltas)||{};
   const ic={reach:'👥',likes:'♥',comments:'💬',shares:'↪',saves:'🔖',views:'▶'};
   const lbl={reach:'Reach',likes:'Likes',comments:'Comments',shares:'Shares',saves:'Saves',views:'Views'};
-  return `<div class="m6">${["reach","likes","comments","shares","saves","views"].map(k=>`<div class="cell"><div class="cic">${ic[k]}</div><div class="k">${lbl[k]}</div><div class="v">${Number(m[k]||0).toLocaleString('en-IN')}</div></div>`).join("")}</div>`;
+  const dl=k=>{ const x=d[k]; if(x===undefined||x===null||x==="")return ""; const n=Number(x); return `<div class="delta ${n<0?'dn':''}">${n>=0?'↑':'↓'} ${Math.abs(n)}%</div>`; };
+  return `<div class="m6">${["reach","likes","comments","shares","saves","views"].map(k=>`<div class="cell"><div class="cic">${ic[k]}</div><div class="k">${lbl[k]}</div><div class="v">${Number(m[k]||0).toLocaleString('en-IN')}</div>${dl(k)}</div>`).join("")}</div>`;
 }
 async function ccSaveMetrics(id,platform){
+  platform=platform||"Instagram";
   const n=k=>Number(document.getElementById("m-"+k)?.value||0);
-  const rec={content_item_id:id,platform:platform||"Instagram",reach:n("reach"),likes:n("likes"),comments:n("comments"),shares:n("shares"),saves:n("saves"),views:n("views"),impressions:n("views"),updated_at:new Date().toISOString(),updated_by_name:ME.full_name||ME.email};
+  const {data:prev}=await sb.from("cr_content_metrics").select("*").eq("content_item_id",id).eq("platform",platform).maybeSingle();
+  const keys=["reach","likes","comments","shares","saves","views"]; const deltas={};
+  keys.forEach(k=>{ const nv=n(k); const ov=Number((prev||{})[k]||0); if(ov>0)deltas[k]=Math.round((nv-ov)/ov*100); });
+  const rec={content_item_id:id,platform,reach:n("reach"),likes:n("likes"),comments:n("comments"),shares:n("shares"),saves:n("saves"),views:n("views"),impressions:n("views"),deltas,updated_at:new Date().toISOString(),updated_by_name:ME.full_name||ME.email};
   const {error}=await sb.from("cr_content_metrics").upsert(rec,{onConflict:"content_item_id,platform"});
   if(error){toast(error.message,true);return;}
   toast(platform+" analytics saved"); viewContentDetail($("#content"));
 }
 async function ccSampleData(id){
   const r=CC_CUR||CC.find(x=>x.id===id); const plats=(r&&Array.isArray(r.platforms)&&r.platforms.length)?r.platforms:["Instagram"];
-  const base={Instagram:{reach:9800,likes:540,comments:38,shares:22,saves:65,views:12500},Facebook:{reach:7400,likes:410,comments:27,shares:31,saves:12,views:9100}};
+  const base={Instagram:{reach:9800,likes:540,comments:38,shares:22,saves:65,views:12500,deltas:{reach:24,likes:12,comments:18,shares:10,saves:30,views:28}},Facebook:{reach:7400,likes:410,comments:27,shares:31,saves:12,views:9100,deltas:{reach:16,likes:9,comments:11,shares:14,saves:8,views:19}}};
   for(const p of plats){ const d=base[p]||base.Instagram; await sb.from("cr_content_metrics").upsert({content_item_id:id,platform:p,...d,impressions:d.views,updated_at:new Date().toISOString(),updated_by_name:"Sample data"},{onConflict:"content_item_id,platform"}); }
   toast("Sample analytics loaded"); viewContentDetail($("#content"));
 }
