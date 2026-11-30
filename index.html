@@ -867,6 +867,61 @@ button{font-family:inherit;cursor:pointer}
 .pv-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
 .pv-col-h{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:800;color:var(--pc);margin-bottom:8px;text-transform:uppercase;letter-spacing:.3px}
 .pv-dot{width:9px;height:9px;border-radius:50%;display:inline-block}
+/* ===== content detail v2 (phone previews) ===== */
+.cd2-tabs{display:inline-flex;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:4px;gap:4px;margin-bottom:16px}
+.cd2-tabs button{border:0;background:transparent;padding:8px 16px;border-radius:9px;font-weight:700;font-size:13px;color:var(--muted);cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.cd2-tabs button.on{background:#fff;color:var(--blue);box-shadow:0 1px 3px rgba(16,26,42,.1)}
+.pvphones{display:flex;gap:22px;justify-content:center;flex-wrap:wrap}
+.pvph-col{display:flex;flex-direction:column;align-items:center;gap:12px}
+.pvph-ttl{display:inline-flex;align-items:center;gap:8px;font-weight:800;font-size:14px;background:var(--panel2);border:1px solid var(--line);padding:7px 16px;border-radius:999px}
+.devwrap{padding:7px;border-radius:40px;width:272px}
+.devwrap.ig{background:linear-gradient(160deg,#feda75,#fa7e1e,#d62976,#962fbf)}
+.devwrap.fb{background:linear-gradient(160deg,#5aa6ff,#1877F2)}
+.dev{background:#fff;border-radius:34px;overflow:hidden}
+.dev-st{display:flex;justify-content:space-between;align-items:center;padding:9px 18px 3px;font-size:12px;font-weight:800}
+.dev-st .sig{letter-spacing:1px}
+.igh{display:flex;align-items:center;justify-content:space-between;padding:6px 12px 8px;border-bottom:1px solid #f0f0f0}
+.igh .logo{font-family:"Segoe Script","Snell Roundhand",cursive;font-size:20px;font-weight:600}
+.igh .ic{font-size:15px;letter-spacing:4px}
+.poh{display:flex;align-items:center;gap:8px;padding:8px 12px}
+.poh .av{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;font-size:11px;flex:0 0 auto}
+.poh b{font-size:12.5px}
+.poh .more{margin-left:auto;color:#888;font-weight:800}
+.pomedia{width:100%;aspect-ratio:1/1;object-fit:cover;background:#eef1ea;display:block}
+.pomedia.fb{aspect-ratio:1/1}
+.pomph{width:100%;aspect-ratio:1/1;display:grid;place-items:center;background:linear-gradient(135deg,#e8f1fe,#d3e4fd)}
+.pomph svg{width:44px;height:44px;opacity:.5}
+.igacts{display:flex;align-items:center;gap:15px;padding:9px 12px 5px;font-size:19px}
+.igacts .bk{margin-left:auto}
+.iglikes{padding:0 12px;font-weight:700;font-size:12.5px}
+.igcap{padding:4px 12px 8px;font-size:12px;line-height:1.45}
+.igcap b{font-weight:700}
+.ignav{display:flex;justify-content:space-between;padding:9px 18px;font-size:16px;border-top:1px solid #f0f0f0;color:#222}
+.fbh{display:flex;align-items:center;justify-content:space-between;padding:7px 12px 9px;border-bottom:1px solid #f0f0f0}
+.fbh .logo{color:#1877F2;font-weight:800;font-size:19px;letter-spacing:-.5px}
+.fbh .ic{color:#050505;font-size:14px;letter-spacing:4px}
+.fbtxt{padding:8px 12px;font-size:12.5px;line-height:1.45}
+.fbreact{display:flex;align-items:center;gap:6px;padding:8px 12px;font-size:12px;color:#65676b;border-bottom:1px solid #f0f0f0}
+.fbreact .r{margin-left:auto}
+.fbbar{display:flex;justify-content:space-around;padding:8px 6px;color:#65676b;font-size:12.5px;font-weight:600}
+/* post links */
+.lnk-row{display:flex;align-items:center;gap:12px;margin-top:14px;flex-wrap:wrap}
+.lnk-ic{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;color:#fff;font-weight:800;flex:0 0 auto}
+.lnk-url{flex:1;min-width:180px;position:relative}
+.lnk-url input{padding-right:34px}
+.lnk-url .ext{position:absolute;right:10px;top:50%;transform:translateY(-50%);color:var(--muted)}
+.badge-ok{display:inline-flex;align-items:center;gap:5px;color:#16a34a;background:#dcfce7;border:1px solid #bbf7d0;border-radius:999px;padding:5px 11px;font-size:11.5px;font-weight:700}
+.badge-off{display:inline-flex;align-items:center;gap:5px;color:var(--muted);background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:5px 11px;font-size:11.5px;font-weight:700}
+.sync-head{display:flex;align-items:center;gap:8px}
+.m6{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
+.m6 .cell{border:1px solid var(--line);border-radius:14px;padding:13px 14px;background:#fff}
+.m6 .cic{width:30px;height:30px;border-radius:9px;background:var(--panel2);display:grid;place-items:center;color:var(--blue);margin-bottom:9px}
+.m6 .k{font-size:10.5px;color:var(--muted);font-weight:800;text-transform:uppercase;letter-spacing:.3px}
+.m6 .v{font-size:21px;font-weight:800;margin-top:1px}
+.antabs{display:inline-flex;gap:6px}
+.antab{border:1px solid var(--line);background:#fff;border-radius:10px;padding:7px 14px;font-weight:700;font-size:12.5px;color:var(--muted);cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.antab.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+@media(max-width:860px){.pvphones{gap:14px}.devwrap{width:240px}}
 </style>
 </head>
 <body>
@@ -2224,119 +2279,112 @@ let CC_CUR=null;
 function ccReopen(){ if(route()==="content"){ viewContentDetail($("#content")); } else { ccRender(); } }
 async function viewContentDetail(c){
   c=c||$("#content"); const id=routeParts()[1]; if(!id){ location.hash="#/calendar"; return; }
-  c.innerHTML=`<div class="psub" style="padding:20px">Loading\u2026</div>`;
+  c.innerHTML=`<div class="psub" style="padding:20px">Loading…</div>`;
   let r=(CC||[]).find(x=>x.id===id);
   if(!r){ const {data}=await sb.from("cr_content_items").select("*").eq("id",id).maybeSingle(); r=data; }
-  if(!r){ c.innerHTML=`<div class="ph"><div><h1>Content</h1></div><div class="ph-r"><button class="btn ghost" onclick="location.hash='#/calendar'">\u2190 Back</button></div></div><div class="card pad empty"><div class="ei">${IC.calendar}</div><div>Content not found.</div></div>`; return; }
+  if(!r){ c.innerHTML=`<div class="ph"><div><h1>Content</h1></div><div class="ph-r"><button class="btn ghost" onclick="location.hash='#/calendar'">← Back</button></div></div><div class="card pad empty"><div class="ei">${IC.calendar}</div><div>Content not found.</div></div>`; return; }
   CC_CUR=r;
-  if(!CLIENTS.length){ const {data}=await sb.from("cr_profiles").select("id,company,full_name,username").eq("role","client"); CLIENTS=data||[]; }
-  const [{data:assets},{data:metric}]=await Promise.all([
+  if(!CLIENTS.length){ const {data}=await sb.from("cr_profiles").select("id,company,full_name,username,logo_path").eq("role","client"); CLIENTS=data||[]; }
+  const [{data:assets},{data:metricsArr}]=await Promise.all([
     sb.from("cr_content_assets").select("*").eq("content_item_id",id),
-    sb.from("cr_content_metrics").select("*").eq("content_item_id",id).maybeSingle()
+    sb.from("cr_content_metrics").select("*").eq("content_item_id",id)
   ]);
-  const col=CC_STC[r.status]||["#6b7280","#eef1ea"];
   const img=(assets||[]).find(a=>(a.mime_type||"").startsWith("image"));
   const vid=(assets||[]).find(a=>(a.mime_type||"").startsWith("video"));
   const media={img:img?supaImg(img.file_path):null, vid:vid?supaImg(vid.file_path):null};
-  const plats=(Array.isArray(r.platforms)&&r.platforms.length)?r.platforms:(r.platform?[r.platform]:[]);
-  const pvPlat=(CC_PVPLAT&&plats.includes(CC_PVPLAT))?CC_PVPLAT:(plats[0]||"Instagram");
+  const plats=(Array.isArray(r.platforms)&&r.platforms.length)?r.platforms:(r.platform?[r.platform]:["Instagram"]);
+  const links=r.post_links||{};
+  const mMap={}; (metricsArr||[]).forEach(m=>mMap[m.platform]=m);
+  const anPlat=(CC_ANTAB&&plats.includes(CC_ANTAB))?CC_ANTAB:plats[0];
+  const tab=CC_PVTAB||"preview";
   const isClient=ME.role==="client";
-  const posted=r.status==="Published";
-  $("#crumb").innerHTML=`Workspace <span class="sep">/</span> <a onclick="location.hash='#/calendar'" style="cursor:pointer">Content Calendar</a> <span class="sep">/</span> <b>${esc(ccTitle(r))}</b>`;
-  c.innerHTML=`<div class="ph"><div class="ph-ic">${IC.calendar}</div><div><h1 style="font-size:22px">${esc(ccTitle(r))}</h1><div class="psub">${esc(clientName(r.client_id))} \u00b7 ${esc(r.content_type||"Content")} \u00b7 ${r.planned_at?fmtDT(r.planned_at):"Unscheduled"}</div></div><div class="ph-r"><span class="status" style="background:${col[1]};color:${col[0]};padding:7px 12px">${esc(r.status)}</span><button class="btn ghost" onclick="location.hash='#/calendar'">\u2190 Back to calendar</button></div></div>
+  const cli=CLIENTS.find(x=>x.id===r.client_id)||{};
+  const cliName=clientName(r.client_id);
+  const col=CC_STC[r.status]||["#6b7280","#eef1ea"];
+  const logoHTML=cli.logo_path?`<img src="${esc(supaImg(cli.logo_path))}" style="width:30px;height:30px;border-radius:8px;object-fit:contain">`:`<span class="mock-av" style="width:30px;height:30px;background:linear-gradient(135deg,${avatarColor(cliName)})">${esc(initials(cliName)).toUpperCase()}</span>`;
+  $("#crumb").innerHTML=`Workspace <span class="sep">/</span> <a onclick="location.hash='#/calendar'" style="cursor:pointer">Content Calendar</a> <span class="sep">/</span> ${esc(cliName)} <span class="sep">/</span> <b>${esc(ccTitle(r))}</b>`;
+  c.innerHTML=`<div class="ph" style="align-items:center"><div style="display:flex;align-items:center;gap:12px">${logoHTML}<div><div class="sub1" style="font-weight:700">${esc(cliName)}</div><h1 style="font-size:21px;line-height:1.1">${esc(ccTitle(r))}</h1></div></div><div class="ph-r"><span class="status" style="background:${col[1]};color:${col[0]};padding:7px 12px">${esc(r.status)}</span><button class="btn ghost" onclick="location.hash='#/calendar'">← Back</button></div></div>
   <div class="cnt-page">
    <div class="card pad">
-     <div class="ccd-lbl">Platform preview</div>
-     <div class="pv-grid">${(plats.length?plats:["Instagram"]).map(p=>`<div class="pv-col"><div class="pv-col-h" style="--pc:${ccPlatColor(p)}"><span class="pv-dot" style="background:${ccPlatColor(p)}"></span>${esc(p)}</div>${ccPreviewCard(r,p,media)}</div>`).join("")}</div>
-     ${(assets||[]).length?`<div class="btnrow" style="margin-top:10px;flex-wrap:wrap;justify-content:center">${assets.map(a=>`<a class="btn ghost sm" href="${esc(supaImg(a.file_path))}" download="${esc(a.file_name||'creative')}" target="_blank">\u2b07 ${esc((a.file_name||'file').slice(0,22))}</a>`).join("")}</div>`:`<div class="sub1" style="text-align:center;margin-top:8px">No creative uploaded yet.</div>`}
-     ${canStaff()?`<button class="btn ghost block" style="margin-top:8px" onclick="ccUpload('${r.id}')">\u2b06 Upload / replace creative</button>`:""}
-   </div>
-   <div>
-     <div class="card pad">
-       <div class="ccp-chips" style="margin-top:0">${plats.map(p=>`<span class="pchip" style="--pc:${ccPlatColor(p)}">${esc(p)}</span>`).join("")||'<span class="sub1">No platform set</span>'}</div>
+     <div class="cd2-tabs"><button class="${tab==='preview'?'on':''}" onclick="CC_PVTAB='preview';viewContentDetail($('#content'))">👁 Post Preview</button><button class="${tab==='details'?'on':''}" onclick="CC_PVTAB='details';viewContentDetail($('#content'))">📄 Content Details</button></div>
+     ${tab==='preview'?`<div class="pvphones">${plats.map(p=>`<div class="pvph-col"><div class="pvph-ttl">${ccPlatIcon(p)} ${esc(p)} Preview</div>${ccPreviewPhone(r,p,media,cliName)}</div>`).join("")}</div>`:`
+       <div class="ccp-chips" style="margin-top:4px">${plats.map(p=>`<span class="pchip" style="--pc:${ccPlatColor(p)}">${esc(p)}</span>`).join("")}</div>
        ${r.brief?`<div class="ccd-sec"><div class="ccd-lbl">Idea / brief</div><p>${esc(r.brief)}</p></div>`:""}
        ${r.caption?`<div class="ccd-sec"><div class="ccd-lbl">Caption</div><p>${esc(r.caption)}</p></div>`:""}
        ${r.hashtags?`<div class="ccd-sec"><div class="ccd-lbl">Hashtags</div><p style="color:var(--blue)">${esc(r.hashtags)}</p></div>`:""}
-       <div class="ccd-sec"><div class="ccd-lbl">Live post link</div>${r.post_url?`<a class="linkg" href="${esc(r.post_url)}" target="_blank" rel="noopener">${esc(r.post_url.slice(0,52))}\u2197</a>`:'<span class="sub1">Not posted yet</span>'}${canStaff()?`<div class="an-in" style="grid-template-columns:1fr auto;margin-top:6px"><input id="cc-url" class="inp" placeholder="https://instagram.com/p/\u2026" value="${esc(r.post_url||'')}"><button class="btn sm" onclick="ccSetPostUrl('${r.id}')">Save</button></div>`:""}</div>
-       ${isClient&&r.status==="Client Approval"?`<div class="btnrow" style="margin-top:12px"><button class="btn block" onclick="ccDecide('${r.id}','Approved')">\u2713 Approve content</button></div><button class="btn ghost block" style="margin-top:8px;color:var(--amber)" onclick="ccChanges('${r.id}')">Request changes</button>`:(!isClient?`<div class="btnrow" style="margin-top:12px;flex-wrap:wrap">${canStaff()?`<button class="btn ghost sm" onclick="ccEdit('${r.id}')">\u270e Edit</button>`:""}${canStaff()&&(r.status==="Draft"||r.status==="Changes Requested")?`<button class="btn sm" onclick="ccDecide('${r.id}','Client Approval')">Send for approval</button>`:""}${canStaff()&&r.status==="Client Approval"?`<button class="btn sm" onclick="ccDecide('${r.id}','Approved')">\u2713 Approve</button>`:""}${canStaff()&&(r.status==="Approved"||r.status==="Scheduled")?`<button class="btn sm" style="background:#0891b2" onclick="ccDecide('${r.id}','Published')">\u2713 Mark posted</button>`:""}</div>${canStaff()?`<div class="fld2" style="margin-top:8px"><label>Set status</label><select class="inp" onchange="ccDecide('${r.id}',this.value)">${["Draft","Internal Review","Client Approval","Changes Requested","Approved","Scheduled","Published"].map(st=>`<option ${r.status===st?"selected":""}>${st}</option>`).join("")}</select></div>`:""}`:"")}
+       <div class="ccd-sec"><div class="ccd-lbl">Creatives</div>${(assets||[]).length?`<div class="btnrow" style="flex-wrap:wrap">${assets.map(a=>`<a class="btn ghost sm" href="${esc(supaImg(a.file_path))}" download="${esc(a.file_name||'creative')}" target="_blank">⬇ ${esc((a.file_name||'file').slice(0,20))}</a>`).join("")}</div>`:'<span class="sub1">None uploaded</span>'}</div>
+       ${canStaff()?`<div class="btnrow" style="margin-top:10px;flex-wrap:wrap"><button class="btn ghost sm" onclick="ccUpload('${r.id}')">⬆ Upload creative</button><button class="btn ghost sm" onclick="ccEdit('${r.id}')">✎ Edit content</button></div>`:""}
+     `}
+   </div>
+   <div>
+     <div class="card pad">
+       <div class="card-h"><h3 class="sec-title" style="font-size:16px">Post links</h3><span class="badge-ok">✓ Auto-synced</span></div>
+       <div class="sub1" style="margin-bottom:4px">Paste the live post URL for each platform.</div>
+       ${plats.map(p=>ccLinkRow(r,p,links[p]||"")).join("")}
      </div>
-     <div class="card pad" style="margin-top:14px" id="cc-an"></div>
-     <div class="card pad" style="margin-top:14px" id="cc-fb"></div>
+     <div class="card pad" style="margin-top:14px">
+       <div class="card-h"><h3 class="sec-title" style="font-size:16px">Post analytics</h3><div class="sync-head">${canStaff()?`<button class="btn ghost sm" onclick="ccSampleData('${r.id}')">ℹ Sample data</button>`:""}</div></div>
+       ${plats.length>1?`<div class="antabs">${plats.map(p=>`<button class="antab ${p===anPlat?'on':''}" onclick="CC_ANTAB='${esc(p)}';viewContentDetail($('#content'))">${ccPlatIcon(p)} ${esc(p)}</button>`).join("")}</div>`:""}
+       ${ccMetricGrid(mMap[anPlat])}
+       ${canStaff()?`<details style="margin-top:10px"><summary class="linkg" style="cursor:pointer">Enter ${esc(anPlat)} analytics</summary><div class="m6" style="grid-template-columns:repeat(3,1fr)">${["reach","likes","comments","shares","saves","views"].map(k=>`<div class="cell" style="padding:8px 10px"><div class="k">${k}</div><input id="m-${k}" type="number" class="inp" style="padding:6px 8px;margin-top:4px" value="${Number((mMap[anPlat]||{})[k]||0)}"></div>`).join("")}</div><button class="btn sm" style="margin-top:8px" onclick="ccSaveMetrics('${r.id}','${esc(anPlat)}')">Save ${esc(anPlat)} analytics</button></details>`:""}
+     </div>
+     <div class="card pad" style="margin-top:14px">
+       <div class="card-h"><h3 class="sec-title" style="font-size:16px">Content brief</h3>${canStaff()?`<button class="btn ghost sm" onclick="ccEdit('${r.id}')">✎ Edit</button>`:""}</div>
+       <p style="font-size:12.5px;white-space:pre-wrap;margin:0">${esc(r.brief||r.caption||"—")}</p>
+     </div>
+     <div class="card pad" style="margin-top:14px">
+       ${isClient&&r.status==="Client Approval"?`<div class="btnrow"><button class="btn block" onclick="ccDecide('${r.id}','Approved')">✓ Approve</button></div><button class="btn ghost block" style="margin-top:8px;color:var(--amber)" onclick="ccChanges('${r.id}')">Request changes</button>`:(canStaff()?`<div class="btnrow" style="flex-wrap:wrap">${(r.status==="Draft"||r.status==="Changes Requested")?`<button class="btn sm" onclick="ccDecide('${r.id}','Client Approval')">Send for approval</button>`:""}${r.status==="Client Approval"?`<button class="btn sm" onclick="ccDecide('${r.id}','Approved')">✓ Approve</button>`:""}${(r.status==="Approved"||r.status==="Scheduled")?`<button class="btn sm" style="background:#0891b2" onclick="ccDecide('${r.id}','Published')">✓ Mark posted</button>`:""}<select class="inp" style="max-width:170px" onchange="ccDecide('${r.id}',this.value)">${["Draft","Internal Review","Client Approval","Changes Requested","Approved","Scheduled","Published"].map(st=>`<option ${r.status===st?"selected":""}>${st}</option>`).join("")}</select></div>`:"")}
+       <div id="cc-fb" style="margin-top:10px"></div>
+     </div>
    </div>
   </div>`;
-  ccMetricsBox(r,metric,posted);
   ccFeedback(r.id);
+}
+function ccPlatIcon(p){ const c=ccPlatColor(p); return `<span class="pv-dot" style="background:${c}"></span>`; }
+function ccPreviewPhone(r,platform,media,name){
+  const handle=(name.toLowerCase().replace(/[^a-z0-9]+/g,"").slice(0,20))||"brand";
+  const avc=avatarColor(name); const cap=esc(r.caption||r.brief||"");
+  const tags=r.hashtags?` <span style="color:#1d4ed8">${esc(r.hashtags)}</span>`:"";
+  const mediaHTML=media.vid?`<video class="pomedia" src="${esc(media.vid)}" muted></video>`:(media.img?`<img class="pomedia ${platform==='Facebook'?'fb':''}" src="${esc(media.img)}">`:`<div class="pomph">${IC.assets}</div>`);
+  const st=`<div class="dev-st"><span>9:41</span><span class="sig">●●● ▽ ▭</span></div>`;
+  if(platform==="Facebook"){
+    return `<div class="devwrap fb"><div class="dev">${st}<div class="fbh"><span class="logo">facebook</span><span class="ic">+ ⚲ ▣</span></div><div class="poh"><span class="av" style="background:linear-gradient(135deg,${avc})">${esc(initials(name)).toUpperCase()}</span><div><b>${esc(name)}</b><div class="sub1" style="font-size:10px">2h · 🌐</div></div><span class="more">⋯</span></div>${cap?`<div class="fbtxt">${cap}${tags}</div>`:""}${mediaHTML}<div class="fbreact"><span>👍❤ 540</span><span class="r">38 comments · 22 shares</span></div><div class="fbbar"><span>👍 Like</span><span>💬 Comment</span><span>↪ Share</span></div></div></div>`;
+  }
+  return `<div class="devwrap ig"><div class="dev">${st}<div class="igh"><span class="logo">Instagram</span><span class="ic">+ ♡ ✈</span></div><div class="poh"><span class="av" style="background:linear-gradient(135deg,${avc})">${esc(initials(name)).toUpperCase()}</span><b>${handle}</b><span class="more">⋯</span></div>${mediaHTML}<div class="igacts"><span>♡</span><span>💬</span><span>✈</span><span class="bk">🔖</span></div><div class="iglikes">540 likes</div><div class="igcap"><b>${handle}</b> ${cap}${tags}</div><div class="ignav"><span>⌂</span><span>⌕</span><span>▤</span><span>🛍</span><span>○</span></div></div></div>`;
+}
+function ccLinkRow(r,platform,url){
+  const c=ccPlatColor(platform);
+  return `<div class="lnk-row"><span class="lnk-ic" style="background:${c}">${esc(platform[0])}</span><div style="flex:1;min-width:140px"><div style="font-weight:700;font-size:12.5px">${esc(platform)}</div></div><div class="lnk-url"><input id="lnk-${esc(platform)}" class="inp" style="padding:8px 10px" placeholder="https://…" value="${esc(url)}"></div>${url?`<a class="badge-ok" href="${esc(url)}" target="_blank" rel="noopener">✓ Linked</a>`:'<span class="badge-off">Not linked</span>'}${canStaff()?`<button class="btn ghost sm" onclick="ccSetLink('${r.id}','${esc(platform)}')">Save</button>`:""}</div>`;
+}
+async function ccSetLink(id,platform){
+  const u=(document.getElementById("lnk-"+platform)||{}).value||"";
+  const r=CC_CUR||CC.find(x=>x.id===id); const links=Object.assign({},(r&&r.post_links)||{}); links[platform]=u;
+  const first=Object.values(links).find(Boolean)||null;
+  const {error}=await sb.from("cr_content_items").update({post_links:links,post_url:first,updated_at:new Date().toISOString()}).eq("id",id);
+  if(error){toast(error.message,true);return;}
+  if(r){r.post_links=links;r.post_url=first;} const cc=CC.find(x=>x.id===id); if(cc){cc.post_links=links;cc.post_url=first;}
+  toast(platform+" link saved"); viewContentDetail($("#content"));
+}
+function ccMetricGrid(m){
+  m=m||{reach:0,likes:0,comments:0,shares:0,saves:0,views:0};
+  const ic={reach:'👥',likes:'♥',comments:'💬',shares:'↪',saves:'🔖',views:'▶'};
+  const lbl={reach:'Reach',likes:'Likes',comments:'Comments',shares:'Shares',saves:'Saves',views:'Views'};
+  return `<div class="m6">${["reach","likes","comments","shares","saves","views"].map(k=>`<div class="cell"><div class="cic">${ic[k]}</div><div class="k">${lbl[k]}</div><div class="v">${Number(m[k]||0).toLocaleString('en-IN')}</div></div>`).join("")}</div>`;
+}
+async function ccSaveMetrics(id,platform){
+  const n=k=>Number(document.getElementById("m-"+k)?.value||0);
+  const rec={content_item_id:id,platform:platform||"Instagram",reach:n("reach"),likes:n("likes"),comments:n("comments"),shares:n("shares"),saves:n("saves"),views:n("views"),impressions:n("views"),updated_at:new Date().toISOString(),updated_by_name:ME.full_name||ME.email};
+  const {error}=await sb.from("cr_content_metrics").upsert(rec,{onConflict:"content_item_id,platform"});
+  if(error){toast(error.message,true);return;}
+  toast(platform+" analytics saved"); viewContentDetail($("#content"));
+}
+async function ccSampleData(id){
+  const r=CC_CUR||CC.find(x=>x.id===id); const plats=(r&&Array.isArray(r.platforms)&&r.platforms.length)?r.platforms:["Instagram"];
+  const base={Instagram:{reach:9800,likes:540,comments:38,shares:22,saves:65,views:12500},Facebook:{reach:7400,likes:410,comments:27,shares:31,saves:12,views:9100}};
+  for(const p of plats){ const d=base[p]||base.Instagram; await sb.from("cr_content_metrics").upsert({content_item_id:id,platform:p,...d,impressions:d.views,updated_at:new Date().toISOString(),updated_by_name:"Sample data"},{onConflict:"content_item_id,platform"}); }
+  toast("Sample analytics loaded"); viewContentDetail($("#content"));
 }
 function ccUpload(id){ const inp=document.createElement("input"); inp.type="file"; inp.accept="image/*,video/*"; inp.multiple=true; inp.onchange=async()=>{ if(!inp.files||!inp.files.length)return; toast("Uploading\u2026"); for(const f of inp.files){ try{ const path=`content/${id}/${Date.now()}_${f.name.replace(/[^\w.\-]/g,'_')}`; await sb.storage.from("cr-logos").upload(path,f,{upsert:true}); await sb.from("cr_content_assets").insert({content_item_id:id,file_path:path,file_name:f.name,mime_type:f.type}); }catch(e){ toast(e.message||"Upload failed",true); } } toast("Creative uploaded"); try{ const {data:ass}=await sb.from("cr_content_assets").select("content_item_id,file_path,mime_type"); CC_ASSETS={}; (ass||[]).forEach(a=>{ const cur=CC_ASSETS[a.content_item_id]; if(!cur||((a.mime_type||"").startsWith("image")&&!(cur.mime_type||"").startsWith("image"))) CC_ASSETS[a.content_item_id]=a; }); }catch(_){} viewContentDetail($("#content")); }; inp.click(); }
-async function ccDetail(){
-  const el=$("#cc-det"); if(!el)return; const r=CC.find(x=>x.id===CC_SEL);
-  if(!r){el.innerHTML=`<div class="empty"><div class="ei">${IC.calendar}</div><div>Select a content item</div></div>`;return;}
-  const [{data:assets},{data:metric}]=await Promise.all([
-    sb.from("cr_content_assets").select("*").eq("content_item_id",r.id),
-    sb.from("cr_content_metrics").select("*").eq("content_item_id",r.id).maybeSingle()
-  ]);
-  const col=CC_STC[r.status]||["#6b7280","#eef1ea"];
-  const img=(assets||[]).find(a=>(a.mime_type||"").startsWith("image"));
-  const vid=(assets||[]).find(a=>(a.mime_type||"").startsWith("video"));
-  const media={img:img?supaImg(img.file_path):null, vid:vid?supaImg(vid.file_path):null};
-  const plats=(Array.isArray(r.platforms)&&r.platforms.length)?r.platforms:(r.platform?[r.platform]:[]);
-  const pvPlat=(CC_PVPLAT&&plats.includes(CC_PVPLAT))?CC_PVPLAT:(plats[0]||"Instagram");
-  const isClient=ME.role==="client";
-  const posted=r.status==="Published";
-  el.innerHTML=`<div class="card-h"><h3 class="sec-title" style="font-size:17px">Content details</h3><span class="status" style="background:${col[1]};color:${col[0]}">${esc(r.status)}</span></div>
-  <div class="ccd-top"><span class="status g" style="padding:4px 10px">${esc(clientName(r.client_id))}</span><span class="sub1">${esc(r.content_type||"Content")} \u00b7 ${r.planned_at?fmtDT(r.planned_at):"Unscheduled"}</span></div>
-  ${plats.length>1?`<div class="pvtabs">${plats.map(p=>`<button class="pvtab ${p===pvPlat?'on':''}" style="--pc:${ccPlatColor(p)}" onclick="CC_PVPLAT='${esc(p)}';ccDetail()">${esc(p)}</button>`).join("")}</div>`:""}
-  <div class="ccd-lbl">Platform preview</div>
-  ${ccPreviewCard(r,pvPlat,media)}
-  ${(assets||[]).length?`<div class="btnrow" style="margin-top:8px;flex-wrap:wrap">${assets.map(a=>`<a class="btn ghost sm" href="${esc(supaImg(a.file_path))}" download="${esc(a.file_name||'creative')}" target="_blank">\u2b07 ${esc((a.file_name||'file').slice(0,16))}</a>`).join("")}</div>`:""}
-  ${r.brief?`<div class="ccd-sec"><div class="ccd-lbl">Idea / brief</div><p>${esc(r.brief)}</p></div>`:""}
-  ${r.caption?`<div class="ccd-sec"><div class="ccd-lbl">Caption</div><p>${esc(r.caption)}</p></div>`:""}
-  ${r.hashtags?`<div class="ccd-sec"><div class="ccd-lbl">Hashtags</div><p style="color:var(--blue)">${esc(r.hashtags)}</p></div>`:""}
-  <div class="ccd-sec"><div class="ccd-lbl">Live post link</div>${r.post_url?`<a class="linkg" href="${esc(r.post_url)}" target="_blank" rel="noopener">${esc(r.post_url.slice(0,46))}\u2197</a>`:'<span class="sub1">Not posted yet</span>'}${canStaff()?`<div class="an-in" style="grid-template-columns:1fr auto;margin-top:6px"><input id="cc-url" class="inp" placeholder="https://instagram.com/p/\u2026" value="${esc(r.post_url||'')}"><button class="btn sm" onclick="ccSetPostUrl('${r.id}')">Save</button></div>`:""}</div>
-  <div class="ccd-sec" id="cc-an"></div>
-  ${isClient&&r.status==="Client Approval"?`<div class="btnrow" style="margin-top:10px"><button class="btn block" onclick="ccDecide('${r.id}','Approved')">\u2713 Approve content</button></div><button class="btn ghost block" style="margin-top:8px;color:var(--amber)" onclick="ccChanges('${r.id}')">Request changes</button>`:(!isClient?`<div class="btnrow" style="margin-top:10px">${canStaff()?`<button class="btn ghost sm" onclick="ccEdit('${r.id}')">\u270e Edit</button>`:""}${canStaff()&&(r.status==="Draft"||r.status==="Changes Requested")?`<button class="btn sm" onclick="ccDecide('${r.id}','Client Approval')">Send for approval</button>`:""}${canStaff()&&r.status==="Client Approval"?`<button class="btn sm" onclick="ccDecide('${r.id}','Approved')">\u2713 Approve</button>`:""}${canStaff()&&(r.status==="Approved"||r.status==="Scheduled")?`<button class="btn sm" style="background:#0891b2" onclick="ccDecide('${r.id}','Published')">\u2713 Mark posted</button>`:""}</div>${canStaff()?`<div class="fld2" style="margin-top:8px"><label>Set status</label><select class="inp" onchange="ccDecide('${r.id}',this.value)">${["Draft","Internal Review","Client Approval","Changes Requested","Approved","Scheduled","Published"].map(st=>`<option ${r.status===st?"selected":""}>${st}</option>`).join("")}</select></div>`:""}`:"")}
-  <div class="ccd-sec" id="cc-fb"></div>`;
-  ccMetricsBox(r,metric,posted);
-  ccFeedback(r.id);
-}
-function ccPreviewCard(r,platform,media){
-  const name=clientName(r.client_id)||"Brand";
-  const handle=(name.toLowerCase().replace(/[^a-z0-9]+/g,"").slice(0,22))||"brand";
-  const avc=avatarColor(name); const cap=esc(r.caption||r.brief||"");
-  const tags=r.hashtags?` <span class="mock-tags">${esc(r.hashtags)}</span>`:"";
-  const mediaHTML=media.vid?`<video class="mock-img" src="${esc(media.vid)}" muted controls></video>`:(media.img?`<img class="mock-img ${platform==='Facebook'?'fb':''}" src="${esc(media.img)}">`:`<div class="mock-ph">${IC.assets}</div>`);
-  if(platform==="Facebook"){
-    return `<div class="mock"><div class="mock-h"><div class="mock-av" style="background:linear-gradient(135deg,${avc})">${esc(initials(name)).toUpperCase()}</div><div><div class="mock-nm">${esc(name)}</div><div class="mock-sub">Sponsored</div></div></div>${cap?`<div class="mock-fbtext">${cap}${tags}</div>`:""}${mediaHTML}<div class="mock-acts" style="justify-content:space-around;color:#65676b;font-size:12.5px;border-top:1px solid var(--line2);margin-top:0;padding-top:9px">\ud83d\udc4d Like &nbsp; \ud83d\udcac Comment &nbsp; \u21aa Share</div></div>`;
-  }
-  return `<div class="mock"><div class="mock-h"><div class="mock-av" style="background:linear-gradient(135deg,${avc})">${esc(initials(name)).toUpperCase()}</div><div><div class="mock-nm">${handle}</div><div class="mock-sub">${esc(platform)}</div></div></div>${mediaHTML}<div class="mock-acts"><span>\u2661</span><span>\ud83d\udcac</span><span>\u21aa</span><span style="margin-left:auto">\ud83d\udd16</span></div><div class="mock-cap"><b>${handle}</b> ${cap}${tags}</div></div>`;
-}
-function ccMetricsBox(r,m,posted){
-  const box=document.getElementById("cc-an"); if(!box)return;
-  m=m||{impressions:0,reach:0,likes:0,comments:0,shares:0,saves:0,clicks:0};
-  const eng=Number(m.likes||0)+Number(m.comments||0)+Number(m.shares||0)+Number(m.saves||0);
-  const er=m.reach?((eng/m.reach)*100):0;
-  const cell=(k,v)=>`<div class="an-cell"><div class="k">${k}</div><div class="v">${Number(v||0).toLocaleString('en-IN')}</div></div>`;
-  const hasData=["impressions","reach","likes","comments","shares","saves","clicks"].some(k=>Number(m[k]||0)>0);
-  box.innerHTML=`<div class="ccd-lbl">Post analytics ${posted?"":'<span class="sub1" style="text-transform:none;font-weight:500">(available after posting)</span>'}</div>
-  ${hasData?`<div class="an-grid">${cell("Impressions",m.impressions)}${cell("Reach",m.reach)}${cell("Likes",m.likes)}${cell("Comments",m.comments)}${cell("Shares",m.shares)}${cell("Saves",m.saves)}${cell("Clicks",m.clicks)}<div class="an-cell an-er"><div class="k">Engagement</div><div class="v">${er.toFixed(1)}%</div></div></div>${m.updated_by_name?`<div class="sub1">Updated by ${esc(m.updated_by_name)}</div>`:""}`:`<div class="sub1" style="padding:4px 0">No analytics recorded yet.</div>`}
-  ${canStaff()?`<details style="margin-top:6px"><summary class="linkg" style="cursor:pointer">${hasData?"Update":"Add"} analytics</summary>
-   <div class="an-grid" style="margin-top:8px">
-    ${["impressions","reach","likes","comments","shares","saves","clicks"].map(k=>`<div class="an-cell" style="padding:7px 8px"><div class="k">${k}</div><input id="m-${k}" type="number" class="inp" style="padding:6px 8px;margin-top:3px" value="${Number(m[k]||0)}"></div>`).join("")}
-   </div><button class="btn sm" style="margin-top:8px" onclick="ccSaveMetrics('${r.id}')">Save analytics</button></details>`:""}`;
-}
-async function ccSaveMetrics(id){
-  const n=k=>Number(document.getElementById("m-"+k)?.value||0);
-  const rec={content_item_id:id,impressions:n("impressions"),reach:n("reach"),likes:n("likes"),comments:n("comments"),shares:n("shares"),saves:n("saves"),clicks:n("clicks"),updated_at:new Date().toISOString(),updated_by_name:ME.full_name||ME.email};
-  const {error}=await sb.from("cr_content_metrics").upsert(rec,{onConflict:"content_item_id"});
-  if(error){toast(error.message,true);return;}
-  toast("Analytics saved"); ccReopen();
-}
-async function ccSetPostUrl(id){
-  const u=v("cc-url");
-  const {error}=await sb.from("cr_content_items").update({post_url:u||null,updated_at:new Date().toISOString()}).eq("id",id);
-  if(error){toast(error.message,true);return;}
-  const r=CC.find(x=>x.id===id); if(r)r.post_url=u; if(CC_CUR&&CC_CUR.id===id)CC_CUR.post_url=u; toast("Post link saved"); ccReopen();
-}
 async function ccFeedback(id){
   const box=document.getElementById("cc-fb"); if(!box)return;
   const {data}=await sb.from("cr_content_feedback").select("*").eq("content_item_id",id).order("created_at",{ascending:true});
