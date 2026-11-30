@@ -1351,12 +1351,12 @@ async function advBuildPDF(id){
     const acct = CW_CLIENT.meta_ad_account ? (String(CW_CLIENT.meta_ad_account).startsWith("act_")?CW_CLIENT.meta_ad_account:"act_"+CW_CLIENT.meta_ad_account) : null;
     try{
       if(acct){
-        const live = await callFn("meta-insights",{action:"entity_charts", id:acct, from:ADV.from, until:ADV.until, client_id:ADV.client_id, token_id:ADV.token_id});
+        const live = await callFn("meta-insights",{action:"entity_charts", id:acct, from:ADV.from, until:ADV.until, client_id:ADV.client_id, token_id:ADV.token_id, campaign_ids:(tree||[]).map(c=>c.id)});
         daily = live.daily||[]; ag = live.agegender||[];
         if(daily.length){ chartsLive=true; agNote="Charts for "+fmtD(ADV.from)+" \u2013 "+fmtD(ADV.until); }
         if(chartsLive && daily.length<2){
           try{ const _f=new Date(new Date(ADV.until).getTime()-13*864e5).toISOString().slice(0,10);
-               const ctx=await callFn("meta-insights",{action:"entity_charts", id:acct, from:_f, until:ADV.until, client_id:ADV.client_id, token_id:ADV.token_id});
+               const ctx=await callFn("meta-insights",{action:"entity_charts", id:acct, from:_f, until:ADV.until, client_id:ADV.client_id, token_id:ADV.token_id, campaign_ids:(tree||[]).map(c=>c.id)});
                if((ctx.daily||[]).length>=2){ daily=ctx.daily; trendLabel="Performance trend (last 14 days)"; }
           }catch(_){ }
         }
