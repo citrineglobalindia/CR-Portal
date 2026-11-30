@@ -622,7 +622,7 @@ button{font-family:inherit;cursor:pointer}
 /* calendar */
 .cal-controls{display:flex;gap:10px;align-items:center;margin-bottom:14px;flex-wrap:wrap}
 .cal-controls .selectbox{cursor:pointer}
-.calwrap{display:grid;grid-template-columns:1.9fr 1fr;gap:16px;align-items:start}
+.calwrap{display:block}
 .cal{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}
 .cal-h{display:flex;align-items:center;justify-content:space-between;padding:14px 18px}
 .cal-h h3{margin:0;font-size:20px;font-weight:800}
@@ -861,6 +861,9 @@ button{font-family:inherit;cursor:pointer}
 .an-in{display:grid;grid-template-columns:repeat(2,1fr) auto;gap:8px;align-items:end}
 .an-in .fld2{margin:0}
 .an-in input{padding:8px 10px}
+.cnt-page{display:grid;grid-template-columns:1fr 1.15fr;gap:16px;align-items:start}
+@media(max-width:900px){.cnt-page{grid-template-columns:1fr}}
+.cnt-page .mock{max-width:400px}
 </style>
 </head>
 <body>
@@ -1031,8 +1034,8 @@ function renderNav(){
   $("#nv-settings").className=r==="settings"?"on":"";
 }
 const CLIENT_NAV=[["overview","Home"],["approvals","Approvals"],["calendar","Content"],["reports","Reports"],["contracts","Agreements"],["invoices","Billing"],["meetings","Meetings"],["support","Support"],["reviews","Feedback"]];
-const CLIENT_ROUTES=new Set(["overview","approvals","calendar","reports","contracts","invoices","meetings","support","reviews","settings"]);
-const TITLES={overview:"Overview",invoices:"Billing",clients:"Clients",proposals:"Proposals",contracts:"Contracts",calendar:"Content Calendar",approvals:"Approvals",projects:"Projects",reports:"Reports",finance:"Finance",assets:"Asset Library",reviews:"Reviews",support:"Support",changes:"Change Requests",settings:"Settings"};
+const CLIENT_ROUTES=new Set(["overview","approvals","calendar","reports","contracts","invoices","meetings","support","reviews","settings","content"]);
+const TITLES={overview:"Overview",invoices:"Billing",clients:"Clients",proposals:"Proposals",contracts:"Contracts",calendar:"Content Calendar",approvals:"Approvals",projects:"Projects",reports:"Reports",finance:"Finance",assets:"Asset Library",reviews:"Reviews",support:"Support",changes:"Change Requests",settings:"Settings",content:"Content"};
 function renderRoute(){
   renderNav();
   // self-heal: clear any leftover chart overlay / scroll lock from a previous view
@@ -1041,7 +1044,7 @@ function renderRoute(){
   if(ME.role==="client" && !CLIENT_ROUTES.has(r)){ location.hash="#/overview"; return; }
   $("#crumb").innerHTML=`Workspace <span class="sep">/</span> <b>${esc(TITLES[r]||"")}</b>`;
   c.scrollTop=0;
-  const map={overview:viewOverview,leads:viewLeads,clients:viewClients,proposals:viewProposals,contracts:viewContracts,calendar:viewCalendar,approvals:viewApprovals,projects:viewProjects,ctasks:viewCtasks,todos:viewTodos,attendance:viewAttendance,reports:viewReports,adanalytics:viewAdAnalytics,finance:viewFinance,assets:viewAssets,reviews:viewReviews,support:viewSupport,changes:viewChanges,docs:viewDocs,meetings:viewMeetings,invoices:viewClientInvoices,settings:viewSettings};
+  const map={overview:viewOverview,leads:viewLeads,clients:viewClients,proposals:viewProposals,contracts:viewContracts,calendar:viewCalendar,approvals:viewApprovals,projects:viewProjects,ctasks:viewCtasks,todos:viewTodos,attendance:viewAttendance,reports:viewReports,adanalytics:viewAdAnalytics,finance:viewFinance,assets:viewAssets,reviews:viewReviews,support:viewSupport,changes:viewChanges,docs:viewDocs,meetings:viewMeetings,invoices:viewClientInvoices,settings:viewSettings,content:viewContentDetail};
   (map[r]||soon)(c);
 }
 function soon(c){const r=route();c.innerHTML=`<div class="ph"><div class="ph-ic">${IC[r]||IC.overview}</div><div><h1>${esc(TITLES[r]||"")}</h1><div class="psub">This screen is being built in the new design.</div></div></div><div class="card pad empty"><div class="ei">${IC[r]||IC.settings}</div><div><b>Coming online next</b></div><div class="psub" style="margin-top:6px">The ${esc(TITLES[r])} module is next in the rollout.</div></div>`;}
@@ -2190,13 +2193,11 @@ function ccRender(){
   </div>
   ${CC_VIEW==='list'?ccList():`<div class="calwrap"><div class="cal"><div class="cal-h"><h3>${CC_REF.toLocaleDateString("en-IN",{month:"long",year:"numeric"})}</h3><div class="cal-nav"><button onclick="ccNav(-1)">\u2039</button><button onclick="ccNav(1)">\u203a</button><button class="btn ghost sm" style="width:auto" onclick="CC_REF=new Date();ccRender()">Today</button></div></div>
   <div class="cal-dow">${["SUN","MON","TUE","WED","THU","FRI","SAT"].map(d=>`<div>${d}</div>`).join("")}</div><div class="cal-grid">${ccGrid()}</div>
-  <div class="cal-legend">${[["Draft","#7c3aed"],["Awaiting approval","#b4740f"],["Changes","#c23b3b"],["Approved","#2563eb"],["Scheduled","#0891b2"]].map(([l,c])=>`<span><i style="background:${c}"></i>${l}</span>`).join("")}<span style="margin-left:auto">Timezone: Asia/Kolkata</span></div></div>
-  <div class="card pad cdet" id="cc-det"></div></div>`}`;
-  if(CC_VIEW!=='list')ccDetail();
+  <div class="cal-legend">${[["Draft","#7c3aed"],["Awaiting approval","#b4740f"],["Changes","#c23b3b"],["Approved","#2563eb"],["Scheduled","#0891b2"],["Published","#2563eb"]].map(([l,c])=>`<span><i style="background:${c}"></i>${l}</span>`).join("")}<span style="margin-left:auto">Timezone: Asia/Kolkata</span></div></div></div>`}`;
 }
 function ccList(){
   const rows=ccFiltered().filter(r=>!CC_STATUS||r.status===CC_STATUS).slice().sort((a,b)=>new Date(a.planned_at||0)-new Date(b.planned_at||0));
-  return `<div class="card"><div class="tblwrap"><table class="tbl cl-list-tbl"><thead><tr><th>Date</th><th>Client</th><th>Post</th><th>Type</th><th>Platforms</th><th>Status</th></tr></thead><tbody>${rows.map(r=>{const col=CC_STC[r.status]||["#6b7280","#eef1ea"];const pl=(Array.isArray(r.platforms)&&r.platforms.length)?r.platforms:(r.platform?[r.platform]:[]);return `<tr class="rowlink" onclick="CC_SEL='${r.id}';CC_VIEW='cal';ccRender()"><td style="white-space:nowrap">${r.planned_at?fmtD(r.planned_at):'\u2014'}</td><td><b>${esc(clientName(r.client_id))}</b></td><td>${esc(ccTitle(r))}</td><td class="sub1">${esc(r.content_type||'')}</td><td>${pl.map(p=>`<span class="pchip" style="--pc:${ccPlatColor(p)};font-size:10px;padding:2px 7px">${esc(p)}</span>`).join(" ")||'\u2014'}</td><td><span class="status" style="background:${col[1]};color:${col[0]}">${esc(r.status)}</span></td></tr>`;}).join("")||`<tr><td colspan="6" class="sub1" style="text-align:center;padding:24px">No content for this filter.</td></tr>`}</tbody></table></div></div>`;
+  return `<div class="card"><div class="tblwrap"><table class="tbl cl-list-tbl"><thead><tr><th>Date</th><th>Client</th><th>Post</th><th>Type</th><th>Platforms</th><th>Status</th></tr></thead><tbody>${rows.map(r=>{const col=CC_STC[r.status]||["#6b7280","#eef1ea"];const pl=(Array.isArray(r.platforms)&&r.platforms.length)?r.platforms:(r.platform?[r.platform]:[]);return `<tr class="rowlink" onclick="location.hash='#/content/${r.id}'"><td style="white-space:nowrap">${r.planned_at?fmtD(r.planned_at):'\u2014'}</td><td><b>${esc(clientName(r.client_id))}</b></td><td>${esc(ccTitle(r))}</td><td class="sub1">${esc(r.content_type||'')}</td><td>${pl.map(p=>`<span class="pchip" style="--pc:${ccPlatColor(p)};font-size:10px;padding:2px 7px">${esc(p)}</span>`).join(" ")||'\u2014'}</td><td><span class="status" style="background:${col[1]};color:${col[0]}">${esc(r.status)}</span></td></tr>`;}).join("")||`<tr><td colspan="6" class="sub1" style="text-align:center;padding:24px">No content for this filter.</td></tr>`}</tbody></table></div></div>`;
 }
 function ccFiltered(){ return CC.filter(x=>(!CC_CLIENT||x.client_id===CC_CLIENT)&&(!CC_PLAT||x.platform===CC_PLAT||(Array.isArray(x.platforms)&&x.platforms.includes(CC_PLAT)))); }
 function ccNav(n){CC_REF=new Date(CC_REF.getFullYear(),CC_REF.getMonth()+n,1);ccRender();}
@@ -2206,7 +2207,7 @@ function ccGrid(){
   const today=new Date().toDateString(); let out="";
   for(let i=0;i<42;i++){const d=new Date(start);d.setDate(start.getDate()+i);const oth=d.getMonth()!==CC_REF.getMonth();const items=(byDay[d.toDateString()]||[]).sort((a,b)=>new Date(a.planned_at)-new Date(b.planned_at));
     const shown=items.slice(0,4);
-    out+=`<div class="cal-c ${oth?'oth':''} ${d.toDateString()===today?'today':''}" onclick="ccDayOpen('${d.toDateString()}')"><div class="cd">${d.getDate()}</div>${shown.map(r=>{const col=CC_STC[r.status]||["#6b7280","#eef1ea"];return `<div class="cev ${CC_SEL===r.id?'sel':''}" style="--c:${col[0]};--b:${col[1]}" title="${esc(clientName(r.client_id))} \u00b7 ${esc(ccTitle(r))}" onclick="event.stopPropagation();CC_SEL='${r.id}';ccRender()">${esc(clientName(r.client_id))} \u00b7 ${esc(ccTitle(r))}</div>`;}).join("")}${items.length>4?`<div class="cev-more" onclick="event.stopPropagation();ccDayOpen('${d.toDateString()}')">+${items.length-4} more</div>`:""}</div>`;}
+    out+=`<div class="cal-c ${oth?'oth':''} ${d.toDateString()===today?'today':''}" onclick="ccDayOpen('${d.toDateString()}')"><div class="cd">${d.getDate()}</div>${shown.map(r=>{const col=CC_STC[r.status]||["#6b7280","#eef1ea"];return `<div class="cev ${CC_SEL===r.id?'sel':''}" style="--c:${col[0]};--b:${col[1]}" title="${esc(clientName(r.client_id))} \u00b7 ${esc(ccTitle(r))}" onclick="event.stopPropagation();location.hash='#/content/${r.id}'">${esc(clientName(r.client_id))} \u00b7 ${esc(ccTitle(r))}</div>`;}).join("")}${items.length>4?`<div class="cev-more" onclick="event.stopPropagation();ccDayOpen('${d.toDateString()}')">+${items.length-4} more</div>`:""}</div>`;}
   return out;
 }
 function ccDayOpen(ds){
@@ -2214,8 +2215,57 @@ function ccDayOpen(ds){
   const d=new Date(ds);
   const head=d.toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
   if(!items.length){ sheet(head,`<div class="empty" style="padding:24px"><div class="ei">${IC.calendar}</div><div>Nothing planned for this day.</div></div>${canStaff()?`<button class="btn block" onclick="closeModal();ccNew()">+ Plan a post</button>`:""}`); return; }
-  sheet(head+" \u00b7 "+items.length+" post"+(items.length>1?"s":""),`<div style="display:flex;flex-direction:column;gap:8px">${items.map(r=>{const col=CC_STC[r.status]||["#6b7280","#eef1ea"];const pl=(Array.isArray(r.platforms)&&r.platforms.length)?r.platforms:(r.platform?[r.platform]:[]);const th=CC_ASSETS[r.id];return `<div class="q-item" style="cursor:pointer" onclick="closeModal();CC_SEL='${r.id}';ccRender();document.getElementById('cc-det')&&document.getElementById('cc-det').scrollIntoView({behavior:'smooth'})"><div class="th" style="width:44px;height:44px;border-radius:9px;overflow:hidden;display:grid;place-items:center;background:var(--tint);color:var(--blue);flex:0 0 auto">${th?`<img src="${esc(supaImg(th.file_path))}" style="width:100%;height:100%;object-fit:cover">`:IC.assets}</div><div style="flex:1;min-width:0"><b style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(ccTitle(r))}</b><div class="m sub1">${esc(clientName(r.client_id))} \u00b7 ${esc(r.content_type||"")}</div><div style="margin-top:4px;display:flex;gap:4px;flex-wrap:wrap">${pl.map(p=>`<span class="pchip" style="--pc:${ccPlatColor(p)};font-size:9.5px;padding:2px 6px">${esc(p)}</span>`).join("")}<span class="status" style="background:${col[1]};color:${col[0]};font-size:10px;padding:2px 7px">${esc(r.status)}</span></div></div></div>`;}).join("")}</div>${canStaff()?`<button class="btn ghost block" style="margin-top:10px" onclick="closeModal();ccNew()">+ Plan another post</button>`:""}`);
+  sheet(head+" \u00b7 "+items.length+" post"+(items.length>1?"s":""),`<div style="display:flex;flex-direction:column;gap:8px">${items.map(r=>{const col=CC_STC[r.status]||["#6b7280","#eef1ea"];const pl=(Array.isArray(r.platforms)&&r.platforms.length)?r.platforms:(r.platform?[r.platform]:[]);const th=CC_ASSETS[r.id];return `<div class="q-item" style="cursor:pointer" onclick="closeModal();location.hash='#/content/${r.id}'"><div class="th" style="width:44px;height:44px;border-radius:9px;overflow:hidden;display:grid;place-items:center;background:var(--tint);color:var(--blue);flex:0 0 auto">${th?`<img src="${esc(supaImg(th.file_path))}" style="width:100%;height:100%;object-fit:cover">`:IC.assets}</div><div style="flex:1;min-width:0"><b style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(ccTitle(r))}</b><div class="m sub1">${esc(clientName(r.client_id))} \u00b7 ${esc(r.content_type||"")}</div><div style="margin-top:4px;display:flex;gap:4px;flex-wrap:wrap">${pl.map(p=>`<span class="pchip" style="--pc:${ccPlatColor(p)};font-size:9.5px;padding:2px 6px">${esc(p)}</span>`).join("")}<span class="status" style="background:${col[1]};color:${col[0]};font-size:10px;padding:2px 7px">${esc(r.status)}</span></div></div></div>`;}).join("")}</div>${canStaff()?`<button class="btn ghost block" style="margin-top:10px" onclick="closeModal();ccNew()">+ Plan another post</button>`:""}`);
 }
+let CC_CUR=null;
+function ccReopen(){ if(route()==="content"){ viewContentDetail($("#content")); } else { ccRender(); } }
+async function viewContentDetail(c){
+  c=c||$("#content"); const id=routeParts()[1]; if(!id){ location.hash="#/calendar"; return; }
+  c.innerHTML=`<div class="psub" style="padding:20px">Loading\u2026</div>`;
+  let r=(CC||[]).find(x=>x.id===id);
+  if(!r){ const {data}=await sb.from("cr_content_items").select("*").eq("id",id).maybeSingle(); r=data; }
+  if(!r){ c.innerHTML=`<div class="ph"><div><h1>Content</h1></div><div class="ph-r"><button class="btn ghost" onclick="location.hash='#/calendar'">\u2190 Back</button></div></div><div class="card pad empty"><div class="ei">${IC.calendar}</div><div>Content not found.</div></div>`; return; }
+  CC_CUR=r;
+  if(!CLIENTS.length){ const {data}=await sb.from("cr_profiles").select("id,company,full_name,username").eq("role","client"); CLIENTS=data||[]; }
+  const [{data:assets},{data:metric}]=await Promise.all([
+    sb.from("cr_content_assets").select("*").eq("content_item_id",id),
+    sb.from("cr_content_metrics").select("*").eq("content_item_id",id).maybeSingle()
+  ]);
+  const col=CC_STC[r.status]||["#6b7280","#eef1ea"];
+  const img=(assets||[]).find(a=>(a.mime_type||"").startsWith("image"));
+  const vid=(assets||[]).find(a=>(a.mime_type||"").startsWith("video"));
+  const media={img:img?supaImg(img.file_path):null, vid:vid?supaImg(vid.file_path):null};
+  const plats=(Array.isArray(r.platforms)&&r.platforms.length)?r.platforms:(r.platform?[r.platform]:[]);
+  const pvPlat=(CC_PVPLAT&&plats.includes(CC_PVPLAT))?CC_PVPLAT:(plats[0]||"Instagram");
+  const isClient=ME.role==="client";
+  const posted=r.status==="Published";
+  $("#crumb").innerHTML=`Workspace <span class="sep">/</span> <a onclick="location.hash='#/calendar'" style="cursor:pointer">Content Calendar</a> <span class="sep">/</span> <b>${esc(ccTitle(r))}</b>`;
+  c.innerHTML=`<div class="ph"><div class="ph-ic">${IC.calendar}</div><div><h1 style="font-size:22px">${esc(ccTitle(r))}</h1><div class="psub">${esc(clientName(r.client_id))} \u00b7 ${esc(r.content_type||"Content")} \u00b7 ${r.planned_at?fmtDT(r.planned_at):"Unscheduled"}</div></div><div class="ph-r"><span class="status" style="background:${col[1]};color:${col[0]};padding:7px 12px">${esc(r.status)}</span><button class="btn ghost" onclick="location.hash='#/calendar'">\u2190 Back to calendar</button></div></div>
+  <div class="cnt-page">
+   <div class="card pad">
+     <div class="ccd-lbl">Platform preview</div>
+     ${plats.length>1?`<div class="pvtabs">${plats.map(p=>`<button class="pvtab ${p===pvPlat?'on':''}" style="--pc:${ccPlatColor(p)}" onclick="CC_PVPLAT='${esc(p)}';viewContentDetail($('#content'))">${esc(p)}</button>`).join("")}</div>`:""}
+     ${ccPreviewCard(r,pvPlat,media)}
+     ${(assets||[]).length?`<div class="btnrow" style="margin-top:10px;flex-wrap:wrap;justify-content:center">${assets.map(a=>`<a class="btn ghost sm" href="${esc(supaImg(a.file_path))}" download="${esc(a.file_name||'creative')}" target="_blank">\u2b07 ${esc((a.file_name||'file').slice(0,22))}</a>`).join("")}</div>`:`<div class="sub1" style="text-align:center;margin-top:8px">No creative uploaded yet.</div>`}
+     ${canStaff()?`<button class="btn ghost block" style="margin-top:8px" onclick="ccUpload('${r.id}')">\u2b06 Upload / replace creative</button>`:""}
+   </div>
+   <div>
+     <div class="card pad">
+       <div class="ccp-chips" style="margin-top:0">${plats.map(p=>`<span class="pchip" style="--pc:${ccPlatColor(p)}">${esc(p)}</span>`).join("")||'<span class="sub1">No platform set</span>'}</div>
+       ${r.brief?`<div class="ccd-sec"><div class="ccd-lbl">Idea / brief</div><p>${esc(r.brief)}</p></div>`:""}
+       ${r.caption?`<div class="ccd-sec"><div class="ccd-lbl">Caption</div><p>${esc(r.caption)}</p></div>`:""}
+       ${r.hashtags?`<div class="ccd-sec"><div class="ccd-lbl">Hashtags</div><p style="color:var(--blue)">${esc(r.hashtags)}</p></div>`:""}
+       <div class="ccd-sec"><div class="ccd-lbl">Live post link</div>${r.post_url?`<a class="linkg" href="${esc(r.post_url)}" target="_blank" rel="noopener">${esc(r.post_url.slice(0,52))}\u2197</a>`:'<span class="sub1">Not posted yet</span>'}${canStaff()?`<div class="an-in" style="grid-template-columns:1fr auto;margin-top:6px"><input id="cc-url" class="inp" placeholder="https://instagram.com/p/\u2026" value="${esc(r.post_url||'')}"><button class="btn sm" onclick="ccSetPostUrl('${r.id}')">Save</button></div>`:""}</div>
+       ${isClient&&r.status==="Client Approval"?`<div class="btnrow" style="margin-top:12px"><button class="btn block" onclick="ccDecide('${r.id}','Approved')">\u2713 Approve content</button></div><button class="btn ghost block" style="margin-top:8px;color:var(--amber)" onclick="ccChanges('${r.id}')">Request changes</button>`:(!isClient?`<div class="btnrow" style="margin-top:12px;flex-wrap:wrap">${canStaff()?`<button class="btn ghost sm" onclick="ccEdit('${r.id}')">\u270e Edit</button>`:""}${canStaff()&&(r.status==="Draft"||r.status==="Changes Requested")?`<button class="btn sm" onclick="ccDecide('${r.id}','Client Approval')">Send for approval</button>`:""}${canStaff()&&r.status==="Client Approval"?`<button class="btn sm" onclick="ccDecide('${r.id}','Approved')">\u2713 Approve</button>`:""}${canStaff()&&(r.status==="Approved"||r.status==="Scheduled")?`<button class="btn sm" style="background:#0891b2" onclick="ccDecide('${r.id}','Published')">\u2713 Mark posted</button>`:""}</div>${canStaff()?`<div class="fld2" style="margin-top:8px"><label>Set status</label><select class="inp" onchange="ccDecide('${r.id}',this.value)">${["Draft","Internal Review","Client Approval","Changes Requested","Approved","Scheduled","Published"].map(st=>`<option ${r.status===st?"selected":""}>${st}</option>`).join("")}</select></div>`:""}`:"")}
+     </div>
+     <div class="card pad" style="margin-top:14px" id="cc-an"></div>
+     <div class="card pad" style="margin-top:14px" id="cc-fb"></div>
+   </div>
+  </div>`;
+  ccMetricsBox(r,metric,posted);
+  ccFeedback(r.id);
+}
+function ccUpload(id){ const inp=document.createElement("input"); inp.type="file"; inp.accept="image/*,video/*"; inp.multiple=true; inp.onchange=async()=>{ if(!inp.files||!inp.files.length)return; toast("Uploading\u2026"); for(const f of inp.files){ try{ const path=`content/${id}/${Date.now()}_${f.name.replace(/[^\w.\-]/g,'_')}`; await sb.storage.from("cr-logos").upload(path,f,{upsert:true}); await sb.from("cr_content_assets").insert({content_item_id:id,file_path:path,file_name:f.name,mime_type:f.type}); }catch(e){ toast(e.message||"Upload failed",true); } } toast("Creative uploaded"); try{ const {data:ass}=await sb.from("cr_content_assets").select("content_item_id,file_path,mime_type"); CC_ASSETS={}; (ass||[]).forEach(a=>{ const cur=CC_ASSETS[a.content_item_id]; if(!cur||((a.mime_type||"").startsWith("image")&&!(cur.mime_type||"").startsWith("image"))) CC_ASSETS[a.content_item_id]=a; }); }catch(_){} viewContentDetail($("#content")); }; inp.click(); }
 async function ccDetail(){
   const el=$("#cc-det"); if(!el)return; const r=CC.find(x=>x.id===CC_SEL);
   if(!r){el.innerHTML=`<div class="empty"><div class="ei">${IC.calendar}</div><div>Select a content item</div></div>`;return;}
@@ -2277,13 +2327,13 @@ async function ccSaveMetrics(id){
   const rec={content_item_id:id,impressions:n("impressions"),reach:n("reach"),likes:n("likes"),comments:n("comments"),shares:n("shares"),saves:n("saves"),clicks:n("clicks"),updated_at:new Date().toISOString(),updated_by_name:ME.full_name||ME.email};
   const {error}=await sb.from("cr_content_metrics").upsert(rec,{onConflict:"content_item_id"});
   if(error){toast(error.message,true);return;}
-  toast("Analytics saved"); ccDetail();
+  toast("Analytics saved"); ccReopen();
 }
 async function ccSetPostUrl(id){
   const u=v("cc-url");
   const {error}=await sb.from("cr_content_items").update({post_url:u||null,updated_at:new Date().toISOString()}).eq("id",id);
   if(error){toast(error.message,true);return;}
-  const r=CC.find(x=>x.id===id); if(r)r.post_url=u; toast("Post link saved"); ccDetail();
+  const r=CC.find(x=>x.id===id); if(r)r.post_url=u; if(CC_CUR&&CC_CUR.id===id)CC_CUR.post_url=u; toast("Post link saved"); ccReopen();
 }
 async function ccFeedback(id){
   const box=document.getElementById("cc-fb"); if(!box)return;
@@ -2298,8 +2348,8 @@ async function ccAddFeedback(id){
   ccFeedback(id);
 }
 function supaImg(path){ return path?sb.storage.from("cr-logos").getPublicUrl(path).data.publicUrl:""; }
-async function ccDecide(id,st){ await sb.from("cr_content_items").update({status:st,updated_at:new Date().toISOString()}).eq("id",id); if(st==="Approved"){ try{ await sb.from("cr_content_feedback").insert({content_item_id:id,author_id:SESSION.user.id,author_name:ME.full_name||ME.email,author_role:ME.role,note:"\u2713 Approved"}); }catch(_){} } const r=CC.find(x=>x.id===id); if(r)r.status=st; toast("Marked "+st); ccRender(); }
-async function ccChanges(id){ const n=prompt("What changes are needed?"); if(n===null||!n.trim())return; await sb.from("cr_content_items").update({status:"Changes Requested",approval_comment:n}).eq("id",id); try{ await sb.from("cr_content_feedback").insert({content_item_id:id,author_id:SESSION.user.id,author_name:ME.full_name||ME.email,author_role:ME.role,note:"\u270e Changes requested: "+n}); }catch(_){} const r=CC.find(x=>x.id===id);if(r){r.status="Changes Requested";r.approval_comment=n;} toast("Changes requested"); ccRender(); }
+async function ccDecide(id,st){ await sb.from("cr_content_items").update({status:st,updated_at:new Date().toISOString()}).eq("id",id); if(st==="Approved"){ try{ await sb.from("cr_content_feedback").insert({content_item_id:id,author_id:SESSION.user.id,author_name:ME.full_name||ME.email,author_role:ME.role,note:"\u2713 Approved"}); }catch(_){} } const r=CC.find(x=>x.id===id); if(r)r.status=st; if(CC_CUR&&CC_CUR.id===id)CC_CUR.status=st; toast("Marked "+st); ccReopen(); }
+async function ccChanges(id){ const n=prompt("What changes are needed?"); if(n===null||!n.trim())return; await sb.from("cr_content_items").update({status:"Changes Requested",approval_comment:n}).eq("id",id); try{ await sb.from("cr_content_feedback").insert({content_item_id:id,author_id:SESSION.user.id,author_name:ME.full_name||ME.email,author_role:ME.role,note:"\u270e Changes requested: "+n}); }catch(_){} const r=CC.find(x=>x.id===id);if(r){r.status="Changes Requested";r.approval_comment=n;} toast("Changes requested"); ccReopen(); }
 
 
 /* ============ APPROVALS ============ */
