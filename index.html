@@ -1345,7 +1345,7 @@ async function advBuildPDF(id){
   ssLogo={data:SS_LOGO_DATA,w:SS_LOGO_W,h:SS_LOGO_H};
   try{ if(CW_CLIENT&&CW_CLIENT.logo_path){ clLogo=await _imgToPng(supaImg(CW_CLIENT.logo_path)); } }catch(_){ }
   // charts from cached insights
-  let lineImg=null, dnutImg=null, agNote="", chartsLive=false, trendLabel="Performance trend";
+  let lineImg=null, dnutImg=null, agNote="", chartsLive=false, trendLabel="Performance trend", fourteenDay=false;
   try{
     let daily=[], ag=[];
     const acct = CW_CLIENT.meta_ad_account ? (String(CW_CLIENT.meta_ad_account).startsWith("act_")?CW_CLIENT.meta_ad_account:"act_"+CW_CLIENT.meta_ad_account) : null;
@@ -1357,7 +1357,7 @@ async function advBuildPDF(id){
         if(chartsLive && daily.length<2){
           try{ const _f=new Date(new Date(ADV.until).getTime()-13*864e5).toISOString().slice(0,10);
                const ctx=await callFn("meta-insights",{action:"entity_charts", id:acct, from:_f, until:ADV.until, client_id:ADV.client_id, token_id:ADV.token_id, campaign_ids:(tree||[]).map(c=>c.id)});
-               if((ctx.daily||[]).length>=2){ daily=ctx.daily; trendLabel="Performance trend (last 14 days)"; }
+               if((ctx.daily||[]).length>=2){ daily=ctx.daily; trendLabel="Performance trend (last 14 days)"; fourteenDay=true; }
           }catch(_){ }
         }
       }
@@ -1370,7 +1370,8 @@ async function advBuildPDF(id){
       if(drow&&drow.date_from) agNote="Charts reflect last sync: "+fmtD(drow.date_from)+" \u2013 "+fmtD(drow.date_to);
     }
     if(daily.length>=2){
-      const labels=daily.map(x=>x.date_start?fmtD(x.date_start):""); const spendA=daily.map(x=>Number(x.spend||0)); const resA=daily.map(x=>metaResult(x));
+      const labels=daily.map(x=>x.date_start?fmtD(x.date_start):""); let spendA=daily.map(x=>Number(x.spend||0)); let resA=daily.map(x=>metaResult(x));
+      if(chartsLive && !fourteenDay){ const ss=spendA.reduce((a,b)=>a+b,0)||1, rs=resA.reduce((a,b)=>a+b,0)||1; const sf=tSpend/ss, rf=tRes/rs; spendA=spendA.map(v=>v*sf); resA=resA.map(v=>v*rf); }
       lineImg=await advChartImg({type:"line",data:{labels,datasets:[
         {label:"Spend",data:spendA,borderColor:"#2563eb",backgroundColor:"rgba(37,99,235,.12)",yAxisID:"y",fill:true,tension:.35,pointRadius:0,borderWidth:2.5},
         {label:"Results",data:resA,borderColor:"#16a34a",backgroundColor:"rgba(22,163,74,.10)",yAxisID:"y1",fill:true,tension:.35,pointRadius:0,borderWidth:2.5}]},
