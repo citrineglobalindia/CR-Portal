@@ -1888,7 +1888,8 @@ async function socLoad(){
 }
 function socRender(){
   const b=document.getElementById("soc-body"); if(!b)return;
-  const t=SOC.targets||[];
+  let t=SOC.targets||[];
+  const _seen=new Set(); t=t.filter(x=>{ if(_seen.has(x.page_id))return false; _seen.add(x.page_id); return true; });
   if(!t.length){ b.innerHTML=`<div class="card pad empty"><div class="ei">${IC.adanalytics}</div><div><b>Your saved Meta token returned 0 Pages.</b></div><div class="psub" style="margin-top:6px;max-width:580px;margin-left:auto;margin-right:auto">The request to Meta succeeded${SOC.errors&&SOC.errors.length?' with errors: '+esc(SOC.errors.map(e=>e.error||e).join('; ').slice(0,180)):' but this token has no Page/Instagram access yet'}. Quick test: in Meta Graph API Explorer generate a token for the StepStones CRM app with pages_show_list, pages_read_engagement, instagram_basic, instagram_manage_insights, add it under Ad Analytics → Map accounts, then Load again. For all clients: App Review those permissions and have clients partner-share their Page/Instagram into your Business Manager.</div></div>`; return; }
   const acctsOf=cid=>{ const c=CLIENTS.find(x=>x.id===cid); return (c&&c.social_accounts)||{}; };
   b.innerHTML=`<div class="card"><div class="tblwrap"><table class="tbl"><thead><tr><th>Facebook Page</th><th>Instagram</th><th>Token</th><th>Map to client</th><th>Status</th><th></th></tr></thead><tbody>${t.map((x,i)=>{
