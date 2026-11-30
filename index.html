@@ -1399,7 +1399,7 @@ async function advBuildPDF(id){
         daily = live.daily||[]; ag = live.agegender||[];
         if(daily.length){ chartsLive=true; agNote="Charts for "+fmtD(ADV.from)+" \u2013 "+fmtD(ADV.until); }
         if(chartsLive && daily.length<2){
-          try{ const _f=new Date(new Date(ADV.until).getTime()-13*864e5).toISOString().slice(0,10);
+          try{ const _f=_iso(new Date(_pd(ADV.until).getTime()-13*864e5));
                const ctx=await callFn("meta-insights",{action:"entity_charts", id:acct, from:_f, until:ADV.until, client_id:ADV.client_id, token_id:ADV.token_id, campaign_ids:(tree||[]).map(c=>c.id)});
                if((ctx.daily||[]).length>=2){ daily=ctx.daily; trendLabel="Performance trend (last 14 days)"; fourteenDay=true; }
           }catch(_){ }
@@ -1539,11 +1539,11 @@ async function advBuildPDF(id){
 }
 async function advPDF(id){ const r=await advBuildPDF(id); if(!r)return; r.doc.save(r.filename); toast("PDF report downloaded"); }
 async function advPreviewPDF(id){ const r=await advBuildPDF(id); if(!r)return; pdfPreview(r.doc,r.filename); }
-function advPreset(id,p){ const t=new Date(); const iso=d=>d.toISOString().slice(0,10); ADV.until=iso(t); if(p==="month")ADV.from=iso(new Date(t.getFullYear(),t.getMonth(),1)); else if(p==="yesterday"){ const d=new Date(Date.now()-864e5); ADV.from=iso(d); ADV.until=iso(d); } else if(p===0||p==="0")ADV.from=iso(t); else ADV.from=iso(new Date(Date.now()-p*864e5)); advLoad(id); }
+function advPreset(id,p){ const t=new Date(); const iso=_iso; ADV.until=iso(t); if(p==="month")ADV.from=iso(new Date(t.getFullYear(),t.getMonth(),1)); else if(p==="yesterday"){ const d=new Date(Date.now()-864e5); ADV.from=iso(d); ADV.until=iso(d); } else if(p===0||p==="0")ADV.from=iso(t); else ADV.from=iso(new Date(Date.now()-p*864e5)); advLoad(id); }
 
 /* ===== Meta-style date-range picker ===== */
 let DP={id:null, view:null, pick:null}; // view=Date(1st of left month), pick={from,until,anchor}
-function _iso(d){return d.toISOString().slice(0,10);}
+function _iso(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
 function _pd(s){ if(!s) return null; const p=s.split('-'); return new Date(+p[0],+p[1]-1,+p[2]); }
 function _lbl(d){ return d?d.toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}):'—'; }
 function dpTrigger(id){
@@ -1865,7 +1865,7 @@ async function cwTab(id,amn){
   else if(CW_TAB==="reports"){ const {data}=await sb.from("cr_reports").select("*").eq("client_id",id); b.innerHTML=cwList(data||[],["Report","Period","Status"],r=>`<td><b>${esc(r.title||'Report')}</b></td><td>${r.period_start?fmtD(r.period_start):'—'}</td><td>${cwStatus(r.status)}</td>`); }
   else if(CW_TAB==="analytics"){
     if(!CW_CLIENT.meta_ad_account){ b.innerHTML=`<div class="empty"><div class="ei">${IC.adanalytics}</div><div>No Meta ad account linked</div><div class="sub1" style="margin:6px 0">Map this client to their ad account in Ad Analytics, then it will show live campaigns here.</div>${isAdmin()?`<button class="btn" onclick="location.hash='#/adanalytics'">Open Ad Analytics</button>`:''}</div>`; return; }
-    const _t=new Date(); ADV={from:new Date(_t.getFullYear(),_t.getMonth(),1).toISOString().slice(0,10), until:_t.toISOString().slice(0,10), active:true, tree:null, loading:true, client_id:id, token_id:CW_CLIENT.meta_token_id||null};
+    const _t=new Date(); ADV={from:_iso(new Date(_t.getFullYear(),_t.getMonth(),1)), until:_iso(_t), active:true, tree:null, loading:true, client_id:id, token_id:CW_CLIENT.meta_token_id||null};
     advLoad(id);
   }
   else if(CW_TAB==="billing"){ const {data}=await sb.from("cr_invoices").select("*").eq("client_id",id).order("issue_date",{ascending:false}); b.innerHTML=(canStaff()?`<div style="margin-bottom:12px"><button class="btn" onclick="invForm('${id}')"><span>${IC.plus}</span> New invoice</button></div>`:"")+cwList(data||[],["Invoice","Total","Balance","Status"],r=>`<td><b>${esc(r.invoice_no||'(draft)')}</b></td><td>${money(r.total)}</td><td>${money((Number(r.total)||0)-(Number(r.paid)||0))}</td><td>${cwStatus(invStatusLabel(r))}</td>`); }
