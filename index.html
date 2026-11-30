@@ -1111,7 +1111,7 @@ function renderNav(){
 }
 const CLIENT_NAV=[["overview","Home"],["approvals","Approvals"],["calendar","Content"],["reports","Reports"],["contracts","Agreements"],["invoices","Billing"],["meetings","Meetings"],["support","Support"],["reviews","Feedback"]];
 const CLIENT_ROUTES=new Set(["overview","approvals","calendar","reports","contracts","invoices","meetings","support","reviews","settings","content"]);
-const TITLES={overview:"Overview",invoices:"Billing",clients:"Clients",proposals:"Proposals",contracts:"Contracts",calendar:"Content Calendar",approvals:"Approvals",projects:"Projects",reports:"Reports",finance:"Finance",assets:"Asset Library",reviews:"Reviews",support:"Support",changes:"Change Requests",settings:"Settings",content:"Content"};
+const TITLES={overview:"Overview",invoices:"Billing",clients:"Clients",proposals:"Proposals",contracts:"Contracts",calendar:"Content Calendar",approvals:"Approvals",projects:"Projects",reports:"Reports",finance:"Finance",assets:"Asset Library",reviews:"Reviews",support:"Support",changes:"Change Requests",settings:"Settings",content:"Content",social:"Social Connections"};
 function renderRoute(){
   renderNav();
   // self-heal: clear any leftover chart overlay / scroll lock from a previous view
@@ -1120,7 +1120,7 @@ function renderRoute(){
   if(ME.role==="client" && !CLIENT_ROUTES.has(r)){ location.hash="#/overview"; return; }
   $("#crumb").innerHTML=`Workspace <span class="sep">/</span> <b>${esc(TITLES[r]||"")}</b>`;
   c.scrollTop=0;
-  const map={overview:viewOverview,leads:viewLeads,clients:viewClients,proposals:viewProposals,contracts:viewContracts,calendar:viewCalendar,approvals:viewApprovals,projects:viewProjects,ctasks:viewCtasks,todos:viewTodos,attendance:viewAttendance,reports:viewReports,adanalytics:viewAdAnalytics,finance:viewFinance,assets:viewAssets,reviews:viewReviews,support:viewSupport,changes:viewChanges,docs:viewDocs,meetings:viewMeetings,invoices:viewClientInvoices,settings:viewSettings,content:viewContentDetail};
+  const map={overview:viewOverview,leads:viewLeads,clients:viewClients,proposals:viewProposals,contracts:viewContracts,calendar:viewCalendar,approvals:viewApprovals,projects:viewProjects,ctasks:viewCtasks,todos:viewTodos,attendance:viewAttendance,reports:viewReports,adanalytics:viewAdAnalytics,finance:viewFinance,assets:viewAssets,reviews:viewReviews,support:viewSupport,changes:viewChanges,docs:viewDocs,meetings:viewMeetings,invoices:viewClientInvoices,settings:viewSettings,content:viewContentDetail,social:viewSocialConnect};
   (map[r]||soon)(c);
 }
 function soon(c){const r=route();c.innerHTML=`<div class="ph"><div class="ph-ic">${IC[r]||IC.overview}</div><div><h1>${esc(TITLES[r]||"")}</h1><div class="psub">This screen is being built in the new design.</div></div></div><div class="card pad empty"><div class="ei">${IC[r]||IC.settings}</div><div><b>Coming online next</b></div><div class="psub" style="margin-top:6px">The ${esc(TITLES[r])} module is next in the rollout.</div></div>`;}
@@ -1817,7 +1817,7 @@ async function waAssignSave(enqId,leadId){ const pj=v('wa-ap')||null; try{ await
 async function viewAdAnalytics(c){
   c=c||$("#content");
   if(!isAdmin()){ c.innerHTML=`<div class="empty"><div class="ei">${IC.adanalytics}</div><div>Ad Analytics is for admins.</div></div>`; return; }
-  c.innerHTML=`<div class="ph"><div class="ph-ic">${IC.adanalytics}</div><div><h1>Ad Analytics</h1><div class="psub">Live Meta campaign data across all your clients.</div></div><div class="ph-r"><button class="btn ghost" onclick="metaMapForm()">\uD83D\uDD17 Map accounts</button><button class="btn ghost" onclick="waPanel()">\uD83D\uDCAC WhatsApp</button><button class="btn" onclick="metaRefreshAll()">\u21BB Refresh all</button></div></div>
+  c.innerHTML=`<div class="ph"><div class="ph-ic">${IC.adanalytics}</div><div><h1>Ad Analytics</h1><div class="psub">Live Meta campaign data across all your clients.</div></div><div class="ph-r"><button class="btn ghost" onclick="metaMapForm()">\uD83D\uDD17 Map accounts</button><button class="btn ghost" onclick="location.hash='#/social'">\uD83D\uDCF1 Social connect</button><button class="btn ghost" onclick="waPanel()">\uD83D\uDCAC WhatsApp</button><button class="btn" onclick="metaRefreshAll()">\u21BB Refresh all</button></div></div>
    <div id="meta-setup"></div><div id="ada-body"><div class="psub">Loading\u2026</div></div>`;
   let st={connected:false}; try{ st=await callFn("meta-insights",{action:"status"}); }catch(_){}
   META_CONNECTED=st.connected;
@@ -1858,6 +1858,60 @@ function adaPreset(kind){
 async function adaSync(){
   toast("Syncing "+(ADA.label||"range")+"\u2026 this can take a moment");
   try{ const r=await callFn("meta-insights",{action:"refresh",from:ADA.from,until:ADA.until}); toast("Synced "+r.refreshed+" client(s)"+(r.errors&&r.errors.length?" \u00b7 "+r.errors.length+" error(s)":"")); viewAdAnalytics($("#content")); }
+  catch(e){ toast(e.message||"Sync failed",true); }
+}
+let SOC={targets:null,loading:false,errors:[]};
+function socNorm(x){ return String(x||"").toLowerCase().replace(/[^a-z0-9]+/g,""); }
+function socMatch(name){ const n=socNorm(name); if(!n)return ""; let best=""; for(const c of CLIENTS){ const cn=socNorm(c.company||c.full_name); if(!cn)continue; if(cn===n){return c.id;} if(cn.includes(n)||n.includes(cn)){ best=best||c.id; } } return best; }
+async function viewSocialConnect(c){
+  c=c||$("#content");
+  if(!isAdmin()&&!canStaff()){ c.innerHTML=`<div class="empty"><div class="ei">${IC.adanalytics}</div><div>Admins only.</div></div>`; return; }
+  if(!CLIENTS.length){ const {data}=await sb.from("cr_profiles").select("id,company,full_name,username,logo_path,social_accounts").eq("role","client"); CLIENTS=data||[]; }
+  c.innerHTML=`<div class="ph"><div class="ph-ic">📱</div><div><h1>Social Connections</h1><div class="psub">Connect every client's Instagram & Facebook once — analytics then auto-sync.</div></div><div class="ph-r"><button class="btn ghost" onclick="location.hash='#/adanalytics'">← Ad Analytics</button><button class="btn ghost" onclick="socSyncAll()">↻ Sync all insights</button><button class="btn" onclick="socLoad()">⬇ Load accounts from Meta</button></div></div>
+   <div class="card pad" style="margin-bottom:14px"><div class="sub1">This pulls every Facebook Page &amp; linked Instagram account reachable from your saved Meta token(s). Each client partner-shares their page into your Business Manager (or you add their token under <b>Ad Analytics → Map accounts</b>); then they all appear here to map in one place. Needs a token with <b>pages_show_list, pages_read_engagement, instagram_basic, instagram_manage_insights</b>.</div></div>
+   <div id="soc-body"><div class="card pad empty"><div class="ei">${IC.adanalytics}</div><div>Click <b>Load accounts from Meta</b> to begin.</div></div></div>`;
+  if(SOC.targets)socRender();
+}
+async function socLoad(){
+  toast("Loading accounts from Meta…"); SOC.loading=true;
+  try{ const r=await callFn("meta-insights",{action:"social_all_targets"}); SOC.targets=r.targets||[]; SOC.errors=r.errors||[]; }
+  catch(e){ toast(e.message||"Failed",true); SOC.targets=[]; }
+  SOC.loading=false; socRender();
+}
+function socRender(){
+  const b=document.getElementById("soc-body"); if(!b)return;
+  const t=SOC.targets||[];
+  if(!t.length){ b.innerHTML=`<div class="card pad empty"><div class="ei">${IC.adanalytics}</div><div>No Pages / Instagram accounts are reachable from your token(s).</div><div class="psub" style="margin-top:6px">Make sure clients have partner-shared their Page &amp; Instagram into your Business Manager, and your token has Page/Instagram permissions.${SOC.errors&&SOC.errors.length?' · '+esc(SOC.errors.map(e=>e.error||e).join('; ').slice(0,200)):''}</div></div>`; return; }
+  const acctsOf=cid=>{ const c=CLIENTS.find(x=>x.id===cid); return (c&&c.social_accounts)||{}; };
+  b.innerHTML=`<div class="card"><div class="tblwrap"><table class="tbl"><thead><tr><th>Facebook Page</th><th>Instagram</th><th>Token</th><th>Map to client</th><th>Status</th><th></th></tr></thead><tbody>${t.map((x,i)=>{
+     const match=socMatch(x.page_name); const ig=x.ig?('@'+x.ig.username):'—';
+     return `<tr><td><b>${esc(x.page_name)}</b></td><td>${x.ig?`<span class="pchip" style="--pc:#E1306C">${esc(ig)}</span>`:'<span class="sub1">none</span>'}</td><td><span class="sub1">${esc(x.token_label||'')}</span></td>
+      <td><select id="soc-cl-${i}" class="inp" style="min-width:180px"><option value="">— skip —</option>${CLIENTS.map(c=>`<option value="${c.id}" ${match===c.id?'selected':''}>${esc(c.company||c.full_name)}</option>`).join("")}</select></td>
+      <td id="soc-st-${i}" class="sub1"></td>
+      <td style="text-align:right"><button class="btn sm" onclick="socConnectRow(${i})">Connect</button></td></tr>`;
+   }).join("")}</tbody></table></div></div>
+   <div class="btnrow" style="margin-top:12px"><button class="btn" onclick="socConnectAll()">🔗 Connect all matched</button><span class="sub1" style="align-self:center">${t.length} account(s) found · ${t.filter(x=>x.ig).length} with Instagram</span></div>`;
+}
+async function socConnectRow(i){
+  const x=SOC.targets[i]; const sel=document.getElementById("soc-cl-"+i); const cid=sel&&sel.value; const stEl=document.getElementById("soc-st-"+i);
+  if(!cid){ toast("Pick a client first",true); return; }
+  if(stEl)stEl.textContent="Connecting…";
+  let ok=0,err="";
+  try{ await callFn("meta-insights",{action:"social_connect",client_id:cid,platform:"Facebook",page_id:x.page_id,token_id:x.token_id}); ok++; }catch(e){ err=e.message; }
+  if(x.ig){ try{ await callFn("meta-insights",{action:"social_connect",client_id:cid,platform:"Instagram",page_id:x.page_id,token_id:x.token_id}); ok++; }catch(e){ err=err||e.message; } }
+  // refresh client social_accounts cache
+  try{ const {data}=await sb.from("cr_profiles").select("social_accounts").eq("id",cid).maybeSingle(); const c=CLIENTS.find(y=>y.id===cid); if(c)c.social_accounts=data&&data.social_accounts; }catch(_){}
+  if(stEl)stEl.innerHTML=ok?`<span class="badge-ok">✓ Connected${ok>1?' (IG+FB)':''}</span>`:`<span style="color:var(--red)">${esc(err||'failed')}</span>`;
+}
+async function socConnectAll(){
+  const t=SOC.targets||[]; let n=0;
+  toast("Connecting all matched…");
+  for(let i=0;i<t.length;i++){ const sel=document.getElementById("soc-cl-"+i); if(sel&&sel.value){ await socConnectRow(i); n++; } }
+  toast("Connected "+n+" account(s)");
+}
+async function socSyncAll(){
+  toast("Syncing insights for all posted content… this can take a moment");
+  try{ const r=await callFn("meta-insights",{action:"social_sync_all"}); toast("Synced "+r.synced+" post-metric(s)"+(r.errors&&r.errors.length?" · "+r.errors.length+" skipped":"")); }
   catch(e){ toast(e.message||"Sync failed",true); }
 }
 async function metaRefreshAll(){ toast("Syncing all clients\u2026 this can take a moment"); try{ const r=await callFn("meta-insights",{action:"refresh"}); toast("Synced "+r.refreshed+" client(s)"+(r.errors&&r.errors.length?" \u00b7 "+r.errors.length+" error(s)":"")); viewAdAnalytics($("#content")); }catch(e){ toast(e.message||"Sync failed",true); } }
