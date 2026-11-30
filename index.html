@@ -1261,7 +1261,19 @@ async function clFeeSave(id){
   if(g.base>0){ await sb.from('cr_client_services').insert({client_id:id,name:st.map(svcLabel).join(' + ')||'Retainer',base:g.base,fee:g.total,gst:g.gst,tax_rate:g.rate,recurring:true,status:'active'}); }
   closeModal(); toast('Saved'); viewClients($("#content"));
 }
-function metaResult(row){ const a=row.actions||[]; const pri=a.find(x=>/messaging_conversation_started/.test(x.action_type))||a.find(x=>x.action_type==="lead")||a.find(x=>x.action_type==="purchase")||a.find(x=>/link_click/.test(x.action_type)); if(pri)return Number(pri.value||0); return a.reduce((t,x)=>t+Number(x.value||0),0); }
+function metaResult(row){ const a=row.actions||[]; const N=x=>Number((x&&x.value)||0);
+  const sum=(re)=>a.filter(x=>re.test(x.action_type)).reduce((t,x)=>t+N(x),0);
+  const pick=(re)=>{ const m=a.filter(x=>re.test(x.action_type)); return m.length?Math.max(...m.map(N)):0; };
+  // Real conversion results (Meta "Results"). Pick the dominant one by value so a single
+  // stray messaging/other event can't mask the campaign's actual goal (e.g. 11 leads vs 1 msg).
+  const lead = pick(/^(lead|onsite_conversion\.lead_grouped|onsite_web_lead|onsite_conversion\.lead)$/);
+  const msg  = pick(/messaging_conversation_started/);
+  const purch= pick(/^(purchase|omni_purchase|onsite_conversion\.purchase)$/);
+  const reg  = pick(/^(complete_registration|onsite_conversion\.complete_registration)$/);
+  const conv = Math.max(lead,msg,purch,reg);
+  if(conv>0) return conv;
+  const lc = sum(/^link_click$/); if(lc>0) return lc;
+  return a.reduce((t,x)=>t+N(x),0); }
 let ADV={from:"",until:"",active:true,tree:null,loading:false};
 function advBadge(st){ const m={ACTIVE:'g',PAUSED:'a'}; return `<span class="status ${m[st]||'n'}">${esc((st||'').replace(/_/g,' ').toLowerCase())}</span>`; }
 function advMsg(t,lvl){ return `<tr><td colspan="8" class="sub1" style="padding:8px 0 8px ${12+lvl*22+20}px">${t}</td></tr>`; }
