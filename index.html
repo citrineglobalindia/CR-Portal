@@ -1540,10 +1540,10 @@ function dpTrigger(id){
   return `<div class="dp-wrap"><button type="button" class="dp-trig" onclick="dpToggle('${id}',event)"><span class="cal">📅</span><span>${txt}</span><span class="cv">▾</span></button><div id="dpPop" style="display:none"></div></div>`;
 }
 function dpToggle(id,ev){ if(ev)ev.stopPropagation(); const pop=document.getElementById('dpPop'); if(!pop)return;
-  if(pop.style.display==='block'){ pop.style.display='none'; return; }
+  if(pop.style.display==='flex'){ pop.style.display='none'; return; }
   DP.id=id; DP.pick={from:ADV.from,until:ADV.until,anchor:null};
   const base=_pd(ADV.until)||new Date(); DP.view=new Date(base.getFullYear(),base.getMonth(),1);
-  pop.style.display='block'; dpRender();
+  pop.style.display='flex'; dpRender();
   setTimeout(()=>document.addEventListener('mousedown',dpOutside),0);
 }
 function dpOutside(e){ const w=e.target.closest('.dp-wrap'); if(!w){ dpClose(); } }
