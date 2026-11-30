@@ -373,6 +373,38 @@ button{font-family:inherit;cursor:pointer}
 .lchip{background:#fff;border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-weight:700;font-size:12px;cursor:pointer;color:var(--muted);transition:.15s}
 .lchip:hover{border-color:var(--amber)}
 .lchip.on{background:var(--amber-tint);color:var(--amber);border-color:var(--amber)}
+.dp-trig{display:inline-flex;align-items:center;gap:9px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:11px 14px;font-size:13px;font-weight:700;color:var(--ink);cursor:pointer;transition:border-color .15s,box-shadow .15s}
+.dp-trig:hover{border-color:var(--blue)}
+.dp-trig .cal{color:var(--blue);display:grid;place-items:center}
+.dp-trig .cv{color:var(--blue)}
+.dp-wrap{position:relative;display:inline-block}
+.dp-pop{position:absolute;top:calc(100% + 8px);left:0;z-index:120;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 50px rgba(15,26,42,.18);display:flex;overflow:hidden;min-width:620px}
+.dp-presets{width:168px;border-right:1px solid var(--line2);padding:10px 8px;display:flex;flex-direction:column;gap:2px;background:var(--panel2)}
+.dp-presets a{display:block;padding:9px 12px;border-radius:9px;font-size:12.5px;font-weight:700;color:var(--ink2);cursor:pointer;transition:.12s;white-space:nowrap}
+.dp-presets a:hover{background:#fff}
+.dp-presets a.on{background:var(--blue);color:#fff}
+.dp-cals{padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.dp-months{display:flex;gap:22px}
+.dp-cal{width:252px}
+.dp-cal .mh{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.dp-cal .mh b{font-size:13px;font-weight:800}
+.dp-cal .nav{background:#fff;border:1px solid var(--line);border-radius:8px;width:26px;height:26px;display:grid;place-items:center;cursor:pointer;color:var(--ink2)}
+.dp-cal .nav:hover{border-color:var(--blue);color:var(--blue)}
+.dp-cal .nav[disabled]{opacity:.3;cursor:default;border-color:var(--line)}
+.dp-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+.dp-grid .wd{font-size:10.5px;font-weight:800;color:var(--faint);text-align:center;padding:4px 0;text-transform:uppercase}
+.dp-d{height:32px;display:grid;place-items:center;font-size:12px;font-weight:600;border-radius:8px;cursor:pointer;color:var(--ink);transition:.1s;position:relative}
+.dp-d:hover{background:var(--blue-tint)}
+.dp-d.mut{color:var(--faint);opacity:.45}
+.dp-d.off{color:#cbd2da;cursor:default}
+.dp-d.off:hover{background:transparent}
+.dp-d.in{background:var(--blue-tint);border-radius:0}
+.dp-d.e1{background:var(--blue);color:#fff;border-radius:8px 0 0 8px}
+.dp-d.e2{background:var(--blue);color:#fff;border-radius:0 8px 8px 0}
+.dp-d.e1.e2{border-radius:8px}
+.dp-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid var(--line2);padding-top:10px}
+.dp-foot .rng{font-size:12.5px;font-weight:700;color:var(--ink2)}
+.dp-foot .acts{display:flex;gap:8px}
 .daychip{font-weight:800;font-size:11px;padding:3px 9px;border-radius:999px}
 .daychip.g{background:var(--tint);color:var(--green-ink)}.daychip.a{background:var(--amber-tint);color:var(--amber)}.daychip.r{background:var(--red-tint);color:var(--red)}
 .tbl .rowlink.attn td:first-child{box-shadow:inset 3px 0 0 var(--amber)}
@@ -1240,7 +1272,7 @@ function advRender(id){ const el=document.getElementById("cw-body"); if(!el)retu
   tree.forEach((c,ci)=>{ rows+=advRow(0,c,`advToggleCamp('${id}',${ci})`,true);
     if(c._open){ rows+= c._adsets==null?advMsg("Loading ad sets\u2026",1):(!c._adsets.length?advMsg("No ad sets.",1): c._adsets.map((as,si)=>{ let r=advRow(1,as,`advToggleSet('${id}',${ci},${si})`,true); if(as._open){ r+= as._ads==null?advMsg("Loading ads\u2026",2):(!as._ads.length?advMsg("No ads.",2): as._ads.map(ad=>advRow(2,ad,"",false)).join("")); } return r; }).join("")); }
   });
-  el.innerHTML=`<div class="adv-bar"><div class="adv-dates"><input type="date" class="inp" value="${ADV.from}" onchange="ADV.from=this.value"><span class="sub1">to</span><input type="date" class="inp" value="${ADV.until}" onchange="ADV.until=this.value"><button class="btn sm" onclick="advLoad('${id}')">Apply</button><span class="adv-presets"><a onclick="advPreset('${id}',0)">Today</a><a onclick="advPreset('${id}','yesterday')">Yesterday</a><a onclick="advPreset('${id}',7)">7d</a><a onclick="advPreset('${id}',30)">30d</a><a onclick="advPreset('${id}','month')">This month</a></span></div><label class="chk" style="margin:0"><input type="checkbox" ${ADV.active?'checked':''} onchange="ADV.active=this.checked;advLoad('${id}')"> Active only</label><span style="margin-left:auto;display:flex;gap:6px"><button class="btn ghost sm" onclick="advPreviewPDF('${id}')">\uD83D\uDC41 Preview</button><button class="btn sm" onclick="advPDF('${id}')">\u2b07 PDF</button></span></div>
+  el.innerHTML=`<div class="adv-bar"><div class="adv-dates">${dpTrigger("'${id}'")}<button class="btn sm" onclick="advLoad('${id}')">Apply</button></div><label class="chk" style="margin:0"><input type="checkbox" ${ADV.active?'checked':''} onchange="ADV.active=this.checked;advLoad('${id}')"> Active only</label><span style="margin-left:auto;display:flex;gap:6px"><button class="btn ghost sm" onclick="advPreviewPDF('${id}')">\uD83D\uDC41 Preview</button><button class="btn sm" onclick="advPDF('${id}')">\u2b07 PDF</button></span></div>
    <div class="stat-row att-stats"><div class="stat"><div class="lbl">Spend</div><div class="val">${money(tSpend)}</div></div><div class="stat"><div class="lbl">Results</div><div class="val">${tRes}</div></div><div class="stat"><div class="lbl">Impressions</div><div class="val">${tImpr.toLocaleString('en-IN')}</div></div><div class="stat"><div class="lbl">Reach</div><div class="val">${tReach.toLocaleString('en-IN')}</div></div></div>
    <div class="card"><div class="tblwrap adv-scroll"><table class="tbl adv-tbl"><thead><tr><th>Campaign / Ad set / Ad</th><th>Status</th><th>Spend</th><th>Results</th><th>Cost/res</th><th>Impr.</th><th>Reach</th><th style="text-align:center">Charts</th></tr></thead><tbody>${ADV.loading?`<tr><td colspan="8" class="sub1" style="padding:22px;text-align:center">Loading from Meta\u2026</td></tr>`:(rows||`<tr><td colspan="8" class="sub1" style="padding:22px;text-align:center">No ${ADV.active?"active ":""}campaigns in this date range.</td></tr>`)}</tbody></table></div></div>`;
 }
@@ -1496,6 +1528,86 @@ async function advBuildPDF(id){
 async function advPDF(id){ const r=await advBuildPDF(id); if(!r)return; r.doc.save(r.filename); toast("PDF report downloaded"); }
 async function advPreviewPDF(id){ const r=await advBuildPDF(id); if(!r)return; pdfPreview(r.doc,r.filename); }
 function advPreset(id,p){ const t=new Date(); const iso=d=>d.toISOString().slice(0,10); ADV.until=iso(t); if(p==="month")ADV.from=iso(new Date(t.getFullYear(),t.getMonth(),1)); else if(p==="yesterday"){ const d=new Date(Date.now()-864e5); ADV.from=iso(d); ADV.until=iso(d); } else if(p===0||p==="0")ADV.from=iso(t); else ADV.from=iso(new Date(Date.now()-p*864e5)); advLoad(id); }
+
+/* ===== Meta-style date-range picker ===== */
+let DP={id:null, view:null, pick:null}; // view=Date(1st of left month), pick={from,until,anchor}
+function _iso(d){return d.toISOString().slice(0,10);}
+function _pd(s){ if(!s) return null; const p=s.split('-'); return new Date(+p[0],+p[1]-1,+p[2]); }
+function _lbl(d){ return d?d.toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}):'—'; }
+function dpTrigger(id){
+  const a=_pd(ADV.from), b=_pd(ADV.until);
+  const txt = (a&&b)? (_iso(a)===_iso(b)? _lbl(a) : _lbl(a)+' – '+_lbl(b)) : 'Select dates';
+  return `<div class="dp-wrap"><button type="button" class="dp-trig" onclick="dpToggle('${id}',event)"><span class="cal">📅</span><span>${txt}</span><span class="cv">▾</span></button><div id="dpPop" style="display:none"></div></div>`;
+}
+function dpToggle(id,ev){ if(ev)ev.stopPropagation(); const pop=document.getElementById('dpPop'); if(!pop)return;
+  if(pop.style.display==='block'){ pop.style.display='none'; return; }
+  DP.id=id; DP.pick={from:ADV.from,until:ADV.until,anchor:null};
+  const base=_pd(ADV.until)||new Date(); DP.view=new Date(base.getFullYear(),base.getMonth(),1);
+  pop.style.display='block'; dpRender();
+  setTimeout(()=>document.addEventListener('mousedown',dpOutside),0);
+}
+function dpOutside(e){ const w=e.target.closest('.dp-wrap'); if(!w){ dpClose(); } }
+function dpClose(){ const pop=document.getElementById('dpPop'); if(pop)pop.style.display='none'; document.removeEventListener('mousedown',dpOutside); }
+function dpPreset(kind){ const t=new Date(); t.setHours(0,0,0,0); let f=new Date(t),u=new Date(t);
+  if(kind==='today'){}
+  else if(kind==='yday'){ f.setDate(f.getDate()-1); u=new Date(f); }
+  else if(kind==='7'){ f.setDate(f.getDate()-6); }
+  else if(kind==='14'){ f.setDate(f.getDate()-13); }
+  else if(kind==='30'){ f.setDate(f.getDate()-29); }
+  else if(kind==='week'){ const dow=(t.getDay()+6)%7; f.setDate(t.getDate()-dow); }
+  else if(kind==='lweek'){ const dow=(t.getDay()+6)%7; u=new Date(t); u.setDate(t.getDate()-dow-1); f=new Date(u); f.setDate(u.getDate()-6); }
+  else if(kind==='month'){ f=new Date(t.getFullYear(),t.getMonth(),1); }
+  else if(kind==='lmonth'){ f=new Date(t.getFullYear(),t.getMonth()-1,1); u=new Date(t.getFullYear(),t.getMonth(),0); }
+  else if(kind==='3m'){ f=new Date(t); f.setMonth(f.getMonth()-3); f.setDate(f.getDate()+1); }
+  DP.pick={from:_iso(f),until:_iso(u),anchor:null};
+  DP.view=new Date(u.getFullYear(),u.getMonth(),1);
+  dpRender();
+}
+function dpPresetName(){ const t=new Date(); t.setHours(0,0,0,0); const f=_pd(DP.pick.from),u=_pd(DP.pick.until); if(!f||!u)return'';
+  const eq=(a,b)=>_iso(a)===_iso(b); const dd=(x,n)=>{const d=new Date(x);d.setDate(d.getDate()+n);return d;};
+  if(eq(f,t)&&eq(u,t))return'today';
+  if(eq(u,dd(t,-1))&&eq(f,u))return'yday';
+  if(eq(u,t)&&eq(f,dd(t,-6)))return'7'; if(eq(u,t)&&eq(f,dd(t,-13)))return'14'; if(eq(u,t)&&eq(f,dd(t,-29)))return'30';
+  const dow=(t.getDay()+6)%7; const wk=new Date(t); wk.setDate(t.getDate()-dow); if(eq(u,t)&&eq(f,wk))return'week';
+  if(eq(f,new Date(t.getFullYear(),t.getMonth(),1))&&eq(u,t))return'month';
+  if(eq(f,new Date(t.getFullYear(),t.getMonth()-1,1))&&eq(u,new Date(t.getFullYear(),t.getMonth(),0)))return'lmonth';
+  return '';
+}
+function dpDay(iso){ const d=_pd(iso); if(DP.pick.anchor){ // second click -> close range
+    const a=_pd(DP.pick.anchor);
+    if(d<a){ DP.pick.from=iso; DP.pick.until=DP.pick.anchor; } else { DP.pick.from=DP.pick.anchor; DP.pick.until=iso; }
+    DP.pick.anchor=null;
+  } else { DP.pick.from=iso; DP.pick.until=iso; DP.pick.anchor=iso; }
+  dpRender();
+}
+function dpShift(n){ DP.view=new Date(DP.view.getFullYear(),DP.view.getMonth()+n,1); dpRender(); }
+function dpCalHTML(base){ const y=base.getFullYear(),m=base.getMonth(); const t=new Date(); t.setHours(0,0,0,0);
+  const first=new Date(y,m,1); const lead=(first.getDay()+6)%7; const dim=new Date(y,m+1,0).getDate();
+  const f=_pd(DP.pick.from),u=_pd(DP.pick.until);
+  const mn=base.toLocaleDateString('en-IN',{month:'long',year:'numeric'});
+  let cells=''; const wd=['Mo','Tu','We','Th','Fr','Sa','Su'];
+  cells+=wd.map(w=>`<div class="wd">${w}</div>`).join('');
+  for(let i=0;i<lead;i++)cells+=`<div class="dp-d off"></div>`;
+  for(let dnum=1;dnum<=dim;dnum++){ const d=new Date(y,m,dnum); const iso=_iso(d);
+    let cls='dp-d'; const future=d>t;
+    if(future){ cls+=' off'; cells+=`<div class="${cls}">${dnum}</div>`; continue; }
+    if(f&&u){ if(d>=f&&d<=u)cls+=' in'; if(_iso(d)===_iso(f))cls+=' e1'; if(_iso(d)===_iso(u))cls+=' e2'; }
+    cells+=`<div class="${cls}" onclick="dpDay('${iso}')">${dnum}</div>`;
+  }
+  const t1=new Date(); t1.setHours(0,0,0,0);
+  const nextDisabled = (base.getFullYear()===t1.getFullYear()&&base.getMonth()===t1.getMonth());
+  return `<div class="dp-cal"><div class="mh"><button class="nav" onclick="dpShift(-1)">‹</button><b>${mn}</b><button class="nav" ${nextDisabled?'disabled':''} onclick="${nextDisabled?'':'dpShift(1)'}">›</button></div><div class="dp-grid">${cells}</div></div>`;
+}
+function dpRender(){ const pop=document.getElementById('dpPop'); if(!pop)return;
+  const left=DP.view, right=new Date(DP.view.getFullYear(),DP.view.getMonth()+1,1);
+  const presets=[['today','Today'],['yday','Yesterday'],['7','Last 7 days'],['14','Last 14 days'],['30','Last 30 days'],['week','This week'],['lweek','Last week'],['month','This month'],['lmonth','Last month'],['3m','Last 3 months']];
+  const active=dpPresetName();
+  const pl=presets.map(p=>`<a class="${active===p[0]?'on':''}" onclick="dpPreset('${p[0]}')">${p[1]}</a>`).join('');
+  const rngTxt=(DP.pick.from&&DP.pick.until)?(_lbl(_pd(DP.pick.from))+' – '+_lbl(_pd(DP.pick.until))):'Pick a range';
+  pop.className='dp-pop';
+  pop.innerHTML=`<div class="dp-presets">${pl}</div><div class="dp-cals"><div class="dp-months">${dpCalHTML(left)}${dpCalHTML(right)}</div><div class="dp-foot"><span class="rng">${rngTxt}</span><span class="acts"><button class="btn ghost sm" onclick="dpClose()">Cancel</button><button class="btn sm" onclick="dpApply()">Update</button></span></div></div>`;
+}
+function dpApply(){ if(DP.pick.from&&DP.pick.until){ ADV.from=DP.pick.from; ADV.until=DP.pick.until; } dpClose(); advLoad(DP.id); }
 async function advToggleCamp(id,ci){ const c=ADV.tree[ci]; if(!c)return; c._open=!c._open; advRender(id); if(c._open&&c._adsets==null){ try{ const r=await callFn("meta-insights",{action:"adsets",campaign_id:c.id,from:ADV.from,until:ADV.until,active_only:ADV.active,token_id:ADV.token_id}); c._adsets=(r.items||[]).map(x=>({...x,_open:false,_ads:null})); }catch(e){ c._adsets=[]; toast(e.message||"Failed",true); } advRender(id); } }
 async function advToggleSet(id,ci,si){ const as=ADV.tree[ci]&&ADV.tree[ci]._adsets&&ADV.tree[ci]._adsets[si]; if(!as)return; as._open=!as._open; advRender(id); if(as._open&&as._ads==null){ try{ const r=await callFn("meta-insights",{action:"ads",adset_id:as.id,from:ADV.from,until:ADV.until,active_only:ADV.active,token_id:ADV.token_id}); as._ads=(r.items||[]); }catch(e){ as._ads=[]; toast(e.message||"Failed",true); } advRender(id); } }
 async function metaRefreshClient(id){ toast("Syncing from Meta\u2026"); try{ const r=await callFn("meta-insights",{action:"refresh",client_id:id}); if(r.errors&&r.errors.length)toast(r.errors[0],true); else toast("Synced"); viewClientWorkspace($("#content"),id); }catch(e){ toast(e.message||"Sync failed",true); } }
