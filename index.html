@@ -2331,6 +2331,7 @@ async function viewContentDetail(c){
        ${r.caption?`<div class="ccd-sec"><div class="ccd-lbl">Caption</div><p>${esc(r.caption)}</p></div>`:""}
        ${r.hashtags?`<div class="ccd-sec"><div class="ccd-lbl">Hashtags</div><p style="color:var(--blue)">${esc(r.hashtags)}</p></div>`:""}
        <div class="ccd-sec"><div class="ccd-lbl">Creatives</div>${(assets||[]).length?`<div class="btnrow" style="flex-wrap:wrap">${assets.map(a=>`<a class="btn ghost sm" href="${esc(supaImg(a.file_path))}" download="${esc(a.file_name||'creative')}" target="_blank">⬇ ${esc((a.file_name||'file').slice(0,20))}</a>`).join("")}</div>`:'<span class="sub1">None uploaded</span>'}</div>
+       <div class="ccd-sec"><div class="ccd-lbl">Live post links (per platform)</div>${plats.map(p=>`<div class="an-in" style="grid-template-columns:90px 1fr auto;margin-top:6px;align-items:center"><span style="font-size:12px;font-weight:700;color:${ccPlatColor(p)}">${esc(p)}</span><input id="lnk-${esc(p)}" class="inp" style="padding:7px 10px" placeholder="paste live post URL" value="${esc((r.post_links||{})[p]||'')}">${canStaff()?`<button class="btn sm" onclick="ccSetLink('${r.id}','${esc(p)}')">Save</button>`:''}</div>`).join("")}</div>
        ${canStaff()?`<div class="btnrow" style="margin-top:10px;flex-wrap:wrap"><button class="btn ghost sm" onclick="ccUpload('${r.id}')">⬆ Upload creative</button><button class="btn ghost sm" onclick="ccEdit('${r.id}')">✎ Edit content</button></div>`:""}
      `}
    </div>
@@ -2360,16 +2361,32 @@ async function viewContentDetail(c){
   ccFeedback(r.id);
 }
 async function ccAcctForm(clientId,platform){
-  const {data:cli}=await sb.from("cr_profiles").select("social_accounts,company,full_name").eq("id",clientId).maybeSingle();
+  sheet("Connect "+platform,`<div class="sub1" style="padding:6px 0">Checking available ${esc(platform)} accounts…</div>`);
+  let targets={pages:[]}; try{ targets=await callFn("meta-insights",{action:"social_targets",client_id:clientId}); }catch(e){}
+  const pages=targets.pages||[]; const usable=platform==="Instagram"?pages.filter(p=>p.ig):pages;
+  const {data:cli}=await sb.from("cr_profiles").select("social_accounts").eq("id",clientId).maybeSingle();
   const a=((cli&&cli.social_accounts)||{})[platform]||{};
-  const defType=platform==="Instagram"?"Instagram Business Account":(platform==="Facebook"?"Facebook Page":platform+" account");
-  sheet("Connect "+platform,`
-   <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px"><span class="conn-plat" style="background:${ccPlatColor(platform)};width:26px;height:26px">${esc(platform[0])}</span><b>${esc(platform)}</b></div>
+  const defType=platform==="Instagram"?"Instagram Business Account":"Facebook Page";
+  const real=usable.length?`<div class="fld2"><label>Select your ${esc(platform)} ${platform==="Instagram"?"account":"Page"} (live auto-sync)</label><select id="ac-page" class="inp">${usable.map(p=>`<option value="${p.page_id}">${platform==="Instagram"?("@"+esc(p.ig.username)):esc(p.page_name)}</option>`).join("")}</select></div><button class="btn block" onclick="ccConnectReal('${clientId}','${esc(platform)}')">🔗 Connect &amp; enable auto-sync</button><div class="sub1" style="margin:12px 0 4px;text-align:center">— or set manually —</div>`:`<div class="sub1" style="margin-bottom:12px;background:var(--amber-tint);border:1px solid #f0dcae;border-radius:10px;padding:10px">⚠ No ${esc(platform)} ${platform==="Instagram"?"business account":"Page"} is reachable from your Meta token, so live auto-sync can't be enabled yet. To enable it, add a Meta token with Page &amp; Instagram permissions (<b>pages_show_list, pages_read_engagement, instagram_basic, instagram_manage_insights</b>) under <b>Ad Analytics → Map accounts</b>. You can still set the handle manually below for previews.</div>`;
+  sheet("Connect "+platform,`<div style="display:flex;align-items:center;gap:8px;margin-bottom:10px"><span class="conn-plat" style="background:${ccPlatColor(platform)};width:26px;height:26px">${esc(platform[0])}</span><b>${esc(platform)}</b></div>${real}
    <div class="fld2"><label>Account handle / name</label><input id="ac-handle" class="inp" placeholder="@brandname" value="${esc(a.handle||'')}"></div>
    <div class="fld2"><label>Account type</label><input id="ac-type" class="inp" value="${esc(a.type||defType)}"></div>
    <label class="chk" style="margin:4px 0 12px"><input type="checkbox" id="ac-con" ${a.connected?'checked':''}> Mark as connected</label>
-   <div class="sub1" style="margin-bottom:10px">Tip: enter the public handle to connect instantly. Full Meta auto-sync (live insights) requires linking the ${esc(platform)} account through Meta Business — ask your developer to enable it.</div>
-   <button class="btn block" onclick="ccAcctSave('${clientId}','${esc(platform)}')">Save connection</button>`);
+   <button class="btn ghost block" onclick="ccAcctSave('${clientId}','${esc(platform)}')">Save manual connection</button>`);
+}
+async function ccConnectReal(clientId,platform){
+  const pageId=v("ac-page"); if(!pageId)return; toast("Connecting…");
+  try{ const r=await callFn("meta-insights",{action:"social_connect",client_id:clientId,platform,page_id:pageId}); closeModal(); toast(platform+" connected · "+(r.username||"")); viewContentDetail($("#content")); }
+  catch(e){ toast(e.message||"Connect failed",true); }
+}
+async function ccSetLink(id,platform){
+  const u=(document.getElementById("lnk-"+platform)||{}).value||"";
+  const r=CC_CUR||CC.find(x=>x.id===id); const links=Object.assign({},(r&&r.post_links)||{}); links[platform]=u;
+  const firstU=Object.values(links).find(Boolean)||null;
+  const {error}=await sb.from("cr_content_items").update({post_links:links,post_url:firstU,updated_at:new Date().toISOString()}).eq("id",id);
+  if(error){toast(error.message,true);return;}
+  if(r){r.post_links=links;r.post_url=firstU;} const cc=CC.find(x=>x.id===id); if(cc){cc.post_links=links;cc.post_url=firstU;}
+  toast(platform+" link saved");
 }
 async function ccAcctSave(clientId,platform){
   const {data:cli}=await sb.from("cr_profiles").select("social_accounts").eq("id",clientId).maybeSingle();
@@ -2382,39 +2399,15 @@ async function ccAcctSave(clientId,platform){
 }
 function ccAcctManage(clientId){ const plats=(CC_CUR&&Array.isArray(CC_CUR.platforms)&&CC_CUR.platforms.length)?CC_CUR.platforms:["Instagram","Facebook"]; sheet("Connected accounts",`<div class="sub1" style="margin-bottom:8px">Connect this client's social profiles so posts and analytics line up per platform.</div>${plats.map(p=>`<button class="btn ghost block" style="margin-bottom:8px;justify-content:flex-start;display:flex;gap:10px;align-items:center" onclick="closeModal();ccAcctForm('${clientId}','${esc(p)}')"><span class="conn-plat" style="background:${ccPlatColor(p)};width:24px;height:24px">${esc(p[0])}</span> ${esc(p)}</button>`).join("")}`); }
 async function ccSyncNow(id,platform){
-  const {data:item}=await sb.from("cr_content_items").select("client_id").eq("id",id).maybeSingle();
+  const {data:item}=await sb.from("cr_content_items").select("client_id,post_links").eq("id",id).maybeSingle();
   const {data:cli}=await sb.from("cr_profiles").select("social_accounts").eq("id",item.client_id).maybeSingle();
   const cn=((cli&&cli.social_accounts)||{})[platform]||{};
+  const purl=(item.post_links&&item.post_links[platform])||"";
   if(!cn.connected){ toast("Connect the "+platform+" account first",true); ccAcctForm(item.client_id,platform); return; }
-  toast("Syncing "+platform+"…");
-  // Live Meta insights require the post's media id + a page/IG token with insights scope.
-  // Until that mapping exists, refresh from stored analytics and prompt sample fill.
-  setTimeout(()=>{ toast("No live insights yet for this post — using saved analytics. Use Sample data to preview."); viewContentDetail($("#content")); },700);
-}
-function ccPlatIcon(p){ const c=ccPlatColor(p); return `<span class="pv-dot" style="background:${c}"></span>`; }
-function ccPreviewPhone(r,platform,media,name){
-  const handle=(name.toLowerCase().replace(/[^a-z0-9]+/g,"").slice(0,20))||"brand";
-  const avc=avatarColor(name); const cap=esc(r.caption||r.brief||"");
-  const tags=r.hashtags?` <span style="color:#1d4ed8">${esc(r.hashtags)}</span>`:"";
-  const mediaHTML=media.vid?`<video class="pomedia" src="${esc(media.vid)}" muted></video>`:(media.img?`<img class="pomedia ${platform==='Facebook'?'fb':''}" src="${esc(media.img)}">`:`<div class="pomph">${IC.assets}</div>`);
-  const st=`<div class="dev-st"><span>9:41</span><span class="sig">●●● ▽ ▭</span></div>`;
-  if(platform==="Facebook"){
-    return `<div class="devwrap fb"><div class="dev">${st}<div class="fbh"><span class="logo">facebook</span><span class="ic">+ ⚲ ▣</span></div><div class="poh"><span class="av" style="background:linear-gradient(135deg,${avc})">${esc(initials(name)).toUpperCase()}</span><div><b>${esc(name)}</b><div class="sub1" style="font-size:10px">2h · 🌐</div></div><span class="more">⋯</span></div>${cap?`<div class="fbtxt">${cap}${tags}</div>`:""}${mediaHTML}<div class="fbreact"><span>👍❤ 540</span><span class="r">38 comments · 22 shares</span></div><div class="fbbar"><span>👍 Like</span><span>💬 Comment</span><span>↪ Share</span></div></div></div>`;
-  }
-  return `<div class="devwrap ig"><div class="dev">${st}<div class="igh"><span class="logo">Instagram</span><span class="ic">+ ♡ ✈</span></div><div class="poh"><span class="av" style="background:linear-gradient(135deg,${avc})">${esc(initials(name)).toUpperCase()}</span><b>${handle}</b><span class="more">⋯</span></div>${mediaHTML}<div class="igacts"><span>♡</span><span>💬</span><span>✈</span><span class="bk">🔖</span></div><div class="iglikes">540 likes</div><div class="igcap"><b>${handle}</b> ${cap}${tags}</div><div class="ignav"><span>⌂</span><span>⌕</span><span>▤</span><span>🛍</span><span>○</span></div></div></div>`;
-}
-function ccLinkRow(r,platform,url){
-  const c=ccPlatColor(platform);
-  return `<div class="lnk-row"><span class="lnk-ic" style="background:${c}">${esc(platform[0])}</span><div style="flex:1;min-width:140px"><div style="font-weight:700;font-size:12.5px">${esc(platform)}</div></div><div class="lnk-url"><input id="lnk-${esc(platform)}" class="inp" style="padding:8px 10px" placeholder="https://…" value="${esc(url)}"></div>${url?`<a class="badge-ok" href="${esc(url)}" target="_blank" rel="noopener">✓ Linked</a>`:'<span class="badge-off">Not linked</span>'}${canStaff()?`<button class="btn ghost sm" onclick="ccSetLink('${r.id}','${esc(platform)}')">Save</button>`:""}</div>`;
-}
-async function ccSetLink(id,platform){
-  const u=(document.getElementById("lnk-"+platform)||{}).value||"";
-  const r=CC_CUR||CC.find(x=>x.id===id); const links=Object.assign({},(r&&r.post_links)||{}); links[platform]=u;
-  const first=Object.values(links).find(Boolean)||null;
-  const {error}=await sb.from("cr_content_items").update({post_links:links,post_url:first,updated_at:new Date().toISOString()}).eq("id",id);
-  if(error){toast(error.message,true);return;}
-  if(r){r.post_links=links;r.post_url=first;} const cc=CC.find(x=>x.id===id); if(cc){cc.post_links=links;cc.post_url=first;}
-  toast(platform+" link saved"); viewContentDetail($("#content"));
+  if(!purl){ toast("Add the "+platform+" live post link first (Content Details tab)",true); CC_PVTAB="details"; viewContentDetail($("#content")); return; }
+  toast("Syncing "+platform+" insights…");
+  try{ await callFn("meta-insights",{action:"social_insights",client_id:item.client_id,platform,content_item_id:id,post_url:purl}); toast(platform+" analytics synced from Meta"); viewContentDetail($("#content")); }
+  catch(e){ toast(e.message||"Sync failed — live insights need a Page/Instagram token with insights permission",true); }
 }
 function ccMetricGrid(m){
   m=m||{reach:0,likes:0,comments:0,shares:0,saves:0,views:0};
