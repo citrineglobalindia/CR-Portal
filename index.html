@@ -631,7 +631,7 @@ button{font-family:inherit;cursor:pointer}
 .cal-dow{display:grid;grid-template-columns:repeat(7,1fr);background:#f6f8f4;border-top:1px solid var(--line)}
 .cal-dow div{padding:9px;text-align:center;font-size:11.5px;font-weight:700;color:var(--faint)}
 .cal-grid{display:grid;grid-template-columns:repeat(7,1fr)}
-.cal-c{min-height:104px;border-top:1px solid var(--line2);border-left:1px solid var(--line2);padding:6px}
+.cal-c{cursor:pointer;min-height:104px;border-top:1px solid var(--line2);border-left:1px solid var(--line2);padding:6px}
 .cal-c:nth-child(7n+1){border-left:0}
 .cal-c.oth{background:#fafbf9;color:var(--faint)}
 .cal-c.today .cd{background:var(--green);color:#fff;border-radius:7px}
@@ -834,6 +834,33 @@ button{font-family:inherit;cursor:pointer}
 .cc-vtog button{border:0;background:#fff;padding:7px 14px;font-weight:700;font-size:12px;color:var(--muted);cursor:pointer}
 .cc-vtog button.on{background:var(--blue);color:#fff}
 .cl-list-tbl td .cev{display:inline-block}
+/* platform preview mockups */
+.pvtabs{display:flex;gap:6px;margin-bottom:10px}
+.pvtab{border:1px solid var(--line);background:#fff;border-radius:8px;padding:5px 11px;font-size:11.5px;font-weight:700;color:var(--muted);cursor:pointer}
+.pvtab.on{background:var(--pc,#2563eb);border-color:var(--pc,#2563eb);color:#fff}
+.mock{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff;max-width:340px;margin:0 auto;box-shadow:0 2px 10px rgba(16,26,42,.06)}
+.mock-h{display:flex;align-items:center;gap:9px;padding:10px 12px}
+.mock-av{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;font-size:12px;flex:0 0 auto}
+.mock-nm{font-weight:700;font-size:12.5px}
+.mock-sub{font-size:11px;color:var(--muted)}
+.mock-img{width:100%;aspect-ratio:1/1;object-fit:cover;background:#eef1ea;display:block}
+.mock-img.fb{aspect-ratio:1.91/1}
+.mock-ph{width:100%;aspect-ratio:1/1;display:grid;place-items:center;background:linear-gradient(135deg,#e8f1fe,#d3e4fd)}
+.mock-ph svg{width:46px;height:46px;opacity:.55}
+.mock-acts{display:flex;gap:14px;padding:9px 12px 4px;color:#222;font-size:17px}
+.mock-cap{padding:4px 12px 12px;font-size:12px;line-height:1.5}
+.mock-cap b{font-weight:700}
+.mock-tags{color:#1d4ed8}
+.mock-fbtext{padding:4px 12px 8px;font-size:12.5px;line-height:1.5}
+/* analytics */
+.an-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}
+.an-cell{background:var(--panel2);border:1px solid var(--line2);border-radius:10px;padding:9px 10px}
+.an-cell .k{font-size:10px;font-weight:700;text-transform:uppercase;color:var(--faint);letter-spacing:.3px}
+.an-cell .v{font-size:17px;font-weight:800;margin-top:2px}
+.an-er{background:var(--blue-tint);border-color:#cfe0fb}
+.an-in{display:grid;grid-template-columns:repeat(2,1fr) auto;gap:8px;align-items:end}
+.an-in .fld2{margin:0}
+.an-in input{padding:8px 10px}
 </style>
 </head>
 <body>
@@ -2179,33 +2206,84 @@ function ccGrid(){
   const today=new Date().toDateString(); let out="";
   for(let i=0;i<42;i++){const d=new Date(start);d.setDate(start.getDate()+i);const oth=d.getMonth()!==CC_REF.getMonth();const items=(byDay[d.toDateString()]||[]).sort((a,b)=>new Date(a.planned_at)-new Date(b.planned_at));
     const shown=items.slice(0,4);
-    out+=`<div class="cal-c ${oth?'oth':''} ${d.toDateString()===today?'today':''}"><div class="cd">${d.getDate()}</div>${shown.map(r=>{const col=CC_STC[r.status]||["#6b7280","#eef1ea"];return `<div class="cev ${CC_SEL===r.id?'sel':''}" style="--c:${col[0]};--b:${col[1]}" title="${esc(clientName(r.client_id))} \u00b7 ${esc(ccTitle(r))}" onclick="CC_SEL='${r.id}';ccRender()">${esc(clientName(r.client_id))} \u00b7 ${esc(ccTitle(r))}</div>`;}).join("")}${items.length>4?`<div class="cev-more" onclick="CC_CLIENT=CC_CLIENT;ccDayOpen('${d.toDateString()}')">+${items.length-4} more</div>`:""}</div>`;}
+    out+=`<div class="cal-c ${oth?'oth':''} ${d.toDateString()===today?'today':''}" onclick="ccDayOpen('${d.toDateString()}')"><div class="cd">${d.getDate()}</div>${shown.map(r=>{const col=CC_STC[r.status]||["#6b7280","#eef1ea"];return `<div class="cev ${CC_SEL===r.id?'sel':''}" style="--c:${col[0]};--b:${col[1]}" title="${esc(clientName(r.client_id))} \u00b7 ${esc(ccTitle(r))}" onclick="event.stopPropagation();CC_SEL='${r.id}';ccRender()">${esc(clientName(r.client_id))} \u00b7 ${esc(ccTitle(r))}</div>`;}).join("")}${items.length>4?`<div class="cev-more" onclick="event.stopPropagation();ccDayOpen('${d.toDateString()}')">+${items.length-4} more</div>`:""}</div>`;}
   return out;
 }
-function ccDayOpen(ds){ const items=ccFiltered().filter(r=>!CC_STATUS||r.status===CC_STATUS).filter(r=>r.planned_at&&new Date(r.planned_at).toDateString()===ds).sort((a,b)=>new Date(a.planned_at)-new Date(b.planned_at)); if(!items.length)return; const d=new Date(ds); sheet(d.toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"long"}),`<div style="display:flex;flex-direction:column;gap:6px">${items.map(r=>{const col=CC_STC[r.status]||["#6b7280","#eef1ea"];return `<div class="cev" style="--c:${col[0]};--b:${col[1]};font-size:12.5px;padding:8px 10px" onclick="closeModal();CC_SEL='${r.id}';ccRender()">${esc(clientName(r.client_id))} \u00b7 ${esc(ccTitle(r))}</div>`;}).join("")}</div>`); }
+function ccDayOpen(ds){
+  const items=ccFiltered().filter(r=>!CC_STATUS||r.status===CC_STATUS).filter(r=>r.planned_at&&new Date(r.planned_at).toDateString()===ds).sort((a,b)=>new Date(a.planned_at)-new Date(b.planned_at));
+  const d=new Date(ds);
+  const head=d.toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+  if(!items.length){ sheet(head,`<div class="empty" style="padding:24px"><div class="ei">${IC.calendar}</div><div>Nothing planned for this day.</div></div>${canStaff()?`<button class="btn block" onclick="closeModal();ccNew()">+ Plan a post</button>`:""}`); return; }
+  sheet(head+" \u00b7 "+items.length+" post"+(items.length>1?"s":""),`<div style="display:flex;flex-direction:column;gap:8px">${items.map(r=>{const col=CC_STC[r.status]||["#6b7280","#eef1ea"];const pl=(Array.isArray(r.platforms)&&r.platforms.length)?r.platforms:(r.platform?[r.platform]:[]);const th=CC_ASSETS[r.id];return `<div class="q-item" style="cursor:pointer" onclick="closeModal();CC_SEL='${r.id}';ccRender();document.getElementById('cc-det')&&document.getElementById('cc-det').scrollIntoView({behavior:'smooth'})"><div class="th" style="width:44px;height:44px;border-radius:9px;overflow:hidden;display:grid;place-items:center;background:var(--tint);color:var(--blue);flex:0 0 auto">${th?`<img src="${esc(supaImg(th.file_path))}" style="width:100%;height:100%;object-fit:cover">`:IC.assets}</div><div style="flex:1;min-width:0"><b style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(ccTitle(r))}</b><div class="m sub1">${esc(clientName(r.client_id))} \u00b7 ${esc(r.content_type||"")}</div><div style="margin-top:4px;display:flex;gap:4px;flex-wrap:wrap">${pl.map(p=>`<span class="pchip" style="--pc:${ccPlatColor(p)};font-size:9.5px;padding:2px 6px">${esc(p)}</span>`).join("")}<span class="status" style="background:${col[1]};color:${col[0]};font-size:10px;padding:2px 7px">${esc(r.status)}</span></div></div></div>`;}).join("")}</div>${canStaff()?`<button class="btn ghost block" style="margin-top:10px" onclick="closeModal();ccNew()">+ Plan another post</button>`:""}`);
+}
 async function ccDetail(){
   const el=$("#cc-det"); if(!el)return; const r=CC.find(x=>x.id===CC_SEL);
   if(!r){el.innerHTML=`<div class="empty"><div class="ei">${IC.calendar}</div><div>Select a content item</div></div>`;return;}
-  const {data:assets}=await sb.from("cr_content_assets").select("*").eq("content_item_id",r.id);
+  const [{data:assets},{data:metric}]=await Promise.all([
+    sb.from("cr_content_assets").select("*").eq("content_item_id",r.id),
+    sb.from("cr_content_metrics").select("*").eq("content_item_id",r.id).maybeSingle()
+  ]);
   const col=CC_STC[r.status]||["#6b7280","#eef1ea"];
   const img=(assets||[]).find(a=>(a.mime_type||"").startsWith("image"));
   const vid=(assets||[]).find(a=>(a.mime_type||"").startsWith("video"));
+  const media={img:img?supaImg(img.file_path):null, vid:vid?supaImg(vid.file_path):null};
   const plats=(Array.isArray(r.platforms)&&r.platforms.length)?r.platforms:(r.platform?[r.platform]:[]);
+  const pvPlat=(CC_PVPLAT&&plats.includes(CC_PVPLAT))?CC_PVPLAT:(plats[0]||"Instagram");
   const isClient=ME.role==="client";
-  const creative = vid?`<video class="cc-video" src="${esc(supaImg(vid.file_path))}" controls></video>` : (img?`<img class="pv" src="${esc(supaImg(img.file_path))}">`:`<div class="pvph">${IC.assets}</div>`);
+  const posted=r.status==="Published";
   el.innerHTML=`<div class="card-h"><h3 class="sec-title" style="font-size:17px">Content details</h3><span class="status" style="background:${col[1]};color:${col[0]}">${esc(r.status)}</span></div>
-  <div class="ccd-top"><span class="status g" style="padding:4px 10px">${esc(clientName(r.client_id))}</span><span class="sub1">${esc(r.content_type||"Content")}</span></div>
-  <div class="ccp-chips">${plats.map(p=>`<span class="pchip" style="--pc:${ccPlatColor(p)}">${esc(p)}</span>`).join("")||'<span class="sub1">No platform set</span>'}</div>
-  ${creative}
-  ${(assets||[]).length?`<div class="btnrow" style="margin-top:8px;flex-wrap:wrap">${assets.map(a=>`<a class="btn ghost sm" href="${esc(supaImg(a.file_path))}" download="${esc(a.file_name||'creative')}" target="_blank">\u2b07 ${esc((a.file_name||'file').slice(0,18))}</a>`).join("")}</div>`:""}
-  <div class="meta-row"><span>${r.planned_at?fmtDT(r.planned_at):"Unscheduled"}</span><span>Owner ${esc(r.creator_name||"\u2014")}</span></div>
+  <div class="ccd-top"><span class="status g" style="padding:4px 10px">${esc(clientName(r.client_id))}</span><span class="sub1">${esc(r.content_type||"Content")} \u00b7 ${r.planned_at?fmtDT(r.planned_at):"Unscheduled"}</span></div>
+  ${plats.length>1?`<div class="pvtabs">${plats.map(p=>`<button class="pvtab ${p===pvPlat?'on':''}" style="--pc:${ccPlatColor(p)}" onclick="CC_PVPLAT='${esc(p)}';ccDetail()">${esc(p)}</button>`).join("")}</div>`:""}
+  <div class="ccd-lbl">Platform preview</div>
+  ${ccPreviewCard(r,pvPlat,media)}
+  ${(assets||[]).length?`<div class="btnrow" style="margin-top:8px;flex-wrap:wrap">${assets.map(a=>`<a class="btn ghost sm" href="${esc(supaImg(a.file_path))}" download="${esc(a.file_name||'creative')}" target="_blank">\u2b07 ${esc((a.file_name||'file').slice(0,16))}</a>`).join("")}</div>`:""}
   ${r.brief?`<div class="ccd-sec"><div class="ccd-lbl">Idea / brief</div><p>${esc(r.brief)}</p></div>`:""}
   ${r.caption?`<div class="ccd-sec"><div class="ccd-lbl">Caption</div><p>${esc(r.caption)}</p></div>`:""}
   ${r.hashtags?`<div class="ccd-sec"><div class="ccd-lbl">Hashtags</div><p style="color:var(--blue)">${esc(r.hashtags)}</p></div>`:""}
-  ${isClient&&r.status==="Client Approval"?`<div class="btnrow" style="margin-top:10px"><button class="btn block" onclick="ccDecide('${r.id}','Approved')">\u2713 Approve content</button></div><button class="btn ghost block" style="margin-top:8px;color:var(--amber)" onclick="ccChanges('${r.id}')">Request changes</button>`:(!isClient?`<div class="btnrow" style="margin-top:10px">${canStaff()?`<button class="btn ghost sm" onclick="ccEdit('${r.id}')">\u270e Edit</button>`:""}${canStaff()&&(r.status==="Draft"||r.status==="Changes Requested")?`<button class="btn sm" onclick="ccDecide('${r.id}','Client Approval')">Send for approval</button>`:""}${canStaff()&&r.status==="Client Approval"?`<button class="btn sm" onclick="ccDecide('${r.id}','Approved')">\u2713 Approve</button>`:""}${canStaff()&&(r.status==="Approved"||r.status==="Scheduled")?`<button class="btn sm" style="background:var(--green,#0891b2)" onclick="ccDecide('${r.id}','Published')">\u2713 Mark posted</button>`:""}</div>${canStaff()?`<div class="fld2" style="margin-top:8px"><label>Set status</label><select class="inp" onchange="ccDecide('${r.id}',this.value)">${["Draft","Internal Review","Client Approval","Changes Requested","Approved","Scheduled","Published"].map(st=>`<option ${r.status===st?"selected":""}>${st}</option>`).join("")}</select></div>`:""}`:"")}
-  <div class="ccd-sec" id="cc-fb"></div>
-  <div class="sub1" style="margin-top:6px;text-align:center">Publishing requires client approval.</div>`;
+  <div class="ccd-sec"><div class="ccd-lbl">Live post link</div>${r.post_url?`<a class="linkg" href="${esc(r.post_url)}" target="_blank" rel="noopener">${esc(r.post_url.slice(0,46))}\u2197</a>`:'<span class="sub1">Not posted yet</span>'}${canStaff()?`<div class="an-in" style="grid-template-columns:1fr auto;margin-top:6px"><input id="cc-url" class="inp" placeholder="https://instagram.com/p/\u2026" value="${esc(r.post_url||'')}"><button class="btn sm" onclick="ccSetPostUrl('${r.id}')">Save</button></div>`:""}</div>
+  <div class="ccd-sec" id="cc-an"></div>
+  ${isClient&&r.status==="Client Approval"?`<div class="btnrow" style="margin-top:10px"><button class="btn block" onclick="ccDecide('${r.id}','Approved')">\u2713 Approve content</button></div><button class="btn ghost block" style="margin-top:8px;color:var(--amber)" onclick="ccChanges('${r.id}')">Request changes</button>`:(!isClient?`<div class="btnrow" style="margin-top:10px">${canStaff()?`<button class="btn ghost sm" onclick="ccEdit('${r.id}')">\u270e Edit</button>`:""}${canStaff()&&(r.status==="Draft"||r.status==="Changes Requested")?`<button class="btn sm" onclick="ccDecide('${r.id}','Client Approval')">Send for approval</button>`:""}${canStaff()&&r.status==="Client Approval"?`<button class="btn sm" onclick="ccDecide('${r.id}','Approved')">\u2713 Approve</button>`:""}${canStaff()&&(r.status==="Approved"||r.status==="Scheduled")?`<button class="btn sm" style="background:#0891b2" onclick="ccDecide('${r.id}','Published')">\u2713 Mark posted</button>`:""}</div>${canStaff()?`<div class="fld2" style="margin-top:8px"><label>Set status</label><select class="inp" onchange="ccDecide('${r.id}',this.value)">${["Draft","Internal Review","Client Approval","Changes Requested","Approved","Scheduled","Published"].map(st=>`<option ${r.status===st?"selected":""}>${st}</option>`).join("")}</select></div>`:""}`:"")}
+  <div class="ccd-sec" id="cc-fb"></div>`;
+  ccMetricsBox(r,metric,posted);
   ccFeedback(r.id);
+}
+function ccPreviewCard(r,platform,media){
+  const name=clientName(r.client_id)||"Brand";
+  const handle=(name.toLowerCase().replace(/[^a-z0-9]+/g,"").slice(0,22))||"brand";
+  const avc=avatarColor(name); const cap=esc(r.caption||r.brief||"");
+  const tags=r.hashtags?` <span class="mock-tags">${esc(r.hashtags)}</span>`:"";
+  const mediaHTML=media.vid?`<video class="mock-img" src="${esc(media.vid)}" muted controls></video>`:(media.img?`<img class="mock-img ${platform==='Facebook'?'fb':''}" src="${esc(media.img)}">`:`<div class="mock-ph">${IC.assets}</div>`);
+  if(platform==="Facebook"){
+    return `<div class="mock"><div class="mock-h"><div class="mock-av" style="background:linear-gradient(135deg,${avc})">${esc(initials(name)).toUpperCase()}</div><div><div class="mock-nm">${esc(name)}</div><div class="mock-sub">Sponsored</div></div></div>${cap?`<div class="mock-fbtext">${cap}${tags}</div>`:""}${mediaHTML}<div class="mock-acts" style="justify-content:space-around;color:#65676b;font-size:12.5px;border-top:1px solid var(--line2);margin-top:0;padding-top:9px">\ud83d\udc4d Like &nbsp; \ud83d\udcac Comment &nbsp; \u21aa Share</div></div>`;
+  }
+  return `<div class="mock"><div class="mock-h"><div class="mock-av" style="background:linear-gradient(135deg,${avc})">${esc(initials(name)).toUpperCase()}</div><div><div class="mock-nm">${handle}</div><div class="mock-sub">${esc(platform)}</div></div></div>${mediaHTML}<div class="mock-acts"><span>\u2661</span><span>\ud83d\udcac</span><span>\u21aa</span><span style="margin-left:auto">\ud83d\udd16</span></div><div class="mock-cap"><b>${handle}</b> ${cap}${tags}</div></div>`;
+}
+function ccMetricsBox(r,m,posted){
+  const box=document.getElementById("cc-an"); if(!box)return;
+  m=m||{impressions:0,reach:0,likes:0,comments:0,shares:0,saves:0,clicks:0};
+  const eng=Number(m.likes||0)+Number(m.comments||0)+Number(m.shares||0)+Number(m.saves||0);
+  const er=m.reach?((eng/m.reach)*100):0;
+  const cell=(k,v)=>`<div class="an-cell"><div class="k">${k}</div><div class="v">${Number(v||0).toLocaleString('en-IN')}</div></div>`;
+  const hasData=["impressions","reach","likes","comments","shares","saves","clicks"].some(k=>Number(m[k]||0)>0);
+  box.innerHTML=`<div class="ccd-lbl">Post analytics ${posted?"":'<span class="sub1" style="text-transform:none;font-weight:500">(available after posting)</span>'}</div>
+  ${hasData?`<div class="an-grid">${cell("Impressions",m.impressions)}${cell("Reach",m.reach)}${cell("Likes",m.likes)}${cell("Comments",m.comments)}${cell("Shares",m.shares)}${cell("Saves",m.saves)}${cell("Clicks",m.clicks)}<div class="an-cell an-er"><div class="k">Engagement</div><div class="v">${er.toFixed(1)}%</div></div></div>${m.updated_by_name?`<div class="sub1">Updated by ${esc(m.updated_by_name)}</div>`:""}`:`<div class="sub1" style="padding:4px 0">No analytics recorded yet.</div>`}
+  ${canStaff()?`<details style="margin-top:6px"><summary class="linkg" style="cursor:pointer">${hasData?"Update":"Add"} analytics</summary>
+   <div class="an-grid" style="margin-top:8px">
+    ${["impressions","reach","likes","comments","shares","saves","clicks"].map(k=>`<div class="an-cell" style="padding:7px 8px"><div class="k">${k}</div><input id="m-${k}" type="number" class="inp" style="padding:6px 8px;margin-top:3px" value="${Number(m[k]||0)}"></div>`).join("")}
+   </div><button class="btn sm" style="margin-top:8px" onclick="ccSaveMetrics('${r.id}')">Save analytics</button></details>`:""}`;
+}
+async function ccSaveMetrics(id){
+  const n=k=>Number(document.getElementById("m-"+k)?.value||0);
+  const rec={content_item_id:id,impressions:n("impressions"),reach:n("reach"),likes:n("likes"),comments:n("comments"),shares:n("shares"),saves:n("saves"),clicks:n("clicks"),updated_at:new Date().toISOString(),updated_by_name:ME.full_name||ME.email};
+  const {error}=await sb.from("cr_content_metrics").upsert(rec,{onConflict:"content_item_id"});
+  if(error){toast(error.message,true);return;}
+  toast("Analytics saved"); ccDetail();
+}
+async function ccSetPostUrl(id){
+  const u=v("cc-url");
+  const {error}=await sb.from("cr_content_items").update({post_url:u||null,updated_at:new Date().toISOString()}).eq("id",id);
+  if(error){toast(error.message,true);return;}
+  const r=CC.find(x=>x.id===id); if(r)r.post_url=u; toast("Post link saved"); ccDetail();
 }
 async function ccFeedback(id){
   const box=document.getElementById("cc-fb"); if(!box)return;
