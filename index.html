@@ -863,7 +863,10 @@ button{font-family:inherit;cursor:pointer}
 .an-in input{padding:8px 10px}
 .cnt-page{display:grid;grid-template-columns:1fr 1.15fr;gap:16px;align-items:start}
 @media(max-width:900px){.cnt-page{grid-template-columns:1fr}}
-.cnt-page .mock{max-width:400px}
+.cnt-page .mock{max-width:100%}
+.pv-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.pv-col-h{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:800;color:var(--pc);margin-bottom:8px;text-transform:uppercase;letter-spacing:.3px}
+.pv-dot{width:9px;height:9px;border-radius:50%;display:inline-block}
 </style>
 </head>
 <body>
@@ -2244,8 +2247,7 @@ async function viewContentDetail(c){
   <div class="cnt-page">
    <div class="card pad">
      <div class="ccd-lbl">Platform preview</div>
-     ${plats.length>1?`<div class="pvtabs">${plats.map(p=>`<button class="pvtab ${p===pvPlat?'on':''}" style="--pc:${ccPlatColor(p)}" onclick="CC_PVPLAT='${esc(p)}';viewContentDetail($('#content'))">${esc(p)}</button>`).join("")}</div>`:""}
-     ${ccPreviewCard(r,pvPlat,media)}
+     <div class="pv-grid">${(plats.length?plats:["Instagram"]).map(p=>`<div class="pv-col"><div class="pv-col-h" style="--pc:${ccPlatColor(p)}"><span class="pv-dot" style="background:${ccPlatColor(p)}"></span>${esc(p)}</div>${ccPreviewCard(r,p,media)}</div>`).join("")}</div>
      ${(assets||[]).length?`<div class="btnrow" style="margin-top:10px;flex-wrap:wrap;justify-content:center">${assets.map(a=>`<a class="btn ghost sm" href="${esc(supaImg(a.file_path))}" download="${esc(a.file_name||'creative')}" target="_blank">\u2b07 ${esc((a.file_name||'file').slice(0,22))}</a>`).join("")}</div>`:`<div class="sub1" style="text-align:center;margin-top:8px">No creative uploaded yet.</div>`}
      ${canStaff()?`<button class="btn ghost block" style="margin-top:8px" onclick="ccUpload('${r.id}')">\u2b06 Upload / replace creative</button>`:""}
    </div>
