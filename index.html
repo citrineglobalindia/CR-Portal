@@ -820,6 +820,17 @@ button{font-family:inherit;cursor:pointer}
 .fb-thread{display:flex;flex-direction:column;gap:8px;margin:8px 0;max-height:260px;overflow:auto}
 .fb-new{display:flex;gap:8px;margin-top:8px}
 .cc-video{width:100%;border-radius:12px;background:#000;max-height:360px}
+.cev{display:block;font-size:11px;line-height:1.25;padding:3px 7px;border-radius:5px;background:var(--b);color:var(--c);border-left:3px solid var(--c);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:3px;cursor:pointer;font-weight:600;transition:.1s}
+.cev:hover{filter:brightness(.97)}
+.cev.sel{outline:2px solid var(--c);outline-offset:-1px}
+.cev-more{font-size:10px;color:var(--muted);font-weight:700;cursor:pointer;padding-left:3px}
+.cc-counts{display:flex;gap:8px;align-items:center}
+.cc-pill{font-size:12px;font-weight:700;padding:5px 12px;border-radius:999px;border:1px solid var(--line);background:#fff}
+.cc-pill b{color:var(--ink)}
+.cc-vtog{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.cc-vtog button{border:0;background:#fff;padding:7px 14px;font-weight:700;font-size:12px;color:var(--muted);cursor:pointer}
+.cc-vtog button.on{background:var(--blue);color:#fff}
+.cl-list-tbl td .cev{display:inline-block}
 </style>
 </head>
 <body>
@@ -2119,7 +2130,7 @@ async function conPDF(id){ const c=CONS.find(x=>x.id===id); const {data:sigs}=aw
 
 /* ============ CONTENT CALENDAR ============ */
 const CC_STC={Planned:["#7c3aed","#efe9fd"],"In Production":["#2563eb","#e6effd"],"Internal Review":["#2563eb","#e6effd"],"Client Approval":["#b4740f","#fbf1df"],Approved:["#2563eb","#e8f1fe"],Scheduled:["#0891b2","#e0f7fb"],Published:["#2563eb","#e8f1fe"],"Changes Requested":["#c23b3b","#fbe9e9"],Cancelled:["#6b7280","#eef1ea"]};
-let CC=[], CC_REF=new Date(), CC_SEL=null, CC_CLIENT="", CC_PLAT="", CC_ASSETS={}, CC_EDIT=null;
+let CC=[], CC_REF=new Date(), CC_SEL=null, CC_CLIENT="", CC_PLAT="", CC_ASSETS={}, CC_EDIT=null, CC_VIEW="cal", CC_STATUS="";
 const CC_PLATFORMS=[["Instagram","#E1306C"],["Facebook","#1877F2"],["YouTube","#FF0000"],["LinkedIn","#0A66C2"],["X","#0f172a"],["Threads","#0f172a"],["WhatsApp","#25D366"],["Google","#4285F4"]];
 const CC_TYPES=["Poster / Image","Reel / Video","Carousel","Story","Static Ad","GIF / Motion"];
 function ccPlatColor(p){ const m=Object.fromEntries(CC_PLATFORMS); return m[p]||"#6b7280"; }
@@ -2132,27 +2143,43 @@ async function viewCalendar(c){
   ccRender();
 }
 function ccStat(label){return CC.filter(x=>x.status===label).length;}
+function ccTitle(r){ const b=(r.brief||"").split("\n")[0].trim(); const t=b||r.caption||r.content_type||"Post"; return t.length>34?t.slice(0,34)+"\u2026":t; }
+function ccMonthItems(){ return ccFiltered().filter(r=>r.planned_at&&new Date(r.planned_at).getMonth()===CC_REF.getMonth()&&new Date(r.planned_at).getFullYear()===CC_REF.getFullYear()); }
+function ccIsPosted(r){ return r.status==="Published"||r.status==="Scheduled"; }
 function ccRender(){
   const b=$("#cc-body"); if(!b)return;
   const plats=[...new Set(CC.flatMap(x=>Array.isArray(x.platforms)&&x.platforms.length?x.platforms:[x.platform]).filter(Boolean))];
-  b.innerHTML=`<div class="stat-row">${psStat(IC.calendar,"#2563eb","Planned",String(ccStat("Planned")).padStart(2,"0"),"")}${psStat(IC.projects,"#2563eb","In production",String(ccStat("In Production")).padStart(2,"0"),"")}${psStat(IC.approvals,"#b4740f","Awaiting approval",String(ccStat("Client Approval")).padStart(2,"0"),"")}${psStat(IC.contracts,"#0891b2","Scheduled",String(ccStat("Scheduled")).padStart(2,"0"),"")}</div>
-  <div class="cal-controls"><select class="selectbox" onchange="CC_CLIENT=this.value;ccRender()"><option value="">All clients</option>${CLIENTS.map(c=>`<option value="${c.id}" ${CC_CLIENT===c.id?'selected':''}>${esc(c.company||c.full_name)}</option>`).join("")}</select><select class="selectbox" onchange="CC_PLAT=this.value;ccRender()"><option value="">All platforms</option>${plats.map(p=>`<option ${CC_PLAT===p?'selected':''}>${esc(p)}</option>`).join("")}</select></div>
-  <div class="calwrap"><div class="cal"><div class="cal-h"><h3>${CC_REF.toLocaleDateString("en-IN",{month:"long",year:"numeric"})}</h3><div class="cal-nav"><button onclick="ccNav(-1)">‹</button><button onclick="ccNav(1)">›</button><button class="btn ghost sm" style="width:auto" onclick="CC_REF=new Date();ccRender()">Today</button></div></div>
+  const mi=ccMonthItems(); const posted=mi.filter(ccIsPosted).length; const planned=mi.length-posted;
+  const statuses=["Draft","Planned","Internal Review","Client Approval","Changes Requested","Approved","Scheduled","Published"];
+  b.innerHTML=`<div class="cal-controls" style="flex-wrap:wrap">
+    <select class="selectbox" onchange="CC_CLIENT=this.value;ccRender()"><option value="">Every client</option>${CLIENTS.map(c=>`<option value="${c.id}" ${CC_CLIENT===c.id?'selected':''}>${esc(c.company||c.full_name)}</option>`).join("")}</select>
+    <select class="selectbox" onchange="CC_PLAT=this.value;ccRender()"><option value="">Every platform</option>${plats.map(p=>`<option ${CC_PLAT===p?'selected':''}>${esc(p)}</option>`).join("")}</select>
+    <select class="selectbox" onchange="CC_STATUS=this.value;ccRender()"><option value="">Any status</option>${statuses.map(st=>`<option ${CC_STATUS===st?'selected':''}>${esc(st)}</option>`).join("")}</select>
+    <div class="cc-counts" style="margin-left:4px"><span class="cc-pill"><b>${planned}</b> planned</span><span class="cc-pill"><b>${posted}</b> posted</span></div>
+    <div class="cc-vtog" style="margin-left:auto"><button class="${CC_VIEW==='cal'?'on':''}" onclick="CC_VIEW='cal';ccRender()">Calendar</button><button class="${CC_VIEW==='list'?'on':''}" onclick="CC_VIEW='list';ccRender()">List</button></div>
+  </div>
+  ${CC_VIEW==='list'?ccList():`<div class="calwrap"><div class="cal"><div class="cal-h"><h3>${CC_REF.toLocaleDateString("en-IN",{month:"long",year:"numeric"})}</h3><div class="cal-nav"><button onclick="ccNav(-1)">\u2039</button><button onclick="ccNav(1)">\u203a</button><button class="btn ghost sm" style="width:auto" onclick="CC_REF=new Date();ccRender()">Today</button></div></div>
   <div class="cal-dow">${["SUN","MON","TUE","WED","THU","FRI","SAT"].map(d=>`<div>${d}</div>`).join("")}</div><div class="cal-grid">${ccGrid()}</div>
-  <div class="cal-legend">${[["Planned","#7c3aed"],["In production","#2563eb"],["Awaiting approval","#b4740f"],["Scheduled","#0891b2"],["Approved","#2563eb"]].map(([l,c])=>`<span><i style="background:${c}"></i>${l}</span>`).join("")}<span style="margin-left:auto">Timezone: Asia/Kolkata</span></div></div>
-  <div class="card pad cdet" id="cc-det"></div></div>`;
-  ccDetail();
+  <div class="cal-legend">${[["Draft","#7c3aed"],["Awaiting approval","#b4740f"],["Changes","#c23b3b"],["Approved","#2563eb"],["Scheduled","#0891b2"]].map(([l,c])=>`<span><i style="background:${c}"></i>${l}</span>`).join("")}<span style="margin-left:auto">Timezone: Asia/Kolkata</span></div></div>
+  <div class="card pad cdet" id="cc-det"></div></div>`}`;
+  if(CC_VIEW!=='list')ccDetail();
+}
+function ccList(){
+  const rows=ccFiltered().filter(r=>!CC_STATUS||r.status===CC_STATUS).slice().sort((a,b)=>new Date(a.planned_at||0)-new Date(b.planned_at||0));
+  return `<div class="card"><div class="tblwrap"><table class="tbl cl-list-tbl"><thead><tr><th>Date</th><th>Client</th><th>Post</th><th>Type</th><th>Platforms</th><th>Status</th></tr></thead><tbody>${rows.map(r=>{const col=CC_STC[r.status]||["#6b7280","#eef1ea"];const pl=(Array.isArray(r.platforms)&&r.platforms.length)?r.platforms:(r.platform?[r.platform]:[]);return `<tr class="rowlink" onclick="CC_SEL='${r.id}';CC_VIEW='cal';ccRender()"><td style="white-space:nowrap">${r.planned_at?fmtD(r.planned_at):'\u2014'}</td><td><b>${esc(clientName(r.client_id))}</b></td><td>${esc(ccTitle(r))}</td><td class="sub1">${esc(r.content_type||'')}</td><td>${pl.map(p=>`<span class="pchip" style="--pc:${ccPlatColor(p)};font-size:10px;padding:2px 7px">${esc(p)}</span>`).join(" ")||'\u2014'}</td><td><span class="status" style="background:${col[1]};color:${col[0]}">${esc(r.status)}</span></td></tr>`;}).join("")||`<tr><td colspan="6" class="sub1" style="text-align:center;padding:24px">No content for this filter.</td></tr>`}</tbody></table></div></div>`;
 }
 function ccFiltered(){ return CC.filter(x=>(!CC_CLIENT||x.client_id===CC_CLIENT)&&(!CC_PLAT||x.platform===CC_PLAT||(Array.isArray(x.platforms)&&x.platforms.includes(CC_PLAT)))); }
 function ccNav(n){CC_REF=new Date(CC_REF.getFullYear(),CC_REF.getMonth()+n,1);ccRender();}
 function ccGrid(){
-  const rows=ccFiltered(); const byDay={}; rows.forEach(r=>{if(r.planned_at){const k=new Date(r.planned_at).toDateString();(byDay[k]=byDay[k]||[]).push(r);}});
+  const rows=ccFiltered().filter(r=>!CC_STATUS||r.status===CC_STATUS); const byDay={}; rows.forEach(r=>{if(r.planned_at){const k=new Date(r.planned_at).toDateString();(byDay[k]=byDay[k]||[]).push(r);}});
   const first=new Date(CC_REF.getFullYear(),CC_REF.getMonth(),1); const start=new Date(first); start.setDate(1-first.getDay());
   const today=new Date().toDateString(); let out="";
-  for(let i=0;i<42;i++){const d=new Date(start);d.setDate(start.getDate()+i);const oth=d.getMonth()!==CC_REF.getMonth();const items=byDay[d.toDateString()]||[];
-    out+=`<div class="cal-c ${oth?'oth':''} ${d.toDateString()===today?'today':''}"><div class="cd">${d.getDate()}</div>${items.slice(0,3).map(r=>{const col=CC_STC[r.status]||["#6b7280","#eef1ea"];const th=CC_ASSETS[r.id];const timg=th?`<img class="ev-th" src="${esc(supaImg(th.file_path))}">`:"";return `<div class="ev ${CC_SEL===r.id?'sel':''}" style="background:${col[1]};color:${col[0]};display:flex;align-items:center" onclick="CC_SEL='${r.id}';ccRender()">${timg}<b style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(clientName(r.client_id))}</b></div><div class="ev" style="background:transparent;color:${col[0]};padding:0 6px;margin-top:-2px"><small>${esc(r.content_type||(r.platforms&&r.platforms[0])||r.platform||"")}</small></div>`;}).join("")}${items.length>3?`<div class="sub1" style="font-size:10px">+${items.length-3} more</div>`:""}</div>`;}
+  for(let i=0;i<42;i++){const d=new Date(start);d.setDate(start.getDate()+i);const oth=d.getMonth()!==CC_REF.getMonth();const items=(byDay[d.toDateString()]||[]).sort((a,b)=>new Date(a.planned_at)-new Date(b.planned_at));
+    const shown=items.slice(0,4);
+    out+=`<div class="cal-c ${oth?'oth':''} ${d.toDateString()===today?'today':''}"><div class="cd">${d.getDate()}</div>${shown.map(r=>{const col=CC_STC[r.status]||["#6b7280","#eef1ea"];return `<div class="cev ${CC_SEL===r.id?'sel':''}" style="--c:${col[0]};--b:${col[1]}" title="${esc(clientName(r.client_id))} \u00b7 ${esc(ccTitle(r))}" onclick="CC_SEL='${r.id}';ccRender()">${esc(clientName(r.client_id))} \u00b7 ${esc(ccTitle(r))}</div>`;}).join("")}${items.length>4?`<div class="cev-more" onclick="CC_CLIENT=CC_CLIENT;ccDayOpen('${d.toDateString()}')">+${items.length-4} more</div>`:""}</div>`;}
   return out;
 }
+function ccDayOpen(ds){ const items=ccFiltered().filter(r=>!CC_STATUS||r.status===CC_STATUS).filter(r=>r.planned_at&&new Date(r.planned_at).toDateString()===ds).sort((a,b)=>new Date(a.planned_at)-new Date(b.planned_at)); if(!items.length)return; const d=new Date(ds); sheet(d.toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"long"}),`<div style="display:flex;flex-direction:column;gap:6px">${items.map(r=>{const col=CC_STC[r.status]||["#6b7280","#eef1ea"];return `<div class="cev" style="--c:${col[0]};--b:${col[1]};font-size:12.5px;padding:8px 10px" onclick="closeModal();CC_SEL='${r.id}';ccRender()">${esc(clientName(r.client_id))} \u00b7 ${esc(ccTitle(r))}</div>`;}).join("")}</div>`); }
 async function ccDetail(){
   const el=$("#cc-det"); if(!el)return; const r=CC.find(x=>x.id===CC_SEL);
   if(!r){el.innerHTML=`<div class="empty"><div class="ei">${IC.calendar}</div><div>Select a content item</div></div>`;return;}
