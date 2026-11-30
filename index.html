@@ -2160,7 +2160,7 @@ async function conPDF(id){ const c=CONS.find(x=>x.id===id); const {data:sigs}=aw
 
 /* ============ CONTENT CALENDAR ============ */
 const CC_STC={Planned:["#7c3aed","#efe9fd"],"In Production":["#2563eb","#e6effd"],"Internal Review":["#2563eb","#e6effd"],"Client Approval":["#b4740f","#fbf1df"],Approved:["#2563eb","#e8f1fe"],Scheduled:["#0891b2","#e0f7fb"],Published:["#2563eb","#e8f1fe"],"Changes Requested":["#c23b3b","#fbe9e9"],Cancelled:["#6b7280","#eef1ea"]};
-let CC=[], CC_REF=new Date(), CC_SEL=null, CC_CLIENT="", CC_PLAT="", CC_ASSETS={}, CC_EDIT=null, CC_VIEW="cal", CC_STATUS="";
+let CC=[], CC_REF=new Date(), CC_SEL=null, CC_CLIENT="", CC_PLAT="", CC_ASSETS={}, CC_EDIT=null, CC_VIEW="cal", CC_STATUS="", CC_PVPLAT="";
 const CC_PLATFORMS=[["Instagram","#E1306C"],["Facebook","#1877F2"],["YouTube","#FF0000"],["LinkedIn","#0A66C2"],["X","#0f172a"],["Threads","#0f172a"],["WhatsApp","#25D366"],["Google","#4285F4"]];
 const CC_TYPES=["Poster / Image","Reel / Video","Carousel","Story","Static Ad","GIF / Motion"];
 function ccPlatColor(p){ const m=Object.fromEntries(CC_PLATFORMS); return m[p]||"#6b7280"; }
