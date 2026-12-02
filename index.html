@@ -1919,12 +1919,12 @@ async function cwSocialConnect(id){
   sheet("Integrate Meta",`<div class="sub1" style="padding:6px 0">Checking your connected Meta accounts\u2026</div>`);
   let targets={pages:[]}; try{ targets=await callFn("meta-insights",{action:"social_all_targets"}); targets={pages:(targets.targets||[])}; }catch(e){}
   const seen=new Set(); CW_SOC_TG=(targets.pages||[]).filter(p=>{ if(seen.has(p.page_id))return false; seen.add(p.page_id); return true; });
-  const loginBtn=`<button class="btn ghost block" style="margin-top:10px" onclick="closeModal();fbConnect&&fbConnect()">\uD83D\uDD17 Log in with Facebook to add an account</button>`;
-  if(!CW_SOC_TG.length){ sheet("Integrate Meta",`<div class="sub1" style="margin-bottom:10px;background:var(--amber-tint);border:1px solid #f0dcae;border-radius:10px;padding:10px">No Meta accounts are connected yet. Log in with Facebook to authorise your Pages &amp; Instagram, or add this client's page to your Business Manager.</div>${loginBtn}<button class="btn ghost block" style="margin-top:8px" onclick="closeModal();location.hash='#/social'">Open Social Connections</button>`); return; }
+  const bmHelp=`<a class="btn ghost block" style="margin-top:10px;text-decoration:none" href="https://business.facebook.com/settings/pages" target="_blank" rel="noopener">\u2795 Add this client's Page in Business Manager</a><button class="btn block" style="margin-top:8px" onclick="cwSocialConnect('${id}')">\u21BB I've added it \u2014 re-check</button>`;
+  if(!CW_SOC_TG.length){ sheet("Integrate Meta",`<div class="sub1" style="margin-bottom:10px;background:var(--amber-tint);border:1px solid #f0dcae;border-radius:10px;padding:10px"><b>This client's Page isn't in your Business Manager yet.</b><br>Your agency token connects client accounts automatically \u2014 no client login needed. Just add (or partner-share) <b>${esc((CLIENTS.find(c=>c.id===id)||{}).company||'this client')}</b>'s Facebook Page &amp; Instagram into your StepStones Business Manager, then re-check here.</div>${bmHelp}`); return; }
   sheet("Integrate Meta",`<div style="display:flex;align-items:center;gap:8px;margin-bottom:10px"><div style="width:30px;height:30px;border-radius:9px;background:#1877F2;display:grid;place-items:center;color:#fff;font-weight:800">f</div><b>Choose this client's account</b></div>
    <div class="fld2"><label>Facebook Page / Instagram</label><select id="cws-page" class="inp">${CW_SOC_TG.map((p,i)=>`<option value="${i}">${esc(p.page_name)}${p.ig?(' · @'+esc(p.ig.username)):''}</option>`).join("")}</select></div>
    <button class="btn block" onclick="cwSocialDoConnect('${id}')">\uD83D\uDD17 Integrate &amp; fetch posts</button>
-   <div class="sub1" style="text-align:center;margin:10px 0 2px">Not listed?</div>${loginBtn}`);
+   <div class="sub1" style="text-align:center;margin:10px 0 2px">Not listed? Add the client’s Page to your Business Manager, then re-check.</div><button class="btn ghost block" onclick="cwSocialConnect('${id}')">↻ Re-check</button>`);
 }
 async function cwSocialDoConnect(id){
   const idx=Number(v("cws-page")||-1); const pg=CW_SOC_TG[idx]; if(!pg)return;
