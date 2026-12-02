@@ -1899,28 +1899,35 @@ function ppGridHTML(posts,fetched){
 }
 function ppRenderGrid(cid,plat,posts,fetched){ const b=document.getElementById("pp-body"); if(!b)return; b.innerHTML=ppGridHTML(posts,fetched); }
 /* ===== client workspace Social tab ===== */
-let CW_SOCIAL_PLAT="Instagram";
+let CW_SOCIAL_PLAT="Instagram", CW_SOC_TG=[];
 async function cwSocial(id){
   const b=document.getElementById("cw-body"); if(!b)return;
   const plat=CW_SOCIAL_PLAT||"Instagram";
   let accts={}; try{ const {data:cli}=await sb.from("cr_profiles").select("social_accounts").eq("id",id).maybeSingle(); accts=(cli&&cli.social_accounts)||{}; }catch(_){}
   const plats=["Instagram","Facebook"]; const conn=accts[plat]&&accts[plat].connected;
   b.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px"><div class="antabs">${plats.map(p=>`<button class="antab ${p===plat?'on':''}" onclick="CW_SOCIAL_PLAT='${p}';cwSocial('${id}')">${ccPlatIcon(p)} ${p}${accts[p]&&accts[p].connected?' ✓':''}</button>`).join("")}</div>${conn&&canStaff()?`<button class="btn sm" onclick="cwSocialRefresh('${id}','${plat}')">↻ Refresh from Meta</button>`:""}</div>
-   ${conn?`<div class="sub1" style="margin-bottom:8px">${esc((accts[plat].handle||''))} · ${esc(accts[plat].type||plat)}</div>`:`<div class="card pad empty"><div class="ei">${IC.adanalytics}</div><div><b>${esc(plat)} isn't connected for this client yet.</b></div><div class="psub" style="margin:6px 0 12px">Connect the client's ${esc(plat)} ${plat==='Instagram'?'account':'Page'} to pull their posts &amp; insights here.</div>${canStaff()?`<button class="btn" onclick="cwSocialConnect('${id}','${esc(plat)}')">\uD83D\uDD17 Connect ${esc(plat)}</button>`:'<div class="sub1">Ask your team to connect it.</div>'}</div>`}
+   ${conn?`<div class="sub1" style="margin-bottom:8px">${esc((accts[plat].handle||''))} · ${esc(accts[plat].type||plat)}</div>`:`<div class="card pad empty"><div style="width:52px;height:52px;border-radius:14px;background:#1877F2;display:grid;place-items:center;color:#fff;font-weight:800;font-size:24px;margin:0 auto 10px">f</div><div><b>Integrate Meta for this client</b></div><div class="psub" style="margin:6px auto 14px;max-width:460px">Connect this client's Instagram &amp; Facebook once to pull their posts and analytics here automatically.</div>${canStaff()?`<button class="btn" style="background:#1877F2" onclick="cwSocialConnect('${id}')">\uD83D\uDD17 Integrate Meta</button>`:'<div class="sub1">Ask your team to connect it.</div>'}</div>`}
    <div id="cw-social-grid"></div>`;
   if(conn)cwSocialLoad(id,plat);
 }
-async function cwSocialConnect(id,platform){
-  sheet("Connect "+platform,`<div class="sub1" style="padding:6px 0">Checking available ${esc(platform)} accounts\u2026</div>`);
-  let targets={pages:[]}; try{ targets=await callFn("meta-insights",{action:"social_targets",client_id:id}); }catch(e){}
-  const pages=targets.pages||[]; const usable=platform==="Instagram"?pages.filter(p=>p.ig):pages;
-  if(!usable.length){ sheet("Connect "+platform,`<div class="sub1" style="margin-bottom:10px;background:var(--amber-tint);border:1px solid #f0dcae;border-radius:10px;padding:10px">No ${esc(platform)} ${platform==='Instagram'?'business account':'Page'} is reachable from your Meta token. Make sure this client's Page &amp; Instagram are in your Business Manager (or partner-shared), then try again. You can also manage all connections in <b>Ad Analytics \u2192 Social connect</b>.</div><button class="btn ghost block" onclick="closeModal();location.hash='#/social'">Open Social Connections</button>`); return; }
-  sheet("Connect "+platform,`<div style="display:flex;align-items:center;gap:8px;margin-bottom:10px"><span class="conn-plat" style="background:${ccPlatColor(platform)};width:26px;height:26px">${esc(platform[0])}</span><b>${esc(platform)}</b></div><div class="fld2"><label>Select the ${esc(platform)} ${platform==='Instagram'?'account':'Page'}</label><select id="cws-page" class="inp">${usable.map(p=>`<option value="${p.page_id}">${platform==='Instagram'?("@"+esc(p.ig.username)):esc(p.page_name)}</option>`).join("")}</select></div><button class="btn block" onclick="cwSocialDoConnect('${id}','${esc(platform)}')">\uD83D\uDD17 Connect ${esc(platform)}</button>`);
+async function cwSocialConnect(id){
+  sheet("Integrate Meta",`<div class="sub1" style="padding:6px 0">Checking your connected Meta accounts\u2026</div>`);
+  let targets={pages:[]}; try{ targets=await callFn("meta-insights",{action:"social_all_targets"}); targets={pages:(targets.targets||[])}; }catch(e){}
+  const seen=new Set(); CW_SOC_TG=(targets.pages||[]).filter(p=>{ if(seen.has(p.page_id))return false; seen.add(p.page_id); return true; });
+  const loginBtn=`<button class="btn ghost block" style="margin-top:10px" onclick="closeModal();fbConnect&&fbConnect()">\uD83D\uDD17 Log in with Facebook to add an account</button>`;
+  if(!CW_SOC_TG.length){ sheet("Integrate Meta",`<div class="sub1" style="margin-bottom:10px;background:var(--amber-tint);border:1px solid #f0dcae;border-radius:10px;padding:10px">No Meta accounts are connected yet. Log in with Facebook to authorise your Pages &amp; Instagram, or add this client's page to your Business Manager.</div>${loginBtn}<button class="btn ghost block" style="margin-top:8px" onclick="closeModal();location.hash='#/social'">Open Social Connections</button>`); return; }
+  sheet("Integrate Meta",`<div style="display:flex;align-items:center;gap:8px;margin-bottom:10px"><div style="width:30px;height:30px;border-radius:9px;background:#1877F2;display:grid;place-items:center;color:#fff;font-weight:800">f</div><b>Choose this client's account</b></div>
+   <div class="fld2"><label>Facebook Page / Instagram</label><select id="cws-page" class="inp">${CW_SOC_TG.map((p,i)=>`<option value="${i}">${esc(p.page_name)}${p.ig?(' · @'+esc(p.ig.username)):''}</option>`).join("")}</select></div>
+   <button class="btn block" onclick="cwSocialDoConnect('${id}')">\uD83D\uDD17 Integrate &amp; fetch posts</button>
+   <div class="sub1" style="text-align:center;margin:10px 0 2px">Not listed?</div>${loginBtn}`);
 }
-async function cwSocialDoConnect(id,platform){
-  const pageId=v("cws-page"); if(!pageId)return; toast("Connecting\u2026");
-  try{ await callFn("meta-insights",{action:"social_connect",client_id:id,platform,page_id:pageId}); closeModal(); toast(platform+" connected"); CW_SOCIAL_PLAT=platform; cwSocial(id); }
-  catch(e){ toast(e.message||"Connect failed",true); }
+async function cwSocialDoConnect(id){
+  const idx=Number(v("cws-page")||-1); const pg=CW_SOC_TG[idx]; if(!pg)return;
+  toast("Integrating\u2026"); let ok=0,err="";
+  try{ await callFn("meta-insights",{action:"social_connect",client_id:id,platform:"Facebook",page_id:pg.page_id,token_id:pg.token_id}); ok++; }catch(e){ err=e.message; }
+  if(pg.ig){ try{ await callFn("meta-insights",{action:"social_connect",client_id:id,platform:"Instagram",page_id:pg.page_id,token_id:pg.token_id}); ok++; }catch(e){ err=err||e.message; } }
+  if(ok){ closeModal(); toast("Meta integrated \u2014 fetching posts"); CW_SOCIAL_PLAT=pg.ig?"Instagram":"Facebook"; cwSocial(id); }
+  else { toast(err||"Integration failed",true); }
 }
 async function cwSocialLoad(id,plat){
   const {data}=await sb.from("cr_social_posts").select("*").eq("client_id",id).eq("platform",plat).order("ts",{ascending:false});
