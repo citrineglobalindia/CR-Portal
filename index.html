@@ -1874,7 +1874,7 @@ async function adaSync(){
 async function viewProfilePosts(c){
   c=c||$("#content"); const parts=routeParts(); const cid=parts[1]; const plat=parts[2]||"Instagram";
   if(!cid){ location.hash="#/social"; return; }
-  if(!CLIENTS.length){ const {data}=await sb.from("cr_profiles").select("id,company,full_name,username,logo_path").eq("role","client"); CLIENTS=data||[]; }
+  if(!CLIENTS.length){ const {data}=await sb.from("cr_profiles").select("id,company,full_name,username,logo_path,social_accounts").eq("role","client"); CLIENTS=data||[]; }
   const nm=clientName(cid);
   $("#crumb").innerHTML=`Workspace <span class="sep">/</span> <a onclick="location.hash='#/social'" style="cursor:pointer">Social Connections</a> <span class="sep">/</span> <b>${esc(nm)} — ${esc(plat)}</b>`;
   const otherP = plat==="Instagram"?"Facebook":"Instagram";
@@ -1969,10 +1969,11 @@ function socRender(){
   const acctsOf=cid=>{ const c=CLIENTS.find(x=>x.id===cid); return (c&&c.social_accounts)||{}; };
   b.innerHTML=`<div class="card"><div class="tblwrap"><table class="tbl"><thead><tr><th>Facebook Page</th><th>Instagram</th><th>Token</th><th>Map to client</th><th>Status</th><th></th></tr></thead><tbody>${t.map((x,i)=>{
      const match=socMatch(x.page_name); const ig=x.ig?('@'+x.ig.username):'—';
+     const ac=acctsOf(match); const isConn=match&&((ac.Facebook&&ac.Facebook.connected)||(x.ig&&ac.Instagram&&ac.Instagram.connected));
      return `<tr><td><b>${esc(x.page_name)}</b></td><td>${x.ig?`<span class="pchip" style="--pc:#E1306C">${esc(ig)}</span>`:'<span class="sub1">none</span>'}</td><td><span class="sub1">${esc(x.token_label||'')}</span></td>
       <td><select id="soc-cl-${i}" class="inp" style="min-width:180px"><option value="">— skip —</option>${CLIENTS.map(c=>`<option value="${c.id}" ${match===c.id?'selected':''}>${esc(c.company||c.full_name)}</option>`).join("")}</select></td>
-      <td id="soc-st-${i}" class="sub1"></td>
-      <td style="text-align:right;white-space:nowrap"><button class="btn sm" onclick="socConnectRow(${i})">Connect</button> <button class="btn ghost sm" onclick="socViewPostsRow(${i})">📊 Posts</button></td></tr>`;
+      <td id="soc-st-${i}" class="sub1">${isConn?`<span class="badge-con">✓ Connected</span>`:''}</td>
+      <td style="text-align:right;white-space:nowrap">${isConn?`<button class="btn ghost sm" onclick="socConnectRow(${i})">Reconnect</button>`:`<button class="btn sm" onclick="socConnectRow(${i})">Connect</button>`} <button class="btn ghost sm" onclick="socViewPostsRow(${i})">📊 Posts</button></td></tr>`;
    }).join("")}</tbody></table></div></div>
    <div class="btnrow" style="margin-top:12px"><button class="btn" onclick="socConnectAll()">🔗 Connect all matched</button><span class="sub1" style="align-self:center">${t.length} account(s) found · ${t.filter(x=>x.ig).length} with Instagram</span></div>`;
 }
@@ -1985,7 +1986,8 @@ async function socConnectRow(i){
   if(x.ig){ try{ await callFn("meta-insights",{action:"social_connect",client_id:cid,platform:"Instagram",page_id:x.page_id,token_id:x.token_id}); ok++; }catch(e){ err=err||e.message; } }
   // refresh client social_accounts cache
   try{ const {data}=await sb.from("cr_profiles").select("social_accounts").eq("id",cid).maybeSingle(); const c=CLIENTS.find(y=>y.id===cid); if(c)c.social_accounts=data&&data.social_accounts; }catch(_){}
-  if(stEl)stEl.innerHTML=ok?`<span class="badge-ok">✓ Connected${ok>1?' (IG+FB)':''}</span>`:`<span style="color:var(--red)">${esc(err||'failed')}</span>`;
+  if(stEl)stEl.innerHTML=ok?`<span class="badge-con">✓ Connected${ok>1?' (IG+FB)':''}</span>`:`<span style="color:var(--red)">${esc(err||'failed')}</span>`;
+  socRender();
 }
 function socViewPostsRow(i){ const x=SOC.targets[i]; const sel=document.getElementById("soc-cl-"+i); const cid=sel&&sel.value; if(!cid){ toast("Map this page to a client first",true); return; } const plat=x.ig?"Instagram":"Facebook"; location.hash="#/posts/"+cid+"/"+plat; }
 async function socConnectAll(){
