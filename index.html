@@ -1887,16 +1887,43 @@ async function ppLoadCache(cid,plat){
   if(!data||!data.length){ ppRefresh(cid,plat,true); return; }
   ppRenderGrid(cid,plat,data,data[0].fetched_at);
 }
-function ppRenderGrid(cid,plat,posts,fetched){
-  const b=document.getElementById("pp-body"); if(!b)return;
-  if(!posts.length){ b.innerHTML=`<div class="card pad empty"><div class="ei">${IC.calendar}</div><div>No posts found for this profile.</div></div>`; return; }
+function ppGridHTML(posts,fetched){
+  if(!posts.length)return `<div class="card pad empty"><div class="ei">${IC.calendar}</div><div>No posts found for this profile.</div></div>`;
   const met=(k,v)=>`<div class="met">${k}<b>${Number(v||0).toLocaleString('en-IN')}</b></div>`;
-  b.innerHTML=`<div class="sub1" style="margin-bottom:10px">${posts.length} posts · last updated ${fetched?fmtDT(fetched):'just now'}</div><div class="pgrid">${posts.map(p=>{
+  return `<div class="sub1" style="margin-bottom:10px">${posts.length} posts · last updated ${fetched?fmtDT(fetched):'just now'}</div><div class="pgrid">${posts.map(p=>{
     const img=p.thumb?`<img class="pimg" src="${esc(p.thumb)}" referrerpolicy="no-referrer">`:`<div class="pph">${IC.assets}</div>`;
     const eng=(Number(p.likes||0)+Number(p.comments||0)+Number(p.shares||0)+Number(p.saves||0));
     const er=p.reach?((eng/p.reach)*100).toFixed(1)+"%":"—";
     return `<div class="pcard">${p.permalink?`<a href="${esc(p.permalink)}" target="_blank" rel="noopener">${img}</a>`:img}<div class="pc-b"><div class="cap">${esc((p.caption||"").slice(0,90))||'<span class=\"sub1\">No caption</span>'}</div><div class="mets">${met("Reach",p.reach)}${met("Likes",p.likes)}${met("Comments",p.comments)}${met("Shares",p.shares)}${met("Saves",p.saves)}${met("Views",p.views)}</div></div><div class="pc-f"><span class="sub1">${p.ts?fmtD(p.ts):''}</span><span style="color:var(--blue);font-weight:700">Eng ${er}</span></div></div>`;
   }).join("")}</div>`;
+}
+function ppRenderGrid(cid,plat,posts,fetched){ const b=document.getElementById("pp-body"); if(!b)return; b.innerHTML=ppGridHTML(posts,fetched); }
+/* ===== client workspace Social tab ===== */
+let CW_SOCIAL_PLAT="Instagram";
+async function cwSocial(id){
+  const b=document.getElementById("cw-body"); if(!b)return;
+  const plat=CW_SOCIAL_PLAT||"Instagram";
+  const {data:cli}=await sb.from("cr_profiles").select("social_accounts").eq("id",id).maybeSingle();
+  const accts=(cli&&cli.social_accounts)||{}; const plats=["Instagram","Facebook"];
+  const conn=accts[plat]&&accts[plat].connected;
+  b.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px"><div class="antabs">${plats.map(p=>`<button class="antab ${p===plat?'on':''}" onclick="CW_SOCIAL_PLAT='${p}';cwSocial('${id}')">${ccPlatIcon(p)} ${p}${accts[p]&&accts[p].connected?' ✓':''}</button>`).join("")}</div>${conn&&canStaff()?`<button class="btn sm" onclick="cwSocialRefresh('${id}','${plat}')">↻ Refresh from Meta</button>`:""}</div>
+   ${conn?`<div class="sub1" style="margin-bottom:8px">${esc((accts[plat].handle||''))} · ${esc(accts[plat].type||plat)}</div>`:`<div class="card pad empty"><div class="ei">${IC.adanalytics}</div><div>${esc(plat)} isn't connected for this client yet.</div><div class="psub" style="margin-top:6px">${canStaff()?'Connect it in <b>Ad Analytics → Social connect</b>.':'Ask your team to connect it.'}</div></div>`}
+   <div id="cw-social-grid"></div>`;
+  if(conn)cwSocialLoad(id,plat);
+}
+async function cwSocialLoad(id,plat){
+  const {data}=await sb.from("cr_social_posts").select("*").eq("client_id",id).eq("platform",plat).order("ts",{ascending:false});
+  const box=document.getElementById("cw-social-grid"); if(!box)return;
+  if(!data||!data.length){ cwSocialRefresh(id,plat,true); return; }
+  box.innerHTML=ppGridHTML(data,data[0].fetched_at);
+}
+async function cwSocialRefresh(id,plat,silent){
+  const box=document.getElementById("cw-social-grid"); if(box)box.innerHTML=`<div class="psub" style="padding:14px">${silent?'Loading posts…':'Pulling latest from Meta…'}</div>`;
+  try{ const r=await callFn("meta-insights",{action:"social_posts",client_id:id,platform:plat,limit:24}); const posts=r.posts||[];
+    if(posts.length){ const rows=posts.map(p=>({client_id:id,platform:plat,post_id:p.id,caption:p.caption,thumb:p.thumb,permalink:p.permalink,ts:p.ts,type:p.type,reach:p.reach,likes:p.likes,comments:p.comments,shares:p.shares,saves:p.saves,views:p.views,fetched_at:new Date().toISOString()})); await sb.from("cr_social_posts").upsert(rows,{onConflict:"client_id,platform,post_id"}); }
+    if(box)box.innerHTML=ppGridHTML(posts.map(p=>({...p,post_id:p.id})),new Date().toISOString());
+    if(!silent)toast(plat+" posts refreshed");
+  }catch(e){ if(box)box.innerHTML=`<div class="card pad empty"><div class="ei">${IC.adanalytics}</div><div>${esc(e.message||'Could not load posts')}</div></div>`; }
 }
 async function ppRefresh(cid,plat,silent){
   const b=document.getElementById("pp-body"); if(b&&!silent)b.innerHTML=`<div class="psub" style="padding:14px">Pulling latest posts from Meta…</div>`;
@@ -2103,7 +2130,7 @@ async function viewClientWorkspace(c,id){
   cwTab(id,amn);
 }
 let CW_CLIENT=null, CW_TAB="overview";
-const CW_TABS=[["overview","Overview"],["calendar","Content"],["approvals","Approvals"],["contracts","Contracts"],["assets","Assets"],["reports","Reports"],["analytics","Ad Analytics"],["billing","Billing"]];
+const CW_TABS=[["overview","Overview"],["calendar","Content"],["approvals","Approvals"],["contracts","Contracts"],["assets","Assets"],["reports","Reports"],["analytics","Ad Analytics"],["social","Social"],["billing","Billing"]];
 async function cwTab(id,amn){
   const b=$("#cw-body"); if(!b)return; const m=mKey();
   if(CW_TAB==="overview"){
@@ -2149,6 +2176,7 @@ async function cwTab(id,amn){
     const _t=new Date(); ADV={from:_iso(new Date(_t.getFullYear(),_t.getMonth(),1)), until:_iso(_t), active:true, tree:null, loading:true, client_id:id, token_id:CW_CLIENT.meta_token_id||null};
     advLoad(id);
   }
+  else if(CW_TAB==="social"){ cwSocial(id); }
   else if(CW_TAB==="billing"){ const {data}=await sb.from("cr_invoices").select("*").eq("client_id",id).order("issue_date",{ascending:false}); b.innerHTML=(canStaff()?`<div style="margin-bottom:12px"><button class="btn" onclick="invForm('${id}')"><span>${IC.plus}</span> New invoice</button></div>`:"")+cwList(data||[],["Invoice","Total","Balance","Status"],r=>`<td><b>${esc(r.invoice_no||'(draft)')}</b></td><td>${money(r.total)}</td><td>${money((Number(r.total)||0)-(Number(r.paid)||0))}</td><td>${cwStatus(invStatusLabel(r))}</td>`); }
 }
 function cli_poc(){ return (CW_CLIENT&&(CW_CLIENT.full_name||CW_CLIENT.designation))?((CW_CLIENT.full_name||"")+(CW_CLIENT.designation?" · "+CW_CLIENT.designation:"")):"Client contact"; }
