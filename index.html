@@ -1903,10 +1903,15 @@ let CW_SOCIAL_PLAT="Instagram", CW_SOC_TG=[];
 async function cwSocial(id){
   const b=document.getElementById("cw-body"); if(!b)return;
   const plat=CW_SOCIAL_PLAT||"Instagram";
+  // Real connection state comes from cr_social_tokens (the profile jsonb can be stale).
+  let toks=[]; try{ const {data}=await sb.from("cr_social_tokens").select("platform,username,page_id,ig_id").eq("client_id",id); toks=data||[]; }catch(_){}
+  const tokByPlat={}; toks.forEach(t=>{ tokByPlat[t.platform]=t; });
   let accts={}; try{ const {data:cli}=await sb.from("cr_profiles").select("social_accounts").eq("id",id).maybeSingle(); accts=(cli&&cli.social_accounts)||{}; }catch(_){}
-  const plats=["Instagram","Facebook"]; const conn=accts[plat]&&accts[plat].connected;
-  b.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px"><div class="antabs">${plats.map(p=>`<button class="antab ${p===plat?'on':''}" onclick="CW_SOCIAL_PLAT='${p}';cwSocial('${id}')">${ccPlatIcon(p)} ${p}${accts[p]&&accts[p].connected?' ✓':''}</button>`).join("")}</div>${conn&&canStaff()?`<button class="btn sm" onclick="cwSocialRefresh('${id}','${plat}')">↻ Refresh from Meta</button>`:""}</div>
-   ${conn?`<div class="sub1" style="margin-bottom:8px">${esc((accts[plat].handle||''))} · ${esc(accts[plat].type||plat)}</div>`:`<div class="card pad empty"><div style="width:52px;height:52px;border-radius:14px;background:#1877F2;display:grid;place-items:center;color:#fff;font-weight:800;font-size:24px;margin:0 auto 10px">f</div><div><b>Integrate Meta for this client</b></div><div class="psub" style="margin:6px auto 14px;max-width:460px">Connect this client's Instagram &amp; Facebook once to pull their posts and analytics here automatically.</div>${canStaff()?`<button class="btn" style="background:#1877F2" onclick="cwSocialConnect('${id}')">\uD83D\uDD17 Integrate Meta</button>`:'<div class="sub1">Ask your team to connect it.</div>'}</div>`}
+  const plats=["Instagram","Facebook"]; const tok=tokByPlat[plat]; const conn=!!tok;
+  const handle=(tok&&tok.username)||(accts[plat]&&accts[plat].handle)||"";
+  const typeLbl=(accts[plat]&&accts[plat].type)||(plat==="Instagram"?"Instagram Business Account":"Facebook Page");
+  b.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px"><div class="antabs">${plats.map(p=>`<button class="antab ${p===plat?'on':''}" onclick="CW_SOCIAL_PLAT='${p}';cwSocial('${id}')">${ccPlatIcon(p)} ${p}${tokByPlat[p]?' ✓':''}</button>`).join("")}</div>${conn&&canStaff()?`<div style="display:flex;gap:6px"><button class="btn sm ghost" onclick="cwSocialConnect('${id}')">Reconnect</button><button class="btn sm" onclick="cwSocialRefresh('${id}','${plat}')">↻ Refresh from Meta</button></div>`:""}</div>
+   ${conn?`<div class="sub1" style="margin-bottom:8px">${esc(handle)} · ${esc(typeLbl)}</div>`:`<div class="card pad empty"><div style="width:52px;height:52px;border-radius:14px;background:#1877F2;display:grid;place-items:center;color:#fff;font-weight:800;font-size:24px;margin:0 auto 10px">f</div><div><b>Connect ${esc(plat)} for this client</b></div><div class="psub" style="margin:6px auto 14px;max-width:460px">Authorise this client's Instagram &amp; Facebook once to pull their posts and analytics here automatically.</div>${canStaff()?`<button class="btn" style="background:#1877F2" onclick="cwSocialConnect('${id}')">\uD83D\uDD17 Connect &amp; authorise</button>`:'<div class="sub1">Ask your team to connect it.</div>'}</div>`}
    <div id="cw-social-grid"></div>`;
   if(conn)cwSocialLoad(id,plat);
 }
@@ -1941,7 +1946,7 @@ async function cwSocialRefresh(id,plat,silent){
     if(posts.length){ const rows=posts.map(p=>({client_id:id,platform:plat,post_id:p.id,caption:p.caption,thumb:p.thumb,permalink:p.permalink,ts:p.ts,type:p.type,reach:p.reach,likes:p.likes,comments:p.comments,shares:p.shares,saves:p.saves,views:p.views,fetched_at:new Date().toISOString()})); await sb.from("cr_social_posts").upsert(rows,{onConflict:"client_id,platform,post_id"}); }
     if(box)box.innerHTML=ppGridHTML(posts.map(p=>({...p,post_id:p.id})),new Date().toISOString());
     if(!silent)toast(plat+" posts refreshed");
-  }catch(e){ if(box)box.innerHTML=`<div class="card pad empty"><div class="ei">${IC.adanalytics}</div><div>${esc(e.message||'Could not load posts')}</div></div>`; }
+  }catch(e){ if(box)box.innerHTML=`<div class="card pad empty"><div class="ei">${IC.adanalytics}</div><div><b>${esc(e.message||'Could not load posts')}</b></div><div class="psub" style="margin:6px auto 12px;max-width:440px">This account isn't fully authorised yet. Connect it with Facebook to grant posts &amp; insights access.</div>${canStaff()?`<button class="btn" style="background:#1877F2" onclick="cwSocialConnect('${id}')">\uD83D\uDD17 Connect &amp; authorise</button>`:''}</div>`; }
 }
 async function ppRefresh(cid,plat,silent){
   const b=document.getElementById("pp-body"); if(b&&!silent)b.innerHTML=`<div class="psub" style="padding:14px">Pulling latest posts from Meta…</div>`;
