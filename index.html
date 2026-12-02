@@ -1929,7 +1929,7 @@ async function fbCfgStatus(){ try{ const r=await callFn("meta-oauth",{action:"co
 async function fbConnect(){
   let r; try{ r=await callFn("meta-oauth",{action:"config"}); }catch(e){ toast("Could not read app config",true); return; }
   if(!r.app_id||!r.secret_set){ toast("Enter your Meta App ID & Secret first",true); fbSetup(); return; }
-  const scope="pages_show_list,pages_read_engagement,pages_read_user_content,read_insights,instagram_basic,instagram_manage_insights,business_management";
+  const scope=(r.scope||"pages_show_list,pages_read_engagement,business_management,instagram_basic");
   const u="https://www.facebook.com/v21.0/dialog/oauth?client_id="+encodeURIComponent(r.app_id)+"&redirect_uri="+encodeURIComponent(r.redirect)+"&response_type=code&scope="+encodeURIComponent(scope)+"&state=crm";
   location.href=u;
 }
