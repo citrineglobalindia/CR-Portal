@@ -1922,6 +1922,7 @@ async function viewSocialConnect(c){
    <div class="card pad" style="margin-bottom:14px"><div class="card-h"><h3 class="sec-title" style="font-size:15px">\uD83D\uDD11 Paste your Meta token</h3><span id="soc-toklist" class="sub1"></span></div><div class="an-in" style="grid-template-columns:1fr auto;align-items:end"><div class="fld2" style="margin:0"><label>System-user access token (non-expiring) or Graph Explorer token</label><input id="soc-tok" class="inp" placeholder="EAAG\u2026 paste the token here"></div><button class="btn" onclick="socAddToken()">Save &amp; load</button></div><div class="sub1" style="margin-top:6px">Saved securely server-side \u2014 never shown again. After saving, accounts load automatically below.</div></div>
    <div id="soc-body"><div class="card pad empty"><div class="ei">${IC.adanalytics}</div><div>Click <b>Load accounts from Meta</b> to begin.</div></div></div>`;
   socTokList(); fbCfgStatus();
+  if(!SOC.targets){ try{ const cached=localStorage.getItem("soc_targets"); if(cached){ SOC.targets=JSON.parse(cached); } }catch(_){} }
   try{ const q=new URLSearchParams(location.search); if(q.get("fb")==="connected"){ toast("Facebook connected \u2014 loading your accounts"); history.replaceState(null,"",location.pathname+location.hash); setTimeout(()=>socLoad(),400); } else if(q.get("fb")==="error"){ toast("Facebook connect failed: "+(q.get("msg")||""),true); history.replaceState(null,"",location.pathname+location.hash); } }catch(_){}
   if(SOC.targets)socRender();
 }
@@ -1957,8 +1958,8 @@ async function socAddToken(){
 async function socTokList(){ try{ const r=await callFn("meta-insights",{action:"list_tokens"}); const el=document.getElementById("soc-toklist"); if(el)el.textContent=(r.tokens||[]).length+" token(s) saved"; }catch(_){} }
 async function socLoad(){
   toast("Loading accounts from Meta…"); SOC.loading=true;
-  try{ const r=await callFn("meta-insights",{action:"social_all_targets"}); SOC.targets=r.targets||[]; SOC.errors=r.errors||[]; }
-  catch(e){ toast(e.message||"Failed",true); SOC.targets=[]; }
+  try{ const r=await callFn("meta-insights",{action:"social_all_targets"}); SOC.targets=r.targets||[]; SOC.errors=r.errors||[]; try{ localStorage.setItem("soc_targets", JSON.stringify(SOC.targets)); }catch(_){} }
+  catch(e){ toast(e.message||"Failed",true); SOC.targets=SOC.targets||[]; }
   SOC.loading=false; socRender();
 }
 function socRender(){
