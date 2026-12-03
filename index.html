@@ -937,6 +937,8 @@ button{font-family:inherit;cursor:pointer}
 .m6 .cic{width:30px;height:30px;border-radius:9px;background:var(--panel2);display:grid;place-items:center;color:var(--blue);margin-bottom:9px}
 .m6 .k{font-size:10.5px;color:var(--muted);font-weight:800;text-transform:uppercase;letter-spacing:.3px}
 .m6 .v{font-size:21px;font-weight:800;margin-top:1px}
+.an-empty{text-align:center;padding:22px 14px;border:1px dashed var(--line);border-radius:14px;background:var(--panel2);margin-top:6px}
+.an-empty-ic{font-size:26px;margin-bottom:6px}
 .antabs{display:inline-flex;gap:6px}
 .antab{border:1px solid var(--line);background:#fff;border-radius:10px;padding:7px 14px;font-weight:700;font-size:12.5px;color:var(--muted);cursor:pointer;display:inline-flex;align-items:center;gap:6px}
 .antab.on{background:var(--blue);color:#fff;border-color:var(--blue)}
@@ -2695,10 +2697,9 @@ async function viewContentDetail(c){
          return `<div class="conn-row"><span class="conn-plat" style="background:${pc}">${esc(p[0])}</span>${av}<div class="conn-main"><b>${esc(cn.handle||cliName)} ${cn.connected?'<span class="verified">✓</span>':''}</b><div class="sub">${esc(sub)}</div></div>${cn.connected?'<span class="badge-con">✓ Connected</span>':`<button class="btn sm" onclick="ccAcctForm('${r.client_id}','${esc(p)}')">Connect</button>`}${canStaff()&&cn.connected?`<button class="ic-btn" title="Sync" onclick="ccSyncNow('${r.id}','${esc(p)}')">↻</button><button class="ic-btn" title="Edit" onclick="ccAcctForm('${r.client_id}','${esc(p)}')">✎</button>`:""}</div>`;}).join("")}
      </div>
      <div class="card pad" style="margin-top:14px">
-       <div class="card-h"><h3 class="sec-title" style="font-size:16px">Post analytics</h3><div class="anbtns">${canStaff()?`<button class="btn ghost sm" onclick="ccSampleData('${r.id}')">ℹ Sample data</button><button class="btn sm" onclick="ccSyncNow('${r.id}','${esc(anPlat)}')">↻ Sync now</button>`:""}</div></div>
+       <div class="card-h"><h3 class="sec-title" style="font-size:16px">Post analytics</h3><div class="anbtns">${canStaff()?`<button class="btn sm" onclick="ccSyncNow('${r.id}','${esc(anPlat)}')">↻ Sync now</button>`:""}</div></div>
        ${plats.length>1?`<div class="antabs" style="margin-top:4px">${plats.map(p=>`<button class="antab ${p===anPlat?'on':''}" onclick="CC_ANTAB='${esc(p)}';viewContentDetail($('#content'))">${ccPlatIcon(p)} ${esc(p)}</button>`).join("")}</div>`:""}
-       ${ccMetricGrid(mMap[anPlat])}
-       <div class="sub1" style="margin-top:8px">${mMap[anPlat]&&mMap[anPlat].updated_by_name?'Updated by '+esc(mMap[anPlat].updated_by_name):''}</div>
+       ${(()=>{ const mm=mMap[anPlat]; const real=mm&&mm.updated_by_name&&mm.updated_by_name!=="Sample data"; if(real){ return ccMetricGrid(mm)+'<div class="sub1" style="margin-top:8px">Updated by '+esc(mm.updated_by_name)+(mm.updated_at?' \u00B7 '+fmtDT(mm.updated_at):'')+'</div>'; } return '<div class="an-empty"><div class="an-empty-ic">\uD83D\uDCCA</div><div><b>No live analytics yet for '+esc(anPlat)+'</b></div><div class="sub1" style="margin:4px auto 0;max-width:340px">Paste the '+esc(anPlat)+' post link above and press <b>Save &amp; fetch</b> to pull this post\u2019s real numbers from Meta'+((anPlat==="Instagram"||anPlat==="Facebook")?'':', or enter them manually below')+'.</div></div>'; })()}
        ${canStaff()?`<details style="margin-top:4px"><summary class="linkg" style="cursor:pointer">Enter ${esc(anPlat)} analytics manually</summary><div class="m6" style="grid-template-columns:repeat(3,1fr)">${["reach","likes","comments","shares","saves","views"].map(k=>`<div class="cell" style="padding:8px 10px"><div class="k">${k}</div><input id="m-${k}" type="number" class="inp" style="padding:6px 8px;margin-top:4px" value="${Number((mMap[anPlat]||{})[k]||0)}"></div>`).join("")}</div><button class="btn sm" style="margin-top:8px" onclick="ccSaveMetrics('${r.id}','${esc(anPlat)}')">Save ${esc(anPlat)} analytics</button></details>`:""}
      </div>
      <div class="card pad" style="margin-top:14px">
