@@ -2372,7 +2372,7 @@ async function cwTab(id,amn){
     const cliAv=CW_CLIENT.logo_path?'<img class="tm-av" style="width:40px;height:40px;object-fit:contain;background:#fff;border:1px solid var(--line)" src="'+esc(supaImg(CW_CLIENT.logo_path))+'">':avA(cliName,40);
     // --- schedule (meetings + contents) ---
     const sched=[];
-    (meet.data||[]).forEach(mm=>{const isN=mm.kind==="Note";sched.push({when:mm.scheduled_at,title:isN?(mm.minutes?mm.minutes.slice(0,44):"Ads note"):(mm.title||mm.kind||"Meeting"),type:isN?"Ads note":"Meeting",icon:isN?"📝":"📅",col:isN?"#d97706":"#2563eb",who:mm.attendees||mm.created_by_name});});
+    (meet.data||[]).forEach(mm=>{const isN=mm.kind==="Note";sched.push({when:mm.scheduled_at,title:isN?(mm.minutes?mm.minutes.slice(0,44):"Ads note"):(mm.title||mm.kind||"Meeting"),type:isN?"Ads note":"Meeting",icon:isN?"📝":"📅",col:isN?"#d97706":"#2563eb",who:mm.attendees||mm.created_by_name,link:mm.meet_link});});
     (items||[]).forEach(it=>{ if(it.planned_at) sched.push({when:it.planned_at,title:it.content_type||"Content",type:"Content",icon:"🖼",col:"#7c3aed",who:it.creator_name}); });
     (ctasks.data||[]).forEach(t=>{ if(t.target_date) sched.push({when:t.target_date,title:t.title||t.type||"Task",type:"Task",icon:"✅",col:"#0891b2",who:t.assignee_name}); });
     sched.sort((a,b)=>new Date(a.when)-new Date(b.when));
@@ -2462,7 +2462,7 @@ function ovDayPopup(key){
   const sched=window.OVSCHED||[]; const ev=sched.filter(s=>String(s.when||"").slice(0,10)===key);
   const dl=new Date(key).toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
   const acts=(typeof canStaff==="function"&&canStaff())?'<div class="ovc-actions" style="margin-bottom:12px"><button onclick="ovDayAdd(\'meeting\')">\uD83D\uDCC5 Meeting</button><button onclick="ovDayAdd(\'content\')">\uD83D\uDDBC Content</button><button onclick="ovDayAdd(\'note\')">\uD83D\uDCDD Ads note</button></div>':"";
-  const list=ev.length?ev.map(e=>'<div class="ovc-ev"><span class="ovc-eic" style="background:'+e.col+'1a;color:'+e.col+'">'+e.icon+'</span><div style="flex:1"><b>'+esc(e.title)+'</b><div class="sub1">'+esc(e.type)+(e.who?" \u00B7 "+esc(e.who):"")+((e.when&&String(e.when).length>10)?" \u00B7 "+new Date(e.when).toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"}):"")+'</div></div></div>').join(""):'<div class="sub1" style="padding:12px 0;text-align:center">Nothing planned on this day yet.</div>';
+  const list=ev.length?ev.map(e=>'<div class="ovc-ev"><span class="ovc-eic" style="background:'+e.col+'1a;color:'+e.col+'">'+e.icon+'</span><div style="flex:1"><b>'+esc(e.title)+'</b><div class="sub1">'+esc(e.type)+(e.who?" \u00B7 "+esc(e.who):"")+((e.when&&String(e.when).length>10)?" \u00B7 "+new Date(e.when).toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"}):"")+'</div>'+(e.link?'<a class="btn sm ghost" style="text-decoration:none;margin-left:auto" href="'+esc(e.link)+'" target="_blank" rel="noopener">Join</a>':'')+'</div></div>').join(""):'<div class="sub1" style="padding:12px 0;text-align:center">Nothing planned on this day yet.</div>';
   sheet(dl, acts+'<div class="ovc-poplist">'+list+'</div>');
 }
 function teamSelHTML(idAttr,lbl){ return '<div class="fld2"><label>'+(lbl||"Assign to")+'</label><select id="'+idAttr+'" class="inp"><option value="">\u2014 Unassigned \u2014</option>'+(STAFF||[]).map(s=>'<option value="'+s.id+'">'+esc(s.full_name||s.email)+'</option>').join("")+'</select></div>'; }
@@ -2471,7 +2471,7 @@ async function ovDayAdd(type){
   const d=OV_SEL; if(!d)return;
   if(!STAFF||!STAFF.length){ try{ const {data}=await sb.from("cr_profiles").select("id,full_name,email").in("role",["admin","super_admin","account_manager","manager","team_member"]); STAFF=data||[]; }catch(_){} } const dl=new Date(d).toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"short"});
   if(type==="meeting"){
-    sheet("New meeting \u00B7 "+dl,'<div class="fld2"><label>Title</label><input id="ov-title" class="inp" placeholder="e.g. Monthly review call"></div><div class="row2"><div class="fld2"><label>Type</label><select id="ov-kind" class="inp"><option>Meeting</option><option>Call</option><option>Review</option><option>Shoot</option></select></div><div class="fld2"><label>Time</label><input id="ov-time" type="time" class="inp" value="10:00"></div></div>'+teamSelHTML("ov-assign","Assign to / host")+'<div class="fld2"><label>Attendees (optional)</label><input id="ov-att" class="inp" placeholder="names, comma separated"></div><div class="fld2"><label>Agenda / notes (optional)</label><textarea id="ov-notes" class="inp" rows="3"></textarea></div><button class="btn block" onclick="ovDaySave(\'meeting\')">Create meeting</button>');
+    sheet("New meeting \u00B7 "+dl,'<div class="fld2"><label>Title</label><input id="ov-title" class="inp" placeholder="e.g. Monthly review call"></div><div class="row2"><div class="fld2"><label>Type</label><select id="ov-kind" class="inp"><option>Meeting</option><option>Call</option><option>Review</option><option>Shoot</option></select></div><div class="fld2"><label>Time</label><input id="ov-time" type="time" class="inp" value="10:00"></div></div>'+teamSelHTML("ov-assign","Assign to / host")+'<div class="fld2"><label>Meeting link (Google Meet / Zoom)</label><input id="ov-link" class="inp" placeholder="https://meet.google.com/abc-defg-hij"></div><label style="display:flex;align-items:center;gap:8px;margin:2px 0 8px;font-size:13px;font-weight:600"><input type="checkbox" id="ov-invcli" checked> Invite the client by email</label><div class="fld2"><label>Additional invitee emails (optional)</label><input id="ov-emails" class="inp" placeholder="team@..., partner@... (comma separated)"></div><div class="fld2"><label>Agenda / notes (optional)</label><textarea id="ov-notes" class="inp" rows="3"></textarea></div><button class="btn block" onclick="ovDaySave(\'meeting\')">\uD83D\uDCE7 Create &amp; send invite</button>');
   } else if(type==="content"){
     sheet("New content \u00B7 "+dl,'<div class="fld2"><label>Title / idea</label><input id="ov-title" class="inp" placeholder="e.g. Diwali offer reel"></div><div class="row2"><div class="fld2"><label>Platform</label><select id="ov-plat" class="inp">'+CC_PLATFORMS.map(p=>'<option>'+p[0]+'</option>').join("")+'</select></div><div class="fld2"><label>Type</label><select id="ov-ctype" class="inp"><option>Post</option><option>Reel</option><option>Story</option><option>Carousel</option><option>Video</option></select></div></div>'+teamSelHTML("ov-assign","Assign to")+'<div class="fld2"><label>Brief (optional)</label><textarea id="ov-notes" class="inp" rows="3"></textarea></div><button class="btn block" onclick="ovDaySave(\'content\')">Create content</button>');
   } else {
@@ -2481,20 +2481,36 @@ async function ovDayAdd(type){
 async function ovDaySave(type){
   const d=OV_SEL, cid=window.OVCLIENT; if(!d||!cid)return;
   const who=(ME&&(ME.full_name||ME.email))||"Admin";
-  const asgId=v("ov-assign")||""; const asgNm=asgId?staffName(asgId):"";
+  const asgId=v("ov-assign")||""; const asgNm=asgId?staffName(asgId):""; let sendReq=null;
   try{
     if(type==="meeting"){
-      const att=[asgNm, v("ov-att")].filter(Boolean).join(", ");
-      await sb.from("cr_meetings").insert({client_id:cid,title:(v("ov-title")||"Meeting"),kind:v("ov-kind")||"Meeting",scheduled_at:d+"T"+(v("ov-time")||"10:00")+":00",attendees:att||null,minutes:v("ov-notes")||null,created_by:(ME&&ME.id)||null,created_by_name:(asgNm||who)});
+      const link=v("ov-link")||""; const when=d+"T"+(v("ov-time")||"10:00")+":00"; const title=v("ov-title")||"Meeting";
+      const recips=[];
+      if(asgId){ const sm=(STAFF||[]).find(x=>x.id===asgId); if(sm&&sm.email)recips.push(sm.email); }
+      (v("ov-emails")||"").split(/[,;\s]+/).forEach(e=>{ e=e.trim(); if(/@/.test(e))recips.push(e); });
+      const invCli=document.getElementById("ov-invcli"); if(invCli&&invCli.checked){ try{ const {data:cp}=await sb.from("cr_profiles").select("email,notify_email,notif_email").eq("id",cid).maybeSingle(); const ce=cp&&(cp.notify_email||cp.email||cp.notif_email); if(ce)recips.push(ce); }catch(_){} }
+      const uniq=[...new Set(recips.filter(Boolean))];
+      await sb.from("cr_meetings").insert({client_id:cid,title,kind:v("ov-kind")||"Meeting",scheduled_at:when,attendees:(asgNm||null),minutes:v("ov-notes")||null,meet_link:link||null,invite_emails:uniq.join(", ")||null,created_by:(ME&&ME.id)||null,created_by_name:(asgNm||who)});
+      if(uniq.length){ sendReq={recips:uniq,title,when,link,agenda:v("ov-notes")||"",client:((CLIENTS.find(c=>c.id===cid)||{}).company||"your brand")}; }
     } else if(type==="content"){
       const pl=v("ov-plat")||"Instagram";
       await sb.from("cr_content_items").insert({client_id:cid,content_type:v("ov-ctype")||"Post",platform:pl,platforms:[pl],caption:(v("ov-title")||"Content"),brief:v("ov-notes")||null,planned_at:d,status:"Draft",created_by:(ME&&ME.id)||null,created_by_name:who,creator_id:asgId||((ME&&ME.id)||null),creator_name:(asgNm||who)});
     } else {
       await sb.from("cr_meetings").insert({client_id:cid,title:"Ads note",kind:"Note",scheduled_at:d+"T09:00:00",attendees:asgNm||null,minutes:v("ov-notes")||null,created_by:(ME&&ME.id)||null,created_by_name:(asgNm||who)});
     }
-    closeModal(); toast((type==="note"?"Ads note":type.charAt(0).toUpperCase()+type.slice(1))+" added for "+dl0(d));
+    closeModal(); toast(sendReq?("Meeting created \u2014 opening invite for "+sendReq.recips.length+" recipient(s)"):((type==="note"?"Ads note":type.charAt(0).toUpperCase()+type.slice(1))+" added for "+dl0(d)));
     viewClientWorkspace(document.getElementById("content"),cid);
+    if(sendReq) ovSendInvite(sendReq);
   }catch(e){ toast(e.message||"Could not save",true); }
+}
+function ovSendInvite(o){
+  const dt=new Date(o.when);
+  const dateStr=dt.toLocaleString("en-IN",{weekday:"long",day:"numeric",month:"short",year:"numeric",hour:"numeric",minute:"2-digit"});
+  const subject="Meeting invite: "+o.title+" ("+dt.toLocaleDateString("en-IN",{day:"numeric",month:"short"})+")";
+  const body="You\u2019re invited to a meeting.\n\nTitle: "+o.title+"\nWhen: "+dateStr+"\n"+(o.link?("Join link: "+o.link+"\n"):"")+(o.agenda?("\nAgenda:\n"+o.agenda+"\n"):"")+"\nClient: "+o.client+"\n\n\u2014 "+((ME&&ME.full_name)||"StepStones Solutions");
+  const a=document.createElement("a");
+  a.href="mailto:"+o.recips.map(encodeURIComponent).join(",")+"?subject="+encodeURIComponent(subject)+"&body="+encodeURIComponent(body);
+  a.target="_blank"; document.body.appendChild(a); a.click(); a.remove();
 }
 function dl0(d){ try{return new Date(d).toLocaleDateString("en-IN",{day:"numeric",month:"short"});}catch(_){return d;} }
 function cli_poc(){ return (CW_CLIENT&&(CW_CLIENT.full_name||CW_CLIENT.designation))?((CW_CLIENT.full_name||"")+(CW_CLIENT.designation?" · "+CW_CLIENT.designation:"")):"Client contact"; }
