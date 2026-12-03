@@ -733,6 +733,11 @@ button{font-family:inherit;cursor:pointer}
 .sheet .inp:focus{background:#fff}
 .fld2 label{color:var(--ink2);font-weight:700;font-size:12px}
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.mt-bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.mt-card{margin-bottom:12px}
+.mt-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
+.mt-actions{display:flex;gap:6px;flex-wrap:wrap}
+.mt-dot{width:10px;height:10px;border-radius:50%;margin-top:6px;flex:0 0 auto}
 .g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
 .fld2{margin-bottom:12px}.fld2 label{display:block;font-weight:700;font-size:12px;margin-bottom:6px}
 .money-pos{color:var(--green-600);font-weight:700}.money-neg{color:var(--red);font-weight:700}
@@ -3770,32 +3775,64 @@ async function docDelete(id){ await sb.from('cr_docs').delete().eq('id',id); toa
 async function docLoadList(){ const {data}=await sb.from('cr_docs').select('id,title,folder_id,pinned,updated_at').order('updated_at',{ascending:false}); DOC.docs=data||[]; docSide(); }
 
 /* ============ TEAM MEETINGS ============ */
-let MT={rows:[]};
+let MT={rows:[],tab:"upcoming",client:"",q:""};
 async function viewMeetings(c){ c=c||$("#content"); await ctEnsureClients();
-  c.innerHTML=`<div class="ph"><div class="ph-ic">${IC.meetings}</div><div><h1>Team Meetings</h1><div class="psub">Syncs and client reviews — with minutes and action items.</div></div>
-   <div class="ph-r"><button class="btn" onclick="mtForm()"><span>${IC.plus}</span> Schedule</button></div></div><div id="mt-body"><div class="psub">Loading…</div></div>`;
+  if(!STAFF||!STAFF.length){ try{ const {data}=await sb.from("cr_profiles").select("id,full_name,email").in("role",["admin","super_admin","account_manager","manager","team_member"]); STAFF=data||[]; }catch(_){} }
+  c.innerHTML=`<div class="ph"><div class="ph-ic">${IC.meetings}</div><div><h1>Meetings</h1><div class="psub">Schedule syncs &amp; client reviews — with links, invites, minutes and action items.</div></div>
+   <div class="ph-r">${canStaff()?`<button class="btn" onclick="mtForm()"><span>${IC.plus}</span> Schedule meeting</button>`:""}</div></div>
+   <div id="mt-stats" class="ov-stats" style="grid-template-columns:repeat(3,1fr);margin-bottom:14px"></div>
+   <div class="mt-bar"><div class="antabs">${[["upcoming","Upcoming"],["past","Past"],["all","All"]].map(t=>`<button class="antab ${MT.tab===t[0]?'on':''}" onclick="MT.tab='${t[0]}';mtRender()">${t[1]}</button>`).join("")}</div>
+     <select class="inp" style="max-width:200px" onchange="MT.client=this.value;mtRender()"><option value="">All clients</option>${CLIENTS.map(c=>`<option value="${c.id}" ${MT.client===c.id?'selected':''}>${esc(c.company||c.full_name)}</option>`).join("")}</select>
+     <input class="inp" style="max-width:220px" placeholder="Search meetings…" value="${esc(MT.q)}" oninput="MT.q=this.value;mtRender()"></div>
+   <div id="mt-body"><div class="psub">Loading…</div></div>`;
   const {data}=await sb.from('cr_meetings').select('*').order('scheduled_at',{ascending:false}); MT.rows=data||[]; mtRender();
 }
-function mtRender(){ const b=$("#mt-body"); if(!b)return;
-  b.innerHTML=MT.rows.map(m=>`<div class="card" style="margin-bottom:12px"><div class="card-h"><div><h3 class="sec-title" style="font-size:16px">${esc(m.title||'Meeting')}</h3><div class="sub1">${m.scheduled_at?fmtDT(m.scheduled_at):''} · ${esc(m.kind||'team')}${m.client_id?' · '+esc(clientName(m.client_id)):''}</div></div><a class="linkg" onclick="mtForm('${m.id}')">Edit</a></div>
-   ${m.attendees?`<div class="sub1" style="margin-bottom:6px">👥 ${esc(m.attendees)}</div>`:''}
-   ${m.minutes?`<div class="doc-li-wrap">${m.minutes.split('\n').filter(Boolean).map(l=>`<div class="doc-li">${esc(l)}</div>`).join('')}</div>`:'<div class="sub1">No minutes yet.</div>'}
-   ${m.action_items?`<div class="sheet-sec">Action items</div><div class="sub1">${esc(m.action_items)}</div>`:''}</div>`).join('')||'<div class="card"><div class="sub1" style="padding:24px;text-align:center">No meetings scheduled.</div></div>';
+function mtRender(){ const b=$("#mt-body"); if(!b)return; const now=new Date();
+  const real=MT.rows.filter(m=>m.kind!=="Note");
+  const st=$("#mt-stats"); if(st){ const up=real.filter(m=>m.scheduled_at&&new Date(m.scheduled_at)>=now).length; const wk=real.filter(m=>{if(!m.scheduled_at)return false;const diff=(new Date(m.scheduled_at)-now)/864e5;return diff>=0&&diff<=7;}).length;
+    st.innerHTML=`<div class="ov-stat"><div class="ov-ic" style="background:#e8f1fe;color:#2563eb">📅</div><div class="ov-l">Upcoming</div><div class="ov-v">${up}</div></div><div class="ov-stat"><div class="ov-ic" style="background:#e0f7fb;color:#0891b2">🗓</div><div class="ov-l">Next 7 days</div><div class="ov-v">${wk}</div></div><div class="ov-stat"><div class="ov-ic" style="background:#efe9fd;color:#7c3aed">📋</div><div class="ov-l">Total meetings</div><div class="ov-v">${real.length}</div></div>`; }
+  let rows=real.slice();
+  if(MT.tab==="upcoming")rows=rows.filter(m=>m.scheduled_at&&new Date(m.scheduled_at)>=now).sort((a,b)=>new Date(a.scheduled_at)-new Date(b.scheduled_at));
+  else if(MT.tab==="past")rows=rows.filter(m=>!m.scheduled_at||new Date(m.scheduled_at)<now);
+  if(MT.client)rows=rows.filter(m=>m.client_id===MT.client);
+  if(MT.q){const q=MT.q.toLowerCase();rows=rows.filter(m=>(m.title||"").toLowerCase().includes(q)||(m.attendees||"").toLowerCase().includes(q)||(m.client_id&&clientName(m.client_id).toLowerCase().includes(q)));}
+  b.innerHTML=rows.map(m=>{const past=m.scheduled_at&&new Date(m.scheduled_at)<now;const kcol={Meeting:"#2563eb",Call:"#0891b2",Review:"#7c3aed",Shoot:"#d97706",Internal:"#64748b"}[m.kind]||"#2563eb";
+    return `<div class="card pad mt-card"><div class="mt-top"><div style="display:flex;gap:10px;align-items:flex-start"><span class="mt-dot" style="background:${kcol}"></span><div><h3 class="sec-title" style="font-size:16px">${esc(m.title||'Meeting')}</h3><div class="sub1">${m.scheduled_at?fmtDT(m.scheduled_at):'No time set'} · ${esc(m.kind||'Meeting')}${m.client_id?' · '+esc(clientName(m.client_id)):''}</div></div></div>
+     <div class="mt-actions">${(m.meet_link&&!past)?`<a class="btn sm" style="text-decoration:none" href="${esc(m.meet_link)}" target="_blank" rel="noopener">▶ Join</a>`:''}${(canStaff()&&m.invite_emails)?`<button class="btn sm ghost" onclick="mtInvite('${m.id}')">📧 Invite</button>`:''}${canStaff()?`<button class="btn sm ghost" onclick="mtForm('${m.id}')">Edit</button>`:''}</div></div>
+     ${m.attendees?`<div class="sub1" style="margin:8px 0 2px">👤 Host / assignee: <b>${esc(m.attendees)}</b></div>`:''}
+     ${m.invite_emails?`<div class="sub1" style="margin-bottom:4px">✉️ ${esc(m.invite_emails)}</div>`:''}
+     ${m.minutes?`<div class="doc-li-wrap" style="margin-top:6px">${m.minutes.split('\n').filter(Boolean).map(l=>`<div class="doc-li">${esc(l)}</div>`).join('')}</div>`:(past?'<div class="sub1" style="margin-top:6px">No minutes added.</div>':'')}
+     ${m.action_items?`<div class="sheet-sec" style="margin-top:8px">Action items</div><div class="sub1">${esc(m.action_items)}</div>`:''}</div>`;}).join('')||`<div class="card"><div class="sub1" style="padding:24px;text-align:center">No ${MT.tab==='all'?'':esc(MT.tab)+' '}meetings${MT.client?' for this client':''}.</div></div>`;
 }
 function mtForm(id){ const d=id?MT.rows.find(x=>x.id===id)||{}:{};
-  const dt=d.scheduled_at?new Date(d.scheduled_at).toISOString().slice(0,16):'';
-  const body=`<div class="g2"><div class="fld2"><label>Title *</label><input id="mt-title" class="inp" value="${esc(d.title||'')}"/></div><div class="fld2"><label>Type</label><select id="mt-kind" class="inp">${['team','client','internal'].map(k=>`<option ${d.kind===k?'selected':''}>${k}</option>`).join('')}</select></div>
-   <div class="fld2"><label>Client (optional)</label><select id="mt-client" class="inp"><option value="">—</option>${CLIENTS.map(c=>`<option value="${c.id}" ${d.client_id===c.id?'selected':''}>${esc(c.company||c.full_name)}</option>`).join('')}</select></div><div class="fld2"><label>Date &amp; time</label><input id="mt-when" type="datetime-local" class="inp" value="${dt}"/></div></div>
-   <div class="fld2"><label>Attendees</label><input id="mt-att" class="inp" value="${esc(d.attendees||'')}" placeholder="Names, comma separated"/></div>
-   <div class="fld2"><label>Minutes <span class="sub1">(one point per line)</span></label><textarea id="mt-min" class="inp" rows="5">${esc(d.minutes||'')}</textarea></div>
+  const dloc=d.scheduled_at?(()=>{const x=new Date(d.scheduled_at);x.setMinutes(x.getMinutes()-x.getTimezoneOffset());return x.toISOString().slice(0,16);})():'';
+  const kinds=['Meeting','Call','Review','Shoot','Internal'];
+  const body=`<div class="g2"><div class="fld2"><label>Title *</label><input id="mt-title" class="inp" value="${esc(d.title||'')}" placeholder="e.g. Monthly review call"/></div><div class="fld2"><label>Type</label><select id="mt-kind" class="inp">${kinds.map(k=>`<option ${d.kind===k?'selected':''}>${k}</option>`).join('')}</select></div>
+   <div class="fld2"><label>Client</label><select id="mt-client" class="inp"><option value="">— Internal —</option>${CLIENTS.map(c=>`<option value="${c.id}" ${d.client_id===c.id?'selected':''}>${esc(c.company||c.full_name)}</option>`).join('')}</select></div><div class="fld2"><label>Date &amp; time</label><input id="mt-when" type="datetime-local" class="inp" value="${dloc}"/></div></div>
+   <div class="g2"><div class="fld2"><label>Assign to / host</label><select id="mt-host" class="inp"><option value="">— Keep current —</option>${(STAFF||[]).map(s=>`<option value="${s.id}">${esc(s.full_name||s.email)}</option>`).join('')}</select></div><div class="fld2"><label>Meeting link</label><input id="mt-link" class="inp" value="${esc(d.meet_link||'')}" placeholder="Google Meet / Zoom URL"/></div></div>
+   <div class="fld2"><label>Host / attendees (name)</label><input id="mt-att" class="inp" value="${esc(d.attendees||'')}" placeholder="shown on the calendar"/></div>
+   <label style="display:flex;align-items:center;gap:8px;margin:2px 0 8px;font-size:13px;font-weight:600"><input type="checkbox" id="mt-invcli" ${d.id?'':'checked'}> Invite the client by email</label>
+   <div class="fld2"><label>Invitee emails</label><input id="mt-emails" class="inp" value="${esc(d.invite_emails||'')}" placeholder="team@..., partner@... (comma separated)"/></div>
+   <div class="fld2"><label>Minutes <span class="sub1">(one point per line)</span></label><textarea id="mt-min" class="inp" rows="4">${esc(d.minutes||'')}</textarea></div>
    <div class="fld2"><label>Action items</label><textarea id="mt-act" class="inp" rows="2">${esc(d.action_items||'')}</textarea></div>`;
-  const foot=`${id?`<button class="btn ghost" onclick="mtडel('${id}')">Delete</button>`:'<span></span>'}<button class="btn" onclick="mtSave('${id||''}')">${id?'Save':'Schedule'}</button>`.replace('mtडel','mtDel');
+  const foot=`${id?`<button class="btn ghost" onclick="mtDel('${id}')">Delete</button>`:'<span></span>'}<button class="btn" onclick="mtSave('${id||''}')">${id?'Save':'📧 Schedule &amp; invite'}</button>`;
   sheet(`${id?'Edit':'New'} meeting`, body, {icon:IC.meetings, foot});
 }
 async function mtSave(id){ const title=v('mt-title'); if(!title){toast('Title required',true);return;}
-  const p={title,kind:v('mt-kind'),client_id:v('mt-client')||null,scheduled_at:v('mt-when')?new Date(v('mt-when')).toISOString():null,attendees:v('mt-att')||null,minutes:v('mt-min')||null,action_items:v('mt-act')||null,updated_at:new Date().toISOString()};
+  const hostId=v('mt-host'); const hostNm=hostId?staffName(hostId):(v('mt-att')||null);
+  const when=v('mt-when')?new Date(v('mt-when')).toISOString():null; const link=v('mt-link')||null; const cid=v('mt-client')||null;
+  const recips=[]; if(hostId){const sm=(STAFF||[]).find(x=>x.id===hostId);if(sm&&sm.email)recips.push(sm.email);}
+  (v('mt-emails')||'').split(/[,;\s]+/).forEach(e=>{e=e.trim();if(/@/.test(e))recips.push(e);});
+  const invCli=document.getElementById('mt-invcli'); if(invCli&&invCli.checked&&cid){ try{const {data:cp}=await sb.from('cr_profiles').select('email,notify_email,notif_email').eq('id',cid).maybeSingle(); const ce=cp&&(cp.notify_email||cp.email||cp.notif_email); if(ce)recips.push(ce);}catch(_){}}
+  const uniq=[...new Set(recips.filter(Boolean))];
+  const p={title,kind:v('mt-kind'),client_id:cid,scheduled_at:when,attendees:hostNm,minutes:v('mt-min')||null,action_items:v('mt-act')||null,meet_link:link,invite_emails:uniq.join(', ')||null,updated_at:new Date().toISOString()};
   let err; if(id){({error:err}=await sb.from('cr_meetings').update(p).eq('id',id));}else{p.created_by=SESSION.user.id;p.created_by_name=ME.full_name||ME.email;({error:err}=await sb.from('cr_meetings').insert(p));}
-  if(err){toast(err.message,true);return;} closeModal(); toast('Saved'); viewMeetings(); }
+  if(err){toast(err.message,true);return;} closeModal();
+  if(!id&&uniq.length){ ovSendInvite({recips:uniq,title,when:when||new Date().toISOString(),link:link||'',agenda:v('mt-min')||'',client:cid?clientName(cid):'Internal'}); toast('Scheduled — invite email opened'); }
+  else toast('Saved');
+  viewMeetings();
+}
+function mtInvite(id){ const m=MT.rows.find(x=>x.id===id); if(!m)return; const recips=(m.invite_emails||'').split(/[,;\s]+/).map(x=>x.trim()).filter(x=>/@/.test(x)); if(!recips.length){toast('No invitee emails on this meeting',true);return;} ovSendInvite({recips,title:m.title||'Meeting',when:m.scheduled_at||new Date().toISOString(),link:m.meet_link||'',agenda:m.minutes||'',client:m.client_id?clientName(m.client_id):'Internal'}); }
 async function mtDel(id){ await sb.from('cr_meetings').delete().eq('id',id); closeModal(); toast('Deleted'); viewMeetings(); }
 
 
