@@ -2527,6 +2527,37 @@ const CC_PLATFORMS=[["Instagram","#E1306C"],["Facebook","#1877F2"],["YouTube","#
 const CC_TYPES=["Poster / Image","Reel / Video","Carousel","Story","Static Ad","GIF / Motion"];
 function ccPlatColor(p){ const m=Object.fromEntries(CC_PLATFORMS); return m[p]||"#6b7280"; }
 function ccPlatIcon(p){ return '<span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:'+ccPlatColor(p)+'"></span>'; }
+function ccPreviewPhone(r,p,media,handle){
+  handle=handle||"account";
+  const cap=esc((r&&r.caption)?r.caption:((r&&r.brief)?r.brief:""));
+  const tags=esc((r&&r.hashtags)?r.hashtags:"");
+  const av='<span class="av" style="background:linear-gradient(135deg,'+avatarColor(handle)+')">'+esc(initials(handle)).toUpperCase().slice(0,2)+'</span>';
+  let mediaEl;
+  if(media&&media.vid){ mediaEl='<video class="pomedia" src="'+esc(media.vid)+'" playsinline muted controls'+(media.img?(' poster="'+esc(media.img)+'"'):'')+'></video>'; }
+  else if(media&&media.img){ mediaEl='<img class="pomedia" src="'+esc(media.img)+'">'; }
+  else { mediaEl='<div class="pomph">'+IC.assets+'</div>'; }
+  if(p==="Facebook"){
+    return '<div class="devwrap fb"><div class="dev">'
+      +'<div class="dev-st"><span class="sig">9:41</span><span>▮▮▮</span></div>'
+      +'<div class="fbh"><span class="logo">facebook</span><span class="ic">🔍 💬</span></div>'
+      +'<div class="poh">'+av+'<div><b>'+esc(handle)+'</b><div style="font-size:10px;color:#8a8d91;font-weight:600">Just now · 🌐</div></div><span class="more">⋯</span></div>'
+      +((cap||tags)?('<div class="fbtxt">'+cap+(tags?(' <span style="color:#1877F2">'+tags+'</span>'):'')+'</div>'):'')
+      +mediaEl
+      +'<div class="fbreact"><span>👍❤️</span><span class="r">comments</span></div>'
+      +'<div class="fbbar"><span>👍 Like</span><span>💬 Comment</span><span>↪ Share</span></div>'
+      +'</div></div>';
+  }
+  return '<div class="devwrap ig"><div class="dev">'
+    +'<div class="dev-st"><span class="sig">9:41</span><span>▮▮▮</span></div>'
+    +'<div class="igh"><span class="logo">Instagram</span><span class="ic">♡ ✈</span></div>'
+    +'<div class="poh">'+av+'<b>'+esc(handle)+'</b><span class="more">⋯</span></div>'
+    +mediaEl
+    +'<div class="igacts"><span>♡</span><span>💬</span><span>➤</span><span class="bk">🔖</span></div>'
+    +'<div class="iglikes">Liked by many others</div>'
+    +((cap||tags)?('<div class="igcap"><b>'+esc(handle)+'</b> '+cap+(tags?(' <span style="color:#385185">'+tags+'</span>'):'')+'</div>'):'')
+    +'<div class="ignav">⌂ 🔍 ＋ ♡ 👤</div>'
+    +'</div></div>';
+}
 async function viewCalendar(c){
   c.innerHTML=`<div class="ph"><div class="ph-ic">${IC.calendar}</div><div><h1>Content Calendar</h1><div class="psub">Plan, review and schedule every client's content.</div></div><div class="ph-r"><button class="btn ghost">⬇ Export</button>${canStaff()?`<button class="btn" onclick="ccNew()"><span>${IC.plus}</span> Create content</button>`:""}</div></div><div id="cc-body"><div class="psub">Loading…</div></div>`;
   if(!CLIENTS.length){const {data}=await sb.from("cr_profiles").select("id,company,full_name,username").eq("role","client");CLIENTS=data||[];}
