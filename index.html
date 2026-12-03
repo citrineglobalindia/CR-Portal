@@ -939,6 +939,37 @@ button{font-family:inherit;cursor:pointer}
 .m6 .v{font-size:21px;font-weight:800;margin-top:1px}
 .an-empty{text-align:center;padding:22px 14px;border:1px dashed var(--line);border-radius:14px;background:var(--panel2);margin-top:6px}
 .an-empty-ic{font-size:26px;margin-bottom:6px}
+.ov-stats{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-bottom:16px}
+.ov-stat{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 16px 14px;box-shadow:0 1px 3px rgba(16,24,40,.04)}
+.ov-ic{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;font-size:18px;font-weight:800;margin-bottom:12px}
+.ov-l{font-size:11.5px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.3px}
+.ov-v{font-size:24px;font-weight:800;margin-top:2px;line-height:1.1}
+.ov-grid{display:grid;grid-template-columns:2fr 1fr;gap:16px;align-items:start}
+.budget-card{background:linear-gradient(180deg,#fffdf8,#fff7ec)}
+.bud-ring{display:grid;place-items:center;margin:4px 0 10px}
+.bud-amt{text-align:center}
+.bud-bal{font-size:28px;font-weight:800;line-height:1}
+.bud-bar{height:9px;border-radius:999px;background:#eceff3;overflow:hidden;margin:4px 0 12px}
+.bud-bar i{display:block;height:100%;border-radius:999px}
+.bud-row{display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px dashed var(--line);font-size:13px}
+.bud-flag{margin-top:10px;text-align:center;font-weight:700;font-size:12.5px;padding:8px;border-radius:10px}
+.team-row{display:flex;align-items:center;gap:12px;padding:10px;background:var(--panel2);border-radius:12px;margin-bottom:12px;flex-wrap:wrap}
+.tm-av{border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;font-size:12px;flex:0 0 auto}
+.team-avs{display:flex;gap:8px;flex-wrap:wrap}
+.team-chip{display:flex;align-items:center;gap:7px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:4px 12px 4px 4px;font-size:12px;font-weight:700}
+.team-chip span{display:flex;flex-direction:column;line-height:1.15}
+.team-chip small{font-weight:600;color:var(--muted);font-size:10px}
+.sched-list{display:flex;flex-direction:column}
+.sched-item{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.sched-item:last-child{border-bottom:none}
+.sched-ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-size:16px;flex:0 0 auto}
+.sched-main{flex:1;min-width:0}
+.sched-main b{font-size:13px}
+.sched-when{font-size:12px;font-weight:700;color:var(--ink);white-space:nowrap}
+.inv-box{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;background:var(--panel2);border-radius:12px;padding:12px}
+.act-item{display:flex;align-items:flex-start;gap:10px;padding:7px 0}
+.act-dot{width:8px;height:8px;border-radius:50%;background:var(--green);margin-top:6px;flex:0 0 auto}
+@media(max-width:1000px){.ov-stats{grid-template-columns:repeat(2,1fr)}.ov-grid{grid-template-columns:1fr}}
 .antabs{display:inline-flex;gap:6px}
 .antab{border:1px solid var(--line);background:#fff;border-radius:10px;padding:7px 14px;font-weight:700;font-size:12.5px;color:var(--muted);cursor:pointer;display:inline-flex;align-items:center;gap:6px}
 .antab.on{background:var(--blue);color:#fff;border-color:var(--blue)}
@@ -2268,39 +2299,107 @@ const CW_TABS=[["overview","Overview"],["calendar","Content"],["approvals","Appr
 async function cwTab(id,amn){
   const b=$("#cw-body"); if(!b)return; const m=mKey();
   if(CW_TAB==="overview"){
-    const [svc,content,inv,bud,rep,act]=await Promise.all([
+    const [svc,content,inv,bud,act,miR,prof,sposts,meet,ctasks]=await Promise.all([
       sb.from("cr_client_services").select("name,fee,recurring").eq("client_id",id),
       sb.from("cr_content_items").select("status,planned_at,content_type,creator_name,platform").eq("client_id",id),
       sb.from("cr_invoices").select("*").eq("client_id",id).order("issue_date",{ascending:false}),
-      sb.from("cr_ad_budgets").select("spent,approved,period_month").eq("client_id",id),
-      sb.from("cr_reports").select("data").eq("client_id",id).order("created_at",{ascending:false}).limit(1),
-      sb.from("cr_audit_log").select("action,created_at,actor_name").eq("client_id",id).order("created_at",{ascending:false}).limit(3)
+      sb.from("cr_ad_budgets").select("spent,approved,received,period_month,currency,platform").eq("client_id",id),
+      sb.from("cr_audit_log").select("action,created_at,actor_name").eq("client_id",id).order("created_at",{ascending:false}).limit(6),
+      sb.from("cr_meta_insights").select("scope,data,fetched_at").eq("client_id",id).in("scope",["overview","daily"]),
+      sb.from("cr_social_profiles").select("platform,media_count,followers").eq("client_id",id),
+      sb.from("cr_social_posts").select("platform").eq("client_id",id),
+      sb.from("cr_meetings").select("*").eq("client_id",id).order("scheduled_at",{ascending:true}),
+      sb.from("cr_content_tasks").select("title,type,assignee_name,status,target_date").eq("client_id",id)
     ]);
-    const services=svc.data||[], items=content.data||[], invoices=inv.data||[];
-    const spend=(bud.data||[]).reduce((s,x)=>s+(Number(x.spent)||0),0);
-    const rd=(rep.data&&rep.data[0]&&rep.data[0].data)||{};
-    const deliv=items.filter(i=>String(i.planned_at||"").slice(0,7)===m); const delDone=deliv.filter(i=>["Approved","Scheduled","Published"].includes(i.status)).length;
+    const services=svc.data||[], items=content.data||[], invoices=inv.data||[], budData=bud.data||[];
+    const cliName=(CW_CLIENT&&(CW_CLIENT.company||CW_CLIENT.full_name))||clientName(id);
+    // --- Meta metrics ---
+    const miRows=miR.data||[];
+    const ovData=(miRows.find(x=>x.scope==="overview")||{}).data||[];
+    const dailyData=(miRows.find(x=>x.scope==="daily")||{}).data||[];
+    const leadRe=/^(lead|onsite_conversion\.lead_grouped|onsite_web_lead|onsite_conversion\.lead|leadgen_grouped)$/;
+    const msgRe=/messaging_conversation_started/;
+    const sumLeads=(rows)=>{ let lead=0,msg=0; (rows||[]).forEach(r=>{(r.actions||[]).forEach(a=>{ if(leadRe.test(a.action_type))lead+=Number(a.value||0); else if(msgRe.test(a.action_type))msg+=Number(a.value||0); });}); return lead>0?lead:msg; };
+    let adSpend=(ovData||[]).reduce((s,r)=>s+Number(r.spend||0),0);
+    const spentBudget=budData.reduce((s,x)=>s+(Number(x.spent)||0),0);
+    if(!adSpend) adSpend=spentBudget;
+    const adLeads=sumLeads(ovData);
+    const cpl=adLeads?adSpend/adLeads:null;
+    // --- social post counts ---
+    const igProf=(prof.data||[]).find(p=>p.platform==="Instagram")||{};
+    const pc={}; (sposts.data||[]).forEach(p=>{pc[p.platform]=(pc[p.platform]||0)+1;});
+    const igPosts=Math.max(Number(igProf.media_count||0),pc.Instagram||0);
+    const fbPosts=pc.Facebook||0;
+    // --- ads budget (this month) ---
+    const mNow=mKey();
+    const bm=budData.filter(x=>String(x.period_month||"").slice(0,7)===mNow);
+    const approvedM=bm.reduce((a,x)=>a+Number(x.approved||0),0)||budData.reduce((a,x)=>a+Number(x.approved||0),0);
+    const spentM=bm.reduce((a,x)=>a+Number(x.spent||0),0)|| (adSpend||0);
+    const balanceM=approvedM-spentM;
+    const budPct=approvedM?Math.min(100,Math.round(spentM/approvedM*100)):0;
+    const monthEnd=new Date(new Date().getFullYear(),new Date().getMonth()+1,0);
+    let budState,budCol; if(approvedM<=0){budState="No budget set for this month";budCol="#64748b";}
+    else if(balanceM<=0){budState="Budget exhausted — recharge now";budCol="#dc2626";}
+    else if(budPct>=80){budState="Running low — recharge soon";budCol="#d97706";}
+    else {budState="On track";budCol="#16a34a";}
+    // --- team ---
+    const team=[["Account mgr",CW_CLIENT.account_manager],["Designer",CW_CLIENT.designer],["SPOC",CW_CLIENT.spoc]].filter(t=>t[1]);
+    const avA=(nm,sz)=>'<span class="tm-av" style="width:'+(sz||32)+'px;height:'+(sz||32)+'px;background:linear-gradient(135deg,'+avatarColor(nm||"?")+')">'+esc(initials(nm||"?")).toUpperCase().slice(0,2)+'</span>';
+    const cliAv=CW_CLIENT.logo_path?'<img class="tm-av" style="width:40px;height:40px;object-fit:contain;background:#fff;border:1px solid var(--line)" src="'+esc(supaImg(CW_CLIENT.logo_path))+'">':avA(cliName,40);
+    // --- schedule (meetings + contents) ---
+    const sched=[];
+    (meet.data||[]).forEach(mm=>sched.push({when:mm.scheduled_at,title:mm.title||mm.kind||"Meeting",type:"Meeting",icon:"📅",col:"#2563eb",who:mm.created_by_name}));
+    (items||[]).forEach(it=>{ if(it.planned_at) sched.push({when:it.planned_at,title:it.content_type||"Content",type:"Content",icon:"🖼",col:"#7c3aed",who:it.creator_name}); });
+    (ctasks.data||[]).forEach(t=>{ if(t.target_date) sched.push({when:t.target_date,title:t.title||t.type||"Task",type:"Task",icon:"✅",col:"#0891b2",who:t.assignee_name}); });
+    sched.sort((a,b)=>new Date(a.when)-new Date(b.when));
+    const today=new Date(new Date().toDateString());
+    let upcoming=sched.filter(x=>new Date(x.when)>=today).slice(0,6);
+    if(!upcoming.length) upcoming=sched.slice(-6).reverse();
+    // --- billing ---
     const retainer=services.filter(s=>s.recurring).reduce((a,s)=>a+(Number(s.fee)||0),0);
     const unpaid=invoices.find(i=>i.status!=="Paid"&&i.status!=="Draft"&&i.status!=="Cancelled");
-    b.innerHTML=`<div class="rep-metrics">
-      <div class="rep-m"><div class="ri" style="background:#efe9fd;color:#7c3aed">📣</div><div class="rl">Ad spend</div><div class="rv">${money(spend)}</div></div>
-      <div class="rep-m"><div class="ri" style="background:#e8f1fe;color:#2563eb">🛒</div><div class="rl">Purchases</div><div class="rv">${rd.conversions!=null?rd.conversions:(rd.leads!=null?rd.leads:'—')}</div></div>
-      <div class="rep-m"><div class="ri" style="background:#e6effd;color:#2563eb">📈</div><div class="rl">ROAS</div><div class="rv">${rd.roas!=null?rd.roas+'×':'—'}</div></div>
-      <div class="rep-m"><div class="ri" style="background:#fbf1df;color:#b4740f">📦</div><div class="rl">Deliverables</div><div class="rv">${delDone} / ${deliv.length||'—'}</div><div class="prog" style="margin-top:6px"><i style="width:${deliv.length?delDone/deliv.length*100:0}%"></i></div></div></div>
-     <div class="two"><div class="card pad"><h3 class="sec-title" style="font-size:17px;margin-bottom:12px">Campaign performance</h3><div style="height:230px"><canvas id="cw-chart"></canvas></div></div>
-      <div class="card pad"><h3 class="sec-title" style="font-size:16px;margin-bottom:8px">Client details</h3>
-       <div class="kv2"><span class="k">👤 POC</span><b>${esc(cli_poc())}</b></div>
-       <div class="kv2"><span class="k">🧩 Services</span><b>${services.map(s=>esc(s.name)).join(", ")||'—'}</b></div>
-       <div class="kv2"><span class="k">👔 Account manager</span><b>${esc(amn)}</b></div>
-       <div class="kv2"><span class="k">📅 Renewal</span><b>${CW_CLIENT.renewal_date?fmtD(CW_CLIENT.renewal_date):'—'}</b></div>
-       <div class="kv2"><span class="k">₹ Monthly retainer</span><b>${money(retainer)}</b></div></div></div>
-     <div class="two" style="margin-top:16px"><div class="card pad"><h3 class="sec-title" style="font-size:17px;margin-bottom:12px">Deliverables &amp; approvals</h3><table class="tbl"><thead><tr><th>Deliverable</th><th>Owner</th><th>Due date</th><th>Status</th><th></th></tr></thead><tbody>${deliv.slice(0,5).map(i=>{const col=CC_STC[i.status]||["#6b7280","#eef1ea"];return `<tr><td><div class="cell-lead"><span class="av2" style="width:26px;height:26px;border-radius:7px;background:var(--tint);color:var(--green)">${IC.assets}</span><b>${esc(i.content_type||'Content')}</b></div></td><td>${esc(i.creator_name||'—')}</td><td>${i.planned_at?fmtD(i.planned_at):'—'}</td><td><span class="status" style="background:${col[1]};color:${col[0]}">${esc(i.status)}</span></td><td style="text-align:right"><a class="linkg" onclick="location.hash='#/approvals'">Review ›</a></td></tr>`;}).join("")||'<tr><td colspan="5" class="sub1" style="text-align:center;padding:16px">No deliverables this month.</td></tr>'}</tbody></table></div>
-      <div class="card pad"><h3 class="sec-title" style="font-size:16px;margin-bottom:12px">Billing snapshot</h3>${unpaid?`<div class="card pad" style="background:var(--panel2)"><div style="display:flex;align-items:center;justify-content:space-between"><div><div class="sub1">${esc(unpaid.kind||'Invoice')} · ${unpaid.invoice_no||''}</div><div class="fv" style="font-size:24px;font-weight:800">${money(unpaid.total)}</div></div><span class="status a">${invStatusLabel(unpaid)}</span></div><div class="sub1" style="margin-top:6px">Due: ${unpaid.due_date?fmtD(unpaid.due_date):'—'}</div></div><button class="btn block" style="margin-top:12px" onclick="CW_TAB='billing';viewClientWorkspace(document.getElementById('content'),'${id}')">View invoice</button>`:`<div class="sub1" style="padding:16px 0">No outstanding invoices.</div>`}</div></div>
-     <div class="card pad" style="margin-top:16px"><h3 class="sec-title" style="font-size:16px;margin-bottom:10px">Recent activity</h3>${(act.data||[]).map(a=>`<div class="kv2"><span class="k">✓ ${esc(a.action)}</span><b class="sub1">${fmtDT(a.created_at)}</b></div>`).join("")||'<div class="sub1">No recent activity.</div>'}</div>`;
-    const days=daysBack(30); const base=(rd.conversions||spend/400||10); const rev=days.map((_,i)=>Math.round(base*900*(0.5+i/days.length)+Math.sin(i/3)*base*200)); const pur=days.map((_,i)=>Math.round(base*(0.5+i/days.length)));
-    chart("cw-chart",{type:"line",data:{labels:days.map(x=>x.toLocaleDateString("en-IN",{day:"numeric",month:"short"})),datasets:[{label:"Revenue",...areaDS(rev,"#2563eb","#2563eb22","#2563eb02"),yAxisID:"y"},{label:"Purchases",...areaDS(pur,"#67e8f9","#67e8f933","#67e8f903"),yAxisID:"y1"}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:true,align:"end",labels:{usePointStyle:true,boxWidth:7}}},scales:{x:{grid:{display:false},ticks:{maxTicksLimit:8,color:"#9aa4b2"}},y:{grid:{color:"#eef1ea"},ticks:{color:"#9aa4b2",callback:v=>"₹"+(v>=1000?Math.round(v/1000)+"K":v)}},y1:{position:"right",grid:{display:false},ticks:{color:"#9aa4b2"}}}}});
+    const sb_=(ic,col,bg,lbl,val,extra)=>'<div class="ov-stat"><div class="ov-ic" style="background:'+bg+';color:'+col+'">'+ic+'</div><div class="ov-l">'+lbl+'</div><div class="ov-v">'+val+'</div>'+(extra||"")+'</div>';
+    b.innerHTML=''
+    +'<div class="ov-stats">'
+      +sb_("📣","#7c3aed","#efe9fd","Ads total spend",money(adSpend))
+      +sb_("🎯","#0891b2","#e0f7fb","Leads generated",(adLeads||0).toLocaleString("en-IN"))
+      +sb_('<span style="color:#E1306C">◉</span>',"#E1306C","#fde8f1","Instagram posts",igPosts.toLocaleString("en-IN"))
+      +sb_('<span style="color:#1877F2">f</span>',"#1877F2","#e7f0fe","Facebook posts",fbPosts.toLocaleString("en-IN"))
+      +sb_("💰","#b4740f","#fbf1df","Cost per lead",cpl!=null?money(cpl):"—")
+    +'</div>'
+    +'<div class="ov-grid">'
+      +'<div class="card pad"><div class="card-h"><h3 class="sec-title" style="font-size:17px">Campaign performance <span class="sub1" style="font-weight:600">· from Meta</span></h3>'+(isAdmin()?'<button class="btn ghost sm" onclick="CW_TAB=\'analytics\';viewClientWorkspace(document.getElementById(\'content\'),\''+id+'\')">Open Ad Analytics ›</button>':'')+'</div>'
+        +(dailyData.length?'<div style="height:240px;margin-top:6px"><canvas id="cw-chart"></canvas></div>':'<div class="an-empty"><div class="an-empty-ic">📈</div><div><b>No Meta campaign data yet</b></div><div class="sub1" style="margin:4px auto 0;max-width:320px">Link this client\\u2019s ad account in Ad Analytics and refresh to see real spend &amp; leads here.</div></div>')
+      +'</div>'
+      +'<div class="card pad budget-card"><h3 class="sec-title" style="font-size:16px;margin-bottom:4px">⛽ Ads budget reminder</h3><div class="sub1" style="margin-bottom:10px">'+new Date().toLocaleDateString("en-IN",{month:"long",year:"numeric"})+'</div>'
+        +'<div class="bud-ring"><div class="bud-amt"><div class="bud-bal" style="color:'+budCol+'">'+money(Math.max(0,balanceM))+'</div><div class="sub1">balance left</div></div></div>'
+        +'<div class="bud-bar"><i style="width:'+budPct+'%;background:'+budCol+'"></i></div>'
+        +'<div class="bud-row"><span class="sub1">Spent</span><b>'+money(spentM)+'</b></div>'
+        +'<div class="bud-row"><span class="sub1">Approved</span><b>'+money(approvedM)+'</b></div>'
+        +'<div class="bud-row"><span class="sub1">Recharge by</span><b>'+fmtD(_iso(monthEnd))+'</b></div>'
+        +'<div class="bud-flag" style="background:'+budCol+'18;color:'+budCol+'">'+budState+'</div>'
+        +(isAdmin()?'<button class="btn ghost sm block" style="margin-top:10px" onclick="location.hash=\'#/adbudgets\'">Manage budget</button>':'')
+      +'</div>'
+    +'</div>'
+    +'<div class="ov-grid" style="margin-top:16px">'
+      +'<div class="card pad"><div class="card-h"><h3 class="sec-title" style="font-size:17px">📆 Schedule &amp; team</h3>'+(canStaff()?'<button class="btn ghost sm" onclick="location.hash=\'#/calendar\'">Calendar ›</button>':'')+'</div>'
+        +'<div class="team-row">'+cliAv+'<div style="flex:1"><div style="font-weight:800">'+esc(cliName)+'</div><div class="sub1">Client</div></div>'+(team.length?'<div class="team-avs">'+team.map(t=>'<div class="team-chip" title="'+esc(t[0])+': '+esc(t[1])+'">'+avA(t[1],30)+'<span>'+esc(t[1])+'<small>'+esc(t[0])+'</small></span></div>').join("")+'</div>':'<span class="sub1">No team assigned</span>')+'</div>'
+        +'<div class="sched-list">'+(upcoming.length?upcoming.map(s=>'<div class="sched-item"><span class="sched-ic" style="background:'+s.col+'1a;color:'+s.col+'">'+s.icon+'</span><div class="sched-main"><b>'+esc(s.title)+'</b><div class="sub1">'+esc(s.type)+(s.who?' · '+esc(s.who):'')+'</div></div><div class="sched-when">'+(s.when?fmtD(s.when):'—')+'</div></div>').join(""):'<div class="sub1" style="padding:14px 0;text-align:center">No meetings or content scheduled.</div>')+'</div>'
+      +'</div>'
+      +'<div style="display:flex;flex-direction:column;gap:16px">'
+        +'<div class="card pad"><h3 class="sec-title" style="font-size:16px;margin-bottom:10px">🧾 Invoice</h3>'+(unpaid?'<div class="inv-box"><div><div class="sub1">'+esc(unpaid.kind||"Invoice")+' · '+esc(unpaid.invoice_no||"")+'</div><div style="font-size:24px;font-weight:800">'+money(unpaid.total)+'</div><div class="sub1" style="margin-top:2px">Due '+(unpaid.due_date?fmtD(unpaid.due_date):"—")+'</div></div><span class="status a">'+esc(invStatusLabel(unpaid))+'</span></div><button class="btn block" style="margin-top:10px" onclick="CW_TAB=\'billing\';viewClientWorkspace(document.getElementById(\'content\'),\''+id+'\')">View invoice</button>':'<div class="sub1" style="padding:10px 0">No outstanding invoices.</div>')
+          +'<div class="kv2" style="margin-top:10px"><span class="k">Monthly retainer</span><b>'+money(retainer)+'</b></div>'+(canStaff()?'<button class="btn ghost sm block" style="margin-top:8px" onclick="invForm(\''+id+'\')">+ New invoice</button>':'')+'</div>'
+        +'<div class="card pad"><h3 class="sec-title" style="font-size:16px;margin-bottom:10px">🕑 Recent activity</h3>'+((act.data||[]).length?(act.data||[]).map(a=>'<div class="act-item"><span class="act-dot"></span><div><div style="font-size:12.5px">'+esc(a.action)+'</div><div class="sub1">'+(a.actor_name?esc(a.actor_name)+' · ':'')+fmtDT(a.created_at)+'</div></div></div>').join(""):'<div class="sub1">No recent activity.</div>')+'</div>'
+      +'</div>'
+    +'</div>';
+    if(dailyData.length){
+      const labels=dailyData.map(d=>{const dt=new Date(d.date_start||d.date_stop||d.date);return isNaN(dt)?"":dt.toLocaleDateString("en-IN",{day:"numeric",month:"short"});});
+      const spendS=dailyData.map(d=>Number(d.spend||0));
+      const leadS=dailyData.map(d=>{let l=0,mg=0;(d.actions||[]).forEach(a=>{if(leadRe.test(a.action_type))l+=Number(a.value||0);else if(msgRe.test(a.action_type))mg+=Number(a.value||0);});return l||mg;});
+      chart("cw-chart",{type:"line",data:{labels,datasets:[{label:"Spend (₹)",...areaDS(spendS,"#2563eb","#2563eb22","#2563eb02"),yAxisID:"y"},{label:"Leads",...areaDS(leadS,"#22c55e","#22c55e33","#22c55e03"),yAxisID:"y1"}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:true,align:"end",labels:{usePointStyle:true,boxWidth:7}}},scales:{x:{grid:{display:false},ticks:{maxTicksLimit:8,color:"#9aa4b2"}},y:{grid:{color:"#eef1ea"},ticks:{color:"#9aa4b2",callback:v=>"₹"+(v>=1000?Math.round(v/1000)+"K":v)}},y1:{position:"right",grid:{display:false},ticks:{color:"#9aa4b2",precision:0}}}}});
+    }
   }
-  else if(CW_TAB==="calendar"){ const {data}=await sb.from("cr_content_items").select("*").eq("client_id",id).order("planned_at",{ascending:false}); b.innerHTML=cwList(data||[],["Planned","Platform/type","Status"],r=>`<td>${r.planned_at?fmtD(r.planned_at):'—'}</td><td>${esc(r.content_type||r.platform||'Content')}</td><td>${cwStatus(r.status)}</td>`); }
+    else if(CW_TAB==="calendar"){ const {data}=await sb.from("cr_content_items").select("*").eq("client_id",id).order("planned_at",{ascending:false}); b.innerHTML=cwList(data||[],["Planned","Platform/type","Status"],r=>`<td>${r.planned_at?fmtD(r.planned_at):'—'}</td><td>${esc(r.content_type||r.platform||'Content')}</td><td>${cwStatus(r.status)}</td>`); }
   else if(CW_TAB==="approvals"){ const {data}=await sb.from("cr_content_items").select("*").eq("client_id",id).eq("status","Client Approval"); b.innerHTML=cwList(data||[],["Item","Platform","Planned"],r=>`<td>${esc(r.content_type||'Content')}</td><td>${esc(r.platform||'—')}</td><td>${r.planned_at?fmtD(r.planned_at):'—'}</td>`,"Nothing awaiting approval."); }
   else if(CW_TAB==="contracts"){ const {data}=await sb.from("cr_contracts").select("*").eq("client_id",id); b.innerHTML=cwList(data||[],["Agreement","Period","Status"],r=>`<td><b>${esc(r.title||'Agreement')}</b></td><td>${r.service_start?fmtD(r.service_start):'—'}</td><td>${cwStatus(r.status)}</td>`); }
   else if(CW_TAB==="assets"){ const {data}=await sb.from("cr_assets").select("*").eq("client_id",id); b.innerHTML=`<div class="agrid">${(data||[]).map(a=>{const u=a.file_path?supaImg(a.file_path):"";const img=(a.mime_type||"").startsWith("image");return `<div class="acard"><div class="ath">${img&&u?`<img src="${esc(u)}">`:'📄'}</div><div class="ab"><b>${esc(a.name)}</b><span class="status ${a.is_deliverable?'g':'n'}" style="font-size:11px;padding:3px 8px;margin-top:4px;display:inline-block">${a.is_deliverable?'Approved':'Working'}</span></div></div>`;}).join("")||'<div class="sub1">No assets.</div>'}</div>`; }
