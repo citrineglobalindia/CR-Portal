@@ -969,6 +969,26 @@ button{font-family:inherit;cursor:pointer}
 .inv-box{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;background:var(--panel2);border-radius:12px;padding:12px}
 .act-item{display:flex;align-items:flex-start;gap:10px;padding:7px 0}
 .act-dot{width:8px;height:8px;border-radius:50%;background:var(--green);margin-top:6px;flex:0 0 auto}
+.ovc-head{display:flex;align-items:center;justify-content:space-between;margin:2px 0 10px}
+.ovc-nav{border:1px solid var(--line);background:#fff;border-radius:8px;width:28px;height:28px;cursor:pointer;font-size:16px;line-height:1;color:var(--ink)}
+.ovc-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.ovc-dow{text-align:center;font-size:10.5px;font-weight:800;color:var(--muted);padding:2px 0}
+.ovc-cell{min-height:46px;border:1px solid var(--line);border-radius:9px;padding:5px 6px;position:relative;cursor:pointer;background:#fff;transition:background .12s}
+.ovc-cell.empty{border:none;background:transparent;cursor:default}
+.ovc-cell.has{background:var(--panel2)}
+.ovc-cell:hover:not(.empty){border-color:var(--blue)}
+.ovc-cell.today{border-color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue)}
+.ovc-cell.sel{background:#e8f1fe;border-color:var(--blue)}
+.ovc-d{font-size:12px;font-weight:700}
+.ovc-dots{display:flex;gap:3px;position:absolute;bottom:6px;left:6px}
+.ovc-dot{width:6px;height:6px;border-radius:50%}
+.ovc-legend{display:flex;gap:14px;margin-top:10px;font-size:11px;color:var(--muted);font-weight:600}
+.ovc-legend span{display:inline-flex;align-items:center;gap:5px}
+.ovc-legend i{width:8px;height:8px;border-radius:50%;display:inline-block}
+.ovc-det{margin-top:12px;border-top:1px dashed var(--line);padding-top:10px}
+.ovc-det-h{font-weight:800;font-size:13px;margin-bottom:6px}
+.ovc-ev{display:flex;align-items:center;gap:10px;padding:6px 0}
+.ovc-eic{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-size:15px;flex:0 0 auto}
 @media(max-width:1000px){.ov-stats{grid-template-columns:repeat(2,1fr)}.ov-grid{grid-template-columns:1fr}}
 .antabs{display:inline-flex;gap:6px}
 .antab{border:1px solid var(--line);background:#fff;border-radius:10px;padding:7px 14px;font-weight:700;font-size:12.5px;color:var(--muted);cursor:pointer;display:inline-flex;align-items:center;gap:6px}
@@ -2359,6 +2379,7 @@ async function cwTab(id,amn){
     const retainer=services.filter(s=>s.recurring).reduce((a,s)=>a+(Number(s.fee)||0),0);
     const unpaid=invoices.find(i=>i.status!=="Paid"&&i.status!=="Draft"&&i.status!=="Cancelled");
     const sb_=(ic,col,bg,lbl,val,extra)=>'<div class="ov-stat"><div class="ov-ic" style="background:'+bg+';color:'+col+'">'+ic+'</div><div class="ov-l">'+lbl+'</div><div class="ov-v">'+val+'</div>'+(extra||"")+'</div>';
+    window.OVSCHED=sched; OV_MONTH=new Date(); OV_SEL=null;
     b.innerHTML=''
     +'<div class="ov-stats">'
       +sb_("📣","#7c3aed","#efe9fd","Ads total spend",money(adSpend))
@@ -2384,7 +2405,7 @@ async function cwTab(id,amn){
     +'<div class="ov-grid" style="margin-top:16px">'
       +'<div class="card pad"><div class="card-h"><h3 class="sec-title" style="font-size:17px">📆 Schedule &amp; team</h3>'+(canStaff()?'<button class="btn ghost sm" onclick="location.hash=\'#/calendar\'">Calendar ›</button>':'')+'</div>'
         +'<div class="team-row">'+cliAv+'<div style="flex:1"><div style="font-weight:800">'+esc(cliName)+'</div><div class="sub1">Client</div></div>'+(team.length?'<div class="team-avs">'+team.map(t=>'<div class="team-chip" title="'+esc(t[0])+': '+esc(t[1])+'">'+avA(t[1],30)+'<span>'+esc(t[1])+'<small>'+esc(t[0])+'</small></span></div>').join("")+'</div>':'<span class="sub1">No team assigned</span>')+'</div>'
-        +'<div class="sched-list">'+(upcoming.length?upcoming.map(s=>'<div class="sched-item"><span class="sched-ic" style="background:'+s.col+'1a;color:'+s.col+'">'+s.icon+'</span><div class="sched-main"><b>'+esc(s.title)+'</b><div class="sub1">'+esc(s.type)+(s.who?' · '+esc(s.who):'')+'</div></div><div class="sched-when">'+(s.when?fmtD(s.when):'—')+'</div></div>').join(""):'<div class="sub1" style="padding:14px 0;text-align:center">No meetings or content scheduled.</div>')+'</div>'
+        +'<div id="ov-cal">'+ovCalHTML(sched,(OV_MONTH||new Date()),OV_SEL)+'</div>'
       +'</div>'
       +'<div style="display:flex;flex-direction:column;gap:16px">'
         +'<div class="card pad"><h3 class="sec-title" style="font-size:16px;margin-bottom:10px">🧾 Invoice</h3>'+(unpaid?'<div class="inv-box"><div><div class="sub1">'+esc(unpaid.kind||"Invoice")+' · '+esc(unpaid.invoice_no||"")+'</div><div style="font-size:24px;font-weight:800">'+money(unpaid.total)+'</div><div class="sub1" style="margin-top:2px">Due '+(unpaid.due_date?fmtD(unpaid.due_date):"—")+'</div></div><span class="status a">'+esc(invStatusLabel(unpaid))+'</span></div><button class="btn block" style="margin-top:10px" onclick="CW_TAB=\'billing\';viewClientWorkspace(document.getElementById(\'content\'),\''+id+'\')">View invoice</button>':'<div class="sub1" style="padding:10px 0">No outstanding invoices.</div>')
@@ -2412,6 +2433,27 @@ async function cwTab(id,amn){
   else if(CW_TAB==="social"){ cwSocial(id); }
   else if(CW_TAB==="billing"){ const {data}=await sb.from("cr_invoices").select("*").eq("client_id",id).order("issue_date",{ascending:false}); b.innerHTML=(canStaff()?`<div style="margin-bottom:12px"><button class="btn" onclick="invForm('${id}')"><span>${IC.plus}</span> New invoice</button></div>`:"")+cwList(data||[],["Invoice","Total","Balance","Status"],r=>`<td><b>${esc(r.invoice_no||'(draft)')}</b></td><td>${money(r.total)}</td><td>${money((Number(r.total)||0)-(Number(r.paid)||0))}</td><td>${cwStatus(invStatusLabel(r))}</td>`); }
 }
+let OV_MONTH=null, OV_SEL=null;
+function ovCalHTML(sched,mDate,selKey){
+  mDate=mDate||new Date(); const y=mDate.getFullYear(), mo=mDate.getMonth();
+  const byDay={}; (sched||[]).forEach(s=>{ const k=String(s.when||"").slice(0,10); if(k){(byDay[k]=byDay[k]||[]).push(s);} });
+  const first=new Date(y,mo,1); const startDow=first.getDay(); const dim=new Date(y,mo+1,0).getDate();
+  const todayKey=_iso(new Date()); const monthLbl=first.toLocaleDateString("en-IN",{month:"long",year:"numeric"});
+  let cells="";
+  for(let i=0;i<startDow;i++)cells+='<div class="ovc-cell empty"></div>';
+  for(let d=1;d<=dim;d++){ const key=_iso(new Date(y,mo,d)); const ev=byDay[key]||[]; const isT=key===todayKey; const sel=key===selKey;
+    const dots=ev.slice(0,3).map(e=>'<span class="ovc-dot" style="background:'+e.col+'"></span>').join("");
+    cells+='<div class="ovc-cell'+(ev.length?" has":"")+(isT?" today":"")+(sel?" sel":"")+'" onclick="ovCalSel(\''+key+'\')"><span class="ovc-d">'+d+'</span>'+(dots?'<div class="ovc-dots">'+dots+'</div>':"")+'</div>';
+  }
+  const selEv=selKey?(byDay[selKey]||[]):[];
+  let det="";
+  if(selKey){ det='<div class="ovc-det"><div class="ovc-det-h">'+new Date(selKey).toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"short"})+'</div>'+(selEv.length?selEv.map(e=>'<div class="ovc-ev"><span class="ovc-eic" style="background:'+e.col+'1a;color:'+e.col+'">'+e.icon+'</span><div><b>'+esc(e.title)+'</b><div class="sub1">'+esc(e.type)+(e.who?" \u00B7 "+esc(e.who):"")+'</div></div></div>').join(""):'<div class="sub1" style="padding:8px 0">Nothing planned on this day.</div>')+'</div>'; }
+  return '<div class="ovc-head"><button class="ovc-nav" onclick="ovCalGo(-1)">\u2039</button><b>'+monthLbl+'</b><button class="ovc-nav" onclick="ovCalGo(1)">\u203A</button></div>'
+    +'<div class="ovc-grid">'+["S","M","T","W","T","F","S"].map(x=>'<div class="ovc-dow">'+x+'</div>').join("")+cells+'</div>'
+    +'<div class="ovc-legend"><span><i style="background:#2563eb"></i>Meeting</span><span><i style="background:#7c3aed"></i>Content</span><span><i style="background:#0891b2"></i>Task</span></div>'+det;
+}
+function ovCalGo(delta){ OV_MONTH=OV_MONTH||new Date(); OV_MONTH=new Date(OV_MONTH.getFullYear(),OV_MONTH.getMonth()+delta,1); const el=document.getElementById("ov-cal"); if(el)el.innerHTML=ovCalHTML(window.OVSCHED,OV_MONTH,OV_SEL); }
+function ovCalSel(key){ OV_SEL=(OV_SEL===key?null:key); const el=document.getElementById("ov-cal"); if(el)el.innerHTML=ovCalHTML(window.OVSCHED,OV_MONTH,OV_SEL); }
 function cli_poc(){ return (CW_CLIENT&&(CW_CLIENT.full_name||CW_CLIENT.designation))?((CW_CLIENT.full_name||"")+(CW_CLIENT.designation?" · "+CW_CLIENT.designation:"")):"Client contact"; }
 function invStatusLabel(i){ if(i.status==="Paid"||i.status==="Draft"||i.status==="Cancelled")return i.status; const bal=(Number(i.total)||0)-(Number(i.paid)||0); if(bal<=0&&(Number(i.total)||0)>0)return "Paid"; if(i.due_date&&new Date(i.due_date)<new Date()&&bal>0)return "Overdue"; if((Number(i.paid)||0)>0&&bal>0)return "Partially Paid"; return i.status||"Issued"; }
 function cwStatus(s){ const g=/paid|active|approved|signed|published|scheduled|shared/i.test(s), a=/await|pending|review|overdue|draft|changes/i.test(s); return `<span class="status ${g?'g':(a?'a':'n')}">${esc(s||'—')}</span>`; }
