@@ -1659,7 +1659,7 @@ async function advBuildPDF(id){
   const stCap=x=>{ x=(x||"").toLowerCase(); return x?x.charAt(0).toUpperCase()+x.slice(1):""; };
   const body=[];
   tree.forEach(c=>{ const r=metaResult(c); body.push([c.name||"Campaign",stCap(c.status),money2(c.spend),String(r),(r?money2(Number(c.spend||0)/r):"—"),intf(c.impressions),intf(c.reach)]);
-    (c._adsets||[]).forEach(as=>{ const r2=metaResult(as); body.push(["   ↳ "+(as.name||"Ad set"),stCap(as.status),money2(as.spend),String(r2),(r2?money2(Number(as.spend||0)/r2):"—"),intf(as.impressions),intf(as.reach)]); }); });
+    (c._adsets||[]).forEach(as=>{ const r2=metaResult(as); body.push(["      - "+(as.name||"Ad set"),stCap(as.status),money2(as.spend),String(r2),(r2?money2(Number(as.spend||0)/r2):"—"),intf(as.impressions),intf(as.reach)]); }); });
   const foot=[["Reported total","",money2(tSpend),String(tRes),(tRes?money2(tSpend/tRes):"—"),intf(tImpr),intf(tReach)]];
   doc.autoTable({ startY:ty+3, margin:{left:L,right:16,top:34},
     head:[["Campaign / ad set","Status","Spend (Rs.)","Results","Cost/result (Rs.)","Impressions","Reach*"]], body, foot,
@@ -1668,7 +1668,7 @@ async function advBuildPDF(id){
     footStyles:{fontStyle:"bold",fontSize:8,fillColor:[226,236,250],textColor:[16,24,40],lineColor:[205,215,230],lineWidth:0.1},
     alternateRowStyles:{fillColor:[248,250,253]},
     columnStyles:{0:{cellWidth:58},1:{cellWidth:16},2:{halign:"right"},3:{halign:"right"},4:{halign:"right"},5:{halign:"right"},6:{halign:"right"}},
-    didParseCell:(d)=>{ if(d.section==="body"&&String(d.row.raw[0]).indexOf("↳")===0){ d.cell.styles.textColor=[120,130,145]; d.cell.styles.fontSize=7.5; } },
+    didParseCell:(d)=>{ if(d.section==="body"&&/^\s/.test(String(d.row.raw[0]))){ d.cell.styles.textColor=[120,130,145]; d.cell.styles.fontSize=7.5; } },
     didDrawPage:(d)=>{ if(d.pageNumber>1) letterhead(); } });
   let fy=doc.lastAutoTable.finalY+6; if(fy>276){ doc.addPage(); letterhead(); fy=40; }
   doc.setFont("helvetica","normal"); doc.setFontSize(7.4); doc.setTextColor(120,130,145);
