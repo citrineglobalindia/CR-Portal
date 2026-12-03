@@ -989,6 +989,9 @@ button{font-family:inherit;cursor:pointer}
 .ovc-det-h{font-weight:800;font-size:13px;margin-bottom:6px}
 .ovc-ev{display:flex;align-items:center;gap:10px;padding:6px 0}
 .ovc-eic{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-size:15px;flex:0 0 auto}
+.ovc-actions{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 10px}
+.ovc-actions button{border:1px solid var(--line);background:#fff;border-radius:9px;padding:7px 12px;font-size:12.5px;font-weight:700;cursor:pointer;color:var(--ink)}
+.ovc-actions button:hover{background:var(--panel2);border-color:var(--blue);color:var(--blue)}
 @media(max-width:1000px){.ov-stats{grid-template-columns:repeat(2,1fr)}.ov-grid{grid-template-columns:1fr}}
 .antabs{display:inline-flex;gap:6px}
 .antab{border:1px solid var(--line);background:#fff;border-radius:10px;padding:7px 14px;font-weight:700;font-size:12.5px;color:var(--muted);cursor:pointer;display:inline-flex;align-items:center;gap:6px}
@@ -2368,7 +2371,7 @@ async function cwTab(id,amn){
     const cliAv=CW_CLIENT.logo_path?'<img class="tm-av" style="width:40px;height:40px;object-fit:contain;background:#fff;border:1px solid var(--line)" src="'+esc(supaImg(CW_CLIENT.logo_path))+'">':avA(cliName,40);
     // --- schedule (meetings + contents) ---
     const sched=[];
-    (meet.data||[]).forEach(mm=>sched.push({when:mm.scheduled_at,title:mm.title||mm.kind||"Meeting",type:"Meeting",icon:"📅",col:"#2563eb",who:mm.created_by_name}));
+    (meet.data||[]).forEach(mm=>{const isN=mm.kind==="Note";sched.push({when:mm.scheduled_at,title:isN?(mm.minutes?mm.minutes.slice(0,44):"Ads note"):(mm.title||mm.kind||"Meeting"),type:isN?"Ads note":"Meeting",icon:isN?"📝":"📅",col:isN?"#d97706":"#2563eb",who:mm.created_by_name});});
     (items||[]).forEach(it=>{ if(it.planned_at) sched.push({when:it.planned_at,title:it.content_type||"Content",type:"Content",icon:"🖼",col:"#7c3aed",who:it.creator_name}); });
     (ctasks.data||[]).forEach(t=>{ if(t.target_date) sched.push({when:t.target_date,title:t.title||t.type||"Task",type:"Task",icon:"✅",col:"#0891b2",who:t.assignee_name}); });
     sched.sort((a,b)=>new Date(a.when)-new Date(b.when));
@@ -2379,7 +2382,7 @@ async function cwTab(id,amn){
     const retainer=services.filter(s=>s.recurring).reduce((a,s)=>a+(Number(s.fee)||0),0);
     const unpaid=invoices.find(i=>i.status!=="Paid"&&i.status!=="Draft"&&i.status!=="Cancelled");
     const sb_=(ic,col,bg,lbl,val,extra)=>'<div class="ov-stat"><div class="ov-ic" style="background:'+bg+';color:'+col+'">'+ic+'</div><div class="ov-l">'+lbl+'</div><div class="ov-v">'+val+'</div>'+(extra||"")+'</div>';
-    window.OVSCHED=sched; OV_MONTH=new Date(); OV_SEL=null;
+    if(window.OVCLIENT!==id){OV_SEL=null;OV_MONTH=new Date();} window.OVCLIENT=id; window.OVSCHED=sched; if(!OV_MONTH)OV_MONTH=new Date();
     b.innerHTML=''
     +'<div class="ov-stats">'
       +sb_("📣","#7c3aed","#efe9fd","Ads total spend",money(adSpend))
@@ -2447,13 +2450,40 @@ function ovCalHTML(sched,mDate,selKey){
   }
   const selEv=selKey?(byDay[selKey]||[]):[];
   let det="";
-  if(selKey){ det='<div class="ovc-det"><div class="ovc-det-h">'+new Date(selKey).toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"short"})+'</div>'+(selEv.length?selEv.map(e=>'<div class="ovc-ev"><span class="ovc-eic" style="background:'+e.col+'1a;color:'+e.col+'">'+e.icon+'</span><div><b>'+esc(e.title)+'</b><div class="sub1">'+esc(e.type)+(e.who?" \u00B7 "+esc(e.who):"")+'</div></div></div>').join(""):'<div class="sub1" style="padding:8px 0">Nothing planned on this day.</div>')+'</div>'; }
+  if(selKey){ det='<div class="ovc-det"><div class="ovc-det-h">'+new Date(selKey).toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"short"})+'</div>'+((typeof canStaff==="function"&&canStaff())?'<div class="ovc-actions"><button onclick="ovDayAdd(\'meeting\')">\uD83D\uDCC5 Meeting</button><button onclick="ovDayAdd(\'content\')">\uD83D\uDDBC Content</button><button onclick="ovDayAdd(\'note\')">\uD83D\uDCDD Ads note</button></div>':'')+(selEv.length?selEv.map(e=>'<div class="ovc-ev"><span class="ovc-eic" style="background:'+e.col+'1a;color:'+e.col+'">'+e.icon+'</span><div><b>'+esc(e.title)+'</b><div class="sub1">'+esc(e.type)+(e.who?" \u00B7 "+esc(e.who):"")+'</div></div></div>').join(""):'<div class="sub1" style="padding:8px 0">Nothing planned on this day.</div>')+'</div>'; }
   return '<div class="ovc-head"><button class="ovc-nav" onclick="ovCalGo(-1)">\u2039</button><b>'+monthLbl+'</b><button class="ovc-nav" onclick="ovCalGo(1)">\u203A</button></div>'
     +'<div class="ovc-grid">'+["S","M","T","W","T","F","S"].map(x=>'<div class="ovc-dow">'+x+'</div>').join("")+cells+'</div>'
     +'<div class="ovc-legend"><span><i style="background:#2563eb"></i>Meeting</span><span><i style="background:#7c3aed"></i>Content</span><span><i style="background:#0891b2"></i>Task</span></div>'+det;
 }
 function ovCalGo(delta){ OV_MONTH=OV_MONTH||new Date(); OV_MONTH=new Date(OV_MONTH.getFullYear(),OV_MONTH.getMonth()+delta,1); const el=document.getElementById("ov-cal"); if(el)el.innerHTML=ovCalHTML(window.OVSCHED,OV_MONTH,OV_SEL); }
 function ovCalSel(key){ OV_SEL=(OV_SEL===key?null:key); const el=document.getElementById("ov-cal"); if(el)el.innerHTML=ovCalHTML(window.OVSCHED,OV_MONTH,OV_SEL); }
+async function ovDayAdd(type){
+  const d=OV_SEL; if(!d)return; const dl=new Date(d).toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"short"});
+  if(type==="meeting"){
+    sheet("New meeting \u00B7 "+dl,'<div class="fld2"><label>Title</label><input id="ov-title" class="inp" placeholder="e.g. Monthly review call"></div><div class="row2"><div class="fld2"><label>Type</label><select id="ov-kind" class="inp"><option>Meeting</option><option>Call</option><option>Review</option><option>Shoot</option></select></div><div class="fld2"><label>Time</label><input id="ov-time" type="time" class="inp" value="10:00"></div></div><div class="fld2"><label>Attendees (optional)</label><input id="ov-att" class="inp" placeholder="names, comma separated"></div><div class="fld2"><label>Agenda / notes (optional)</label><textarea id="ov-notes" class="inp" rows="3"></textarea></div><button class="btn block" onclick="ovDaySave(\'meeting\')">Create meeting</button>');
+  } else if(type==="content"){
+    sheet("New content \u00B7 "+dl,'<div class="fld2"><label>Title / idea</label><input id="ov-title" class="inp" placeholder="e.g. Diwali offer reel"></div><div class="row2"><div class="fld2"><label>Platform</label><select id="ov-plat" class="inp">'+CC_PLATFORMS.map(p=>'<option>'+p[0]+'</option>').join("")+'</select></div><div class="fld2"><label>Type</label><select id="ov-ctype" class="inp"><option>Post</option><option>Reel</option><option>Story</option><option>Carousel</option><option>Video</option></select></div></div><div class="fld2"><label>Brief (optional)</label><textarea id="ov-notes" class="inp" rows="3"></textarea></div><button class="btn block" onclick="ovDaySave(\'content\')">Create content</button>');
+  } else {
+    sheet("New ads note \u00B7 "+dl,'<div class="fld2"><label>Ads note</label><textarea id="ov-notes" class="inp" rows="4" placeholder="e.g. Increase budget on prewedding ad set; pause muhurtham campaign"></textarea></div><button class="btn block" onclick="ovDaySave(\'note\')">Add ads note</button>');
+  }
+}
+async function ovDaySave(type){
+  const d=OV_SEL, cid=window.OVCLIENT; if(!d||!cid)return;
+  const who=(ME&&(ME.full_name||ME.email))||"Admin";
+  try{
+    if(type==="meeting"){
+      await sb.from("cr_meetings").insert({client_id:cid,title:(v("ov-title")||"Meeting"),kind:v("ov-kind")||"Meeting",scheduled_at:d+"T"+(v("ov-time")||"10:00")+":00",attendees:v("ov-att")||null,minutes:v("ov-notes")||null,created_by:(ME&&ME.id)||null,created_by_name:who});
+    } else if(type==="content"){
+      const pl=v("ov-plat")||"Instagram";
+      await sb.from("cr_content_items").insert({client_id:cid,content_type:v("ov-ctype")||"Post",platform:pl,platforms:[pl],caption:(v("ov-title")||"Content"),brief:v("ov-notes")||null,planned_at:d,status:"Draft",created_by:(ME&&ME.id)||null,created_by_name:who,creator_name:who});
+    } else {
+      await sb.from("cr_meetings").insert({client_id:cid,title:"Ads note",kind:"Note",scheduled_at:d+"T09:00:00",minutes:v("ov-notes")||null,created_by:(ME&&ME.id)||null,created_by_name:who});
+    }
+    closeModal(); toast((type==="note"?"Ads note":type.charAt(0).toUpperCase()+type.slice(1))+" added for "+dl0(d));
+    viewClientWorkspace(document.getElementById("content"),cid);
+  }catch(e){ toast(e.message||"Could not save",true); }
+}
+function dl0(d){ try{return new Date(d).toLocaleDateString("en-IN",{day:"numeric",month:"short"});}catch(_){return d;} }
 function cli_poc(){ return (CW_CLIENT&&(CW_CLIENT.full_name||CW_CLIENT.designation))?((CW_CLIENT.full_name||"")+(CW_CLIENT.designation?" · "+CW_CLIENT.designation:"")):"Client contact"; }
 function invStatusLabel(i){ if(i.status==="Paid"||i.status==="Draft"||i.status==="Cancelled")return i.status; const bal=(Number(i.total)||0)-(Number(i.paid)||0); if(bal<=0&&(Number(i.total)||0)>0)return "Paid"; if(i.due_date&&new Date(i.due_date)<new Date()&&bal>0)return "Overdue"; if((Number(i.paid)||0)>0&&bal>0)return "Partially Paid"; return i.status||"Issued"; }
 function cwStatus(s){ const g=/paid|active|approved|signed|published|scheduled|shared/i.test(s), a=/await|pending|review|overdue|draft|changes/i.test(s); return `<span class="status ${g?'g':(a?'a':'n')}">${esc(s||'—')}</span>`; }
