@@ -953,6 +953,21 @@ button{font-family:inherit;cursor:pointer}
 .sfchip{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:5px 12px;font-size:12.5px;font-weight:600;cursor:pointer}
 .sfchip:hover{background:#f3f5f1}
 .sfchip.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+.socpv-ov{position:fixed;inset:0;background:rgba(10,12,16,.72);z-index:4000;display:flex;align-items:center;justify-content:center;padding:24px;backdrop-filter:blur(3px)}
+.socpv-box{background:#fff;border-radius:18px;max-width:900px;width:100%;max-height:88vh;overflow:auto;display:grid;grid-template-columns:1.5fr 1fr;position:relative}
+.socpv-media{background:#0b0b0b;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:14px}
+.socpv-novid{color:#cbd2da;font-size:12px;margin-top:8px;text-align:center}
+.socpv-side{padding:20px 20px 22px}
+.socpv-cap{font-size:14px;line-height:1.5;white-space:pre-wrap;max-height:30vh;overflow:auto}
+.socpv-x{position:absolute;top:10px;right:12px;z-index:2;border:none;background:rgba(0,0,0,.5);color:#fff;width:32px;height:32px;border-radius:50%;cursor:pointer;font-size:15px}
+@media(max-width:680px){.socpv-box{grid-template-columns:1fr}}
+.statcard{border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:4px 0 12px;background:linear-gradient(180deg,#fbfcfb,#f4f7f3);display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.statcard-id{display:flex;align-items:center;gap:10px;min-width:170px}
+.sstat-av{width:46px;height:46px;border-radius:50%;object-fit:cover;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.sstats{display:flex;gap:22px;flex-wrap:wrap;flex:1}
+.sstat{min-width:62px}
+.sstat-v{font-size:20px;font-weight:800;line-height:1.1}
+.sstat-l{font-size:11.5px;color:var(--muted);font-weight:600;margin-top:2px}
 .pcard .pph{width:100%;aspect-ratio:1/1;display:grid;place-items:center;background:linear-gradient(135deg,#e8f1fe,#d3e4fd)}
 .pcard .pph svg{width:40px;height:40px;opacity:.5}
 .pcard .pc-b{padding:11px 12px}
@@ -1904,6 +1919,7 @@ function ppGridHTML(posts,fetched,filter){
   const posts2=filter==="all"?all:all.filter(p=>{ const k=postKind(p); return filter==="video"?(k==="video"||k==="reel"):k===filter; });
   if(!posts2.length)return `<div class="sub1" style="margin-bottom:10px">${all.length} posts · last updated ${fetched?fmtDT(fetched):'just now'}</div><div class="card pad empty"><div class="ei">${IC.calendar}</div><div>No ${filter==="all"?"":esc(filter)+" "}posts found for this profile.</div></div>`;
   posts=posts2;
+  window.SOCREG=window.SOCREG||{}; posts.forEach(p=>{ SOCREG[String(p.post_id||p.id)]=p; });
   const met=(k,v)=>`<div class="met">${k}<b>${Number(v||0).toLocaleString('en-IN')}</b></div>`;
   return `<div class="sub1" style="margin-bottom:10px">${posts.length}${filter!=="all"?" "+esc(filter):""} of ${all.length} posts · last updated ${fetched?fmtDT(fetched):'just now'}</div><div class="pgrid">${posts.map(p=>{
     const ty=String(p.type||"").toUpperCase();
@@ -1914,10 +1930,35 @@ function ppGridHTML(posts,fetched,filter){
     const img=(p.thumb?`<img class="pimg" src="${esc(p.thumb)}" referrerpolicy="no-referrer">`:`<div class="pph">${IC.assets}</div>`)+playOv+tyPill;
     const eng=(Number(p.likes||0)+Number(p.comments||0)+Number(p.shares||0)+Number(p.saves||0));
     const er=p.reach?((eng/p.reach)*100).toFixed(1)+"%":"—";
-    return `<div class="pcard"><div class="pimgwrap">${p.permalink?`<a href="${esc(p.permalink)}" target="_blank" rel="noopener">${img}</a>`:img}</div><div class="pc-b"><div class="cap">${esc((p.caption||"").slice(0,90))||'<span class=\"sub1\">No caption</span>'}</div><div class="mets">${met("Reach",p.reach)}${met("Likes",p.likes)}${met("Comments",p.comments)}${met("Shares",p.shares)}${met("Saves",p.saves)}${met("Views",p.views)}</div></div><div class="pc-f"><span class="sub1">${p.ts?fmtD(p.ts):''}</span><span style="color:var(--blue);font-weight:700">Eng ${er}</span></div></div>`;
+    return `<div class="pcard"><div class="pimgwrap" style="cursor:zoom-in" onclick="socPreview('${esc(String(p.post_id||p.id))}')">${img}</div><div class="pc-b"><div class="cap">${esc((p.caption||"").slice(0,90))||'<span class=\"sub1\">No caption</span>'}</div><div class="mets">${met("Reach",p.reach)}${met("Likes",p.likes)}${met("Comments",p.comments)}${met("Shares",p.shares)}${met("Saves",p.saves)}${met("Views",p.views)}</div></div><div class="pc-f"><span class="sub1">${p.ts?fmtD(p.ts):''}</span><span style="color:var(--blue);font-weight:700">Eng ${er}</span></div></div>`;
   }).join("")}</div>`;
 }
 function ppRenderGrid(cid,plat,posts,fetched){ const b=document.getElementById("pp-body"); if(!b)return; b.innerHTML=ppGridHTML(posts,fetched); }
+
+function socPreview(id){
+  const p=(window.SOCREG||{})[String(id)]; if(!p)return;
+  const kind=postKind(p); const isVid=kind==="reel"||kind==="video";
+  const label=kind==="reel"?"▶ Reel":(kind==="video"?"▶ Video":(kind==="carousel"?"▣ Carousel":"Image"));
+  const media = (isVid && p.media) ? `<video src="${esc(p.media)}" poster="${esc(p.thumb||'')}" controls autoplay playsinline style="width:100%;max-height:68vh;background:#000;border-radius:12px"></video>` : (p.thumb?`<img src="${esc(p.thumb)}" referrerpolicy="no-referrer" style="width:100%;max-height:68vh;object-fit:contain;background:#0b0b0b;border-radius:12px">`:`<div class="pph" style="height:300px">${IC.assets}</div>`);
+  const met=(k,v)=>`<div class="met">${k}<b>${Number(v||0).toLocaleString('en-IN')}</b></div>`;
+  const eng=(Number(p.likes||0)+Number(p.comments||0)+Number(p.shares||0)+Number(p.saves||0)); const er=p.reach?((eng/p.reach)*100).toFixed(1)+"%":"—";
+  const html=`<div class="socpv-ov" onclick="if(event.target===this)socPvClose()">
+    <div class="socpv-box">
+      <button class="socpv-x" onclick="socPvClose()">✕</button>
+      <div class="socpv-media">${media}${(isVid&&!p.media)?'<div class="socpv-novid">Preview is the cover frame — open on Instagram to watch the reel.</div>':''}</div>
+      <div class="socpv-side">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><span class="tpill ${kind==='reel'?'reel':(isVid?'vid':'caro')}" style="position:static">${label}</span><span class="sub1">${p.ts?fmtD(p.ts):''}</span></div>
+        <div class="socpv-cap">${esc(p.caption||'')||'<span class="sub1">No caption</span>'}</div>
+        <div class="mets" style="margin:12px 0">${met("Reach",p.reach)}${met("Likes",p.likes)}${met("Comments",p.comments)}${met("Shares",p.shares)}${met("Saves",p.saves)}${met("Views",p.views)}</div>
+        <div class="sub1" style="margin-bottom:12px">Engagement rate <b style="color:var(--blue)">${er}</b></div>
+        ${p.permalink?`<a class="btn block" style="text-decoration:none;text-align:center" href="${esc(p.permalink)}" target="_blank" rel="noopener">Open on ${/instagram/.test(p.permalink)?'Instagram':'Facebook'}</a>`:''}
+      </div>
+    </div></div>`;
+  let host=document.getElementById("socpv-host"); if(!host){ host=document.createElement("div"); host.id="socpv-host"; document.body.appendChild(host); }
+  host.innerHTML=html; document.body.style.overflow="hidden";
+}
+function socPvClose(){ const h=document.getElementById("socpv-host"); if(h)h.innerHTML=""; document.body.style.overflow=""; }
+
 /* ===== client workspace Social tab ===== */
 let CW_SOCIAL_PLAT="Instagram", CW_SOC_TG=[], CW_SOC_FILTER="all";
 async function cwSocial(id){
@@ -1932,9 +1973,10 @@ async function cwSocial(id){
   const typeLbl=(accts[plat]&&accts[plat].type)||(plat==="Instagram"?"Instagram Business Account":"Facebook Page");
   b.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px"><div class="antabs">${plats.map(p=>`<button class="antab ${p===plat?'on':''}" onclick="CW_SOCIAL_PLAT='${p}';cwSocial('${id}')">${ccPlatIcon(p)} ${p}${tokByPlat[p]?' ✓':''}</button>`).join("")}</div>${conn&&canStaff()?`<div style="display:flex;gap:6px"><button class="btn sm ghost" onclick="cwSocialConnect('${id}')">Reconnect</button><button class="btn sm" onclick="cwSocialRefresh('${id}','${plat}')">↻ Refresh from Meta</button></div>`:""}</div>
    ${conn?`<div class="sub1" style="margin-bottom:8px">${esc(handle)} · ${esc(typeLbl)}</div>
+   <div id="cw-social-stats"></div>
    <div class="socfilt">${[["all","All"],["reel","\u25B6 Reels"],["video","Videos"],["image","Images"],["carousel","\u25A3 Carousels"]].map(([k,l])=>`<button class="sfchip ${CW_SOC_FILTER===k?'on':''}" onclick="CW_SOC_FILTER='${k}';cwSocialLoad('${id}','${plat}')">${l}</button>`).join("")}</div>`:`<div class="card pad empty"><div style="width:52px;height:52px;border-radius:14px;background:#1877F2;display:grid;place-items:center;color:#fff;font-weight:800;font-size:24px;margin:0 auto 10px">f</div><div><b>Connect ${esc(plat)} for this client</b></div><div class="psub" style="margin:6px auto 14px;max-width:460px">Authorise this client's Instagram &amp; Facebook once to pull their posts and analytics here automatically.</div>${canStaff()?`<button class="btn" style="background:#1877F2" onclick="cwSocialConnect('${id}')">\uD83D\uDD17 Connect &amp; authorise</button>`:'<div class="sub1">Ask your team to connect it.</div>'}</div>`}
    <div id="cw-social-grid"></div>`;
-  if(conn)cwSocialLoad(id,plat);
+  if(conn){ cwSocialLoad(id,plat); cwSocialStats(id,plat); }
 }
 async function cwSocialConnect(id){
   sheet("Integrate Meta",`<div class="sub1" style="padding:6px 0">Checking your connected Meta accounts\u2026</div>`);
@@ -1954,6 +1996,33 @@ async function cwSocialDoConnect(id){
   if(pg.ig){ try{ await callFn("meta-insights",{action:"social_connect",client_id:id,platform:"Instagram",page_id:pg.page_id,token_id:pg.token_id}); ok++; }catch(e){ err=err||e.message; } }
   if(ok){ closeModal(); toast("Meta integrated \u2014 fetching posts"); CW_SOCIAL_PLAT=pg.ig?"Instagram":"Facebook"; cwSocial(id); }
   else { toast(err||"Integration failed",true); }
+}
+async function cwSocialStats(id,plat,skipLive){
+  const box=document.getElementById("cw-social-stats"); if(!box)return;
+  const [{data:prof},{data:posts}]=await Promise.all([
+    sb.from("cr_social_profiles").select("*").eq("client_id",id).eq("platform",plat).maybeSingle(),
+    sb.from("cr_social_posts").select("type,permalink").eq("client_id",id).eq("platform",plat)
+  ]);
+  const c={reel:0,video:0,image:0,carousel:0}; (posts||[]).forEach(p=>{ c[postKind(p)]++; });
+  const loaded=(posts||[]).length;
+  const nf=(n)=>Number(n||0).toLocaleString('en-IN');
+  const p=prof||{};
+  const total=p.media_count||loaded;
+  const stat=(l,v,sub)=>`<div class="sstat"><div class="sstat-v">${v}</div><div class="sstat-l">${l}${sub?`<span class="sub1"> ${sub}</span>`:''}</div></div>`;
+  const av=p.avatar?`<img src="${esc(p.avatar)}" referrerpolicy="no-referrer" class="sstat-av">`:`<div class="sstat-av" style="display:grid;place-items:center;background:var(--blue);color:#fff;font-weight:800">${esc((p.username||plat)[0]||'?').toUpperCase()}</div>`;
+  box.innerHTML=`<div class="statcard">
+    <div class="statcard-id">${av}<div><div style="font-weight:800">${esc(p.username||'')||esc(plat)}</div><div class="sub1">${esc(p.name||'')}</div></div></div>
+    <div class="sstats">
+      ${plat==="Instagram"?stat("Followers",nf(p.followers)):stat("Followers",nf(p.followers))}
+      ${plat==="Instagram"?stat("Following",nf(p.follows)):''}
+      ${stat("Total posts",nf(total))}
+      ${stat("Reels",nf(c.reel))}
+      ${stat("Videos",nf(c.video))}
+      ${stat("Images",nf(c.image))}
+      ${c.carousel?stat("Carousels",nf(c.carousel)):''}
+    </div></div>`;
+  // refresh followers live in background, then re-render once (no further live call)
+  if(!skipLive){ try{ const r=await callFn("social-stats",{client_id:id,platform:plat}); if(r&&r.profile){ const cur=document.getElementById("cw-social-stats"); if(cur&&CW_SOCIAL_PLAT===plat){ cwSocialStats(id,plat,true); } } }catch(_){} }
 }
 async function cwSocialLoad(id,plat){
   const {data}=await sb.from("cr_social_posts").select("*").eq("client_id",id).eq("platform",plat).order("ts",{ascending:false});
