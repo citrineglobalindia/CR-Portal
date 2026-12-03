@@ -4276,7 +4276,7 @@ function invHTML(d,edit){
        <div style="font-size:12.5px;line-height:1.7">Email: ${ivE("buyer_email",cli.email)}</div>
      </div>
      <div style="font-size:14px;line-height:2;min-width:230px">
-       <div style="display:flex;justify-content:space-between;gap:16px"><span>Invoice No:</span><b>${ivE("invoice_no",inv.invoice_no||(edit?"":"\\u2014"))}</b></div>
+       <div style="display:flex;justify-content:space-between;gap:16px"><span>Invoice No:</span><b>${ivE("invoice_no",inv.invoice_no||(edit?"":"\u2014"))}</b></div>
        <div style="display:flex;justify-content:space-between;gap:16px"><span>Due Date:</span><b>${ivE("due_date",invDate(inv.due_date))}</b></div>
        <div style="display:flex;justify-content:space-between;gap:16px"><span>Invoice Date:</span><b>${ivE("issue_date",invDate(inv.issue_date||inv.created_at))}</b></div>
        <div style="display:flex;justify-content:space-between;gap:16px;margin-top:6px"><span>GST No:</span><b>${SELLER.gstin}</b></div>
@@ -4319,7 +4319,7 @@ function invHTML(d,edit){
    <div style="text-align:center;font-weight:800;color:${NAVY};font-size:16px;margin:16px 0 8px">THANK YOU FOR YOUR BUSINESS</div>
    <div style="border-top:3px solid ${NAVY};margin:0 36px"></div>
    <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 36px 0;font-size:12.5px;color:#223">
-     <span>\\uD83D\\uDCDE ${SELLER.phone}</span><span>${SELLER.email}</span><span>Malleswaram, Bangalore - 03</span>
+     <span>\uD83D\uDCDE ${SELLER.phone}</span><span>${SELLER.email}</span><span>Malleswaram, Bangalore - 03</span>
    </div>
   </div>`;
 }
@@ -4335,7 +4335,7 @@ async function invSaveInline(){ const paper=document.getElementById("inv-paper")
   const gf=f=>{const el=paper.querySelector('[data-f="'+f+'"]'); return el?el.innerText.trim():"";};
   const rows=[...paper.querySelectorAll("tr[data-row]")].map((tr,i)=>{ const g=k=>{const e=tr.querySelector('[data-li="'+k+'"]'); return e?e.innerText.trim():"";}; return {name:g("name"),rate:parseNum(g("rate")),qty:g("qty"),amount:parseNum(g("amount")),sort:i}; }).filter(r=>r.name||r.amount);
   const sub=rows.reduce((a,r)=>a+(r.amount||0),0); const taxr=parseNum(gf("tax_rate"))||0; const tax=sub*taxr/100; const total=sub+tax;
-  toast("Saving\\u2026");
+  toast("Saving\u2026");
   const {error}=await sb.from("cr_invoices").update({invoice_no:gf("invoice_no")||INV_CUR.inv.invoice_no, due_date:parseDateLoose(gf("due_date")), issue_date:parseDateLoose(gf("issue_date")), subtotal:sub, tax_rate:taxr, tax:tax, total:total, updated_at:new Date().toISOString()}).eq("id",INV_CUR.inv.id);
   if(error){toast(error.message,true);return;}
   await sb.from("cr_invoice_items").delete().eq("invoice_id",INV_CUR.inv.id);
@@ -4349,8 +4349,8 @@ async function invPreview(invId, keep){
   const d=INV_CUR; if(!d)return;
   let host=document.getElementById("inv-host"); if(!host){host=document.createElement("div");host.id="inv-host";document.body.appendChild(host);}
   const bar = INV_EDIT
-   ? `<div style="font-weight:800">\\u270E Editing \\u2014 click any field to change it</div><div class="invpv-actions"><button class="btn sm" onclick="invSaveInline()">\\u2713 Save changes</button><button class="btn sm ghost" onclick="INV_EDIT=false;invPreview(null,true)">Cancel</button></div>`
-   : `<div style="font-weight:800">Invoice ${esc(d.inv.invoice_no||"(draft)")}</div><div class="invpv-actions">${canStaff()?`<button class="btn sm" onclick="INV_EDIT=true;invPreview(null,true)">\\u270E Edit</button>`:""}<button class="btn sm ghost" onclick="invDownloadPDF()">\\u2B07 PDF</button><button class="btn sm ghost" onclick="invShareLink()">\\uD83D\\uDD17 Share</button><button class="btn sm ghost" onclick="invEmail()">\\u2709 Email</button><button class="btn sm ghost" onclick="invPvClose()">Close</button></div>`;
+   ? `<div style="font-weight:800">\u270E Editing \u2014 click any field to change it</div><div class="invpv-actions"><button class="btn sm" onclick="invSaveInline()">\u2713 Save changes</button><button class="btn sm ghost" onclick="INV_EDIT=false;invPreview(null,true)">Cancel</button></div>`
+   : `<div style="font-weight:800">Invoice ${esc(d.inv.invoice_no||"(draft)")}</div><div class="invpv-actions">${canStaff()?`<button class="btn sm" onclick="INV_EDIT=true;invPreview(null,true)">\u270E Edit</button>`:""}<button class="btn sm ghost" onclick="invDownloadPDF()">\u2B07 PDF</button><button class="btn sm ghost" onclick="invShareLink()">\uD83D\uDD17 Share</button><button class="btn sm ghost" onclick="invEmail()">\u2709 Email</button><button class="btn sm ghost" onclick="invPvClose()">Close</button></div>`;
   host.innerHTML=`<div class="invpv-ov" onclick="if(event.target===this)invPvClose()"><div class="invpv-wrap"><div class="invpv-bar">${bar}</div><div class="invpv-scroll"><div id="inv-paper" class="inv-paper">${invHTML(d, INV_EDIT)}</div></div></div></div>`;
   document.body.style.overflow="hidden";
 }
