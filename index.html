@@ -893,6 +893,8 @@ button{font-family:inherit;cursor:pointer}
 .golive-h{font-weight:800;font-size:14px;margin-bottom:2px}
 .golive-row{display:grid;grid-template-columns:120px 1fr auto;gap:10px;align-items:center;margin-top:8px}
 .golive-plat{font-size:12.5px;font-weight:800;display:inline-flex;align-items:center;gap:7px}
+.live-embed{margin:10px 0 4px;max-width:420px}
+.le-h{font-size:11.5px;font-weight:800;color:#16a34a;margin-bottom:6px;display:flex;align-items:center;gap:4px}
 @media(max-width:620px){.golive-row{grid-template-columns:1fr;gap:6px}}
 .dev{background:#fff;border-radius:34px;overflow:hidden}
 .dev-st{display:flex;justify-content:space-between;align-items:center;padding:9px 18px 3px;font-size:12px;font-weight:800}
@@ -2544,6 +2546,15 @@ const CC_PLATFORMS=[["Instagram","#E1306C"],["Facebook","#1877F2"],["YouTube","#
 const CC_TYPES=["Poster / Image","Reel / Video","Carousel","Story","Static Ad","GIF / Motion"];
 function ccPlatColor(p){ const m=Object.fromEntries(CC_PLATFORMS); return m[p]||"#6b7280"; }
 function ccPlatIcon(p){ return '<span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:'+ccPlatColor(p)+'"></span>'; }
+function liveEmbed(p,url){
+  url=String(url||"").trim(); if(!url)return"";
+  let src="",h=520;
+  if(p==="Instagram"){ const m=url.match(/\/(reel|p|tv)\/([A-Za-z0-9_-]+)/); if(m){ src="https://www.instagram.com/"+m[1]+"/"+m[2]+"/embed"; } }
+  else if(p==="Facebook"){ src="https://www.facebook.com/plugins/post.php?href="+encodeURIComponent(url)+"&show_text=true&width=360"; h=560; }
+  else if(p==="YouTube"){ let id=""; const mm=url.match(/[?&]v=([A-Za-z0-9_-]{6,})/)||url.match(/youtu\.be\/([A-Za-z0-9_-]{6,})/)||url.match(/\/shorts\/([A-Za-z0-9_-]{6,})/)||url.match(/\/embed\/([A-Za-z0-9_-]{6,})/); if(mm)id=mm[1]; if(id){ src="https://www.youtube.com/embed/"+id; h=230; } }
+  if(!src){ return '<div class="live-embed"><a class="btn ghost sm" href="'+esc(url)+'" target="_blank" rel="noopener">\u2197 Open live '+esc(p)+' post</a></div>'; }
+  return '<div class="live-embed"><div class="le-h">\u2705 Live '+esc(p)+' post</div><iframe src="'+esc(src)+'" width="100%" height="'+h+'" frameborder="0" scrolling="no" allowtransparency="true" allow="encrypted-media" loading="lazy" style="border:1px solid var(--line);border-radius:10px;background:#fff;display:block"></iframe></div>';
+}
 function ccPreviewPhone(r,p,media,handle){
   handle=handle||"account";
   const cap=esc((r&&r.caption)?r.caption:((r&&r.brief)?r.brief:""));
@@ -2667,7 +2678,7 @@ async function viewContentDetail(c){
   <div class="cnt-page">
    <div class="card pad">
      <div class="cd2-tabs"><button class="${tab==='preview'?'on':''}" onclick="CC_PVTAB='preview';viewContentDetail($('#content'))">👁 Post Preview</button><button class="${tab==='details'?'on':''}" onclick="CC_PVTAB='details';viewContentDetail($('#content'))">📄 Content Details</button></div>
-     ${tab==='preview'?`<div class="crv-bar"><div class="sub1">${(assets||[]).length?((assets.length)+' creative(s) uploaded — shown below'):'No poster uploaded yet'}</div>${canStaff()?`<div class="btnrow">${(assets||[]).length?`<button class="btn ghost sm" onclick="ccReplaceCreative('${r.id}')">🔄 Replace poster</button>`:''}<button class="btn sm" onclick="ccUpload('${r.id}')">⬆ Upload poster</button></div>`:''}</div><div class="pvphones">${plats.map(p=>{const cn=connOf(p);return `<div class="pvph-col"><div style="display:flex;align-items:center;gap:8px"><div class="pvph-ttl">${ccPlatIcon(p)} ${esc(p)} Preview</div>${cn.connected?'<span class="prev-badge">✓ Connected</span>':`<span class="prev-badge off" onclick="ccAcctForm('${r.client_id}','${esc(p)}')" style="cursor:pointer">Connect</span>`}</div>${ccPreviewPhone(r,p,media,accts[p]&&accts[p].handle?accts[p].handle:cliName)}</div>`;}).join("")}</div><div class="golive"><div class="golive-h">🚀 After posting — paste the live link</div><div class="sub1" style="margin-bottom:6px">Paste the published post URL per platform. We pull that post’s real analytics automatically for Instagram &amp; Facebook; other platforms save the link and preview.</div>${plats.map(p=>`<div class="golive-row"><span class="golive-plat" style="color:${ccPlatColor(p)}">${ccPlatIcon(p)} ${esc(p)}</span><input id="lnk-${esc(p)}" class="inp" placeholder="https://… live ${esc(p)} post link" value="${esc((r.post_links||{})[p]||'')}">${canStaff()?`<button class="btn sm" onclick="ccSaveLinkSync('${r.id}','${esc(p)}')">Save &amp; fetch</button>`:''}</div>`).join("")}</div>`:`
+     ${tab==='preview'?`<div class="crv-bar"><div class="sub1">${(assets||[]).length?((assets.length)+' creative(s) uploaded — shown below'):'No poster uploaded yet'}</div>${canStaff()?`<div class="btnrow">${(assets||[]).length?`<button class="btn ghost sm" onclick="ccReplaceCreative('${r.id}')">🔄 Replace poster</button>`:''}<button class="btn sm" onclick="ccUpload('${r.id}')">⬆ Upload poster</button></div>`:''}</div><div class="pvphones">${plats.map(p=>{const cn=connOf(p);return `<div class="pvph-col"><div style="display:flex;align-items:center;gap:8px"><div class="pvph-ttl">${ccPlatIcon(p)} ${esc(p)} Preview</div>${cn.connected?'<span class="prev-badge">✓ Connected</span>':`<span class="prev-badge off" onclick="ccAcctForm('${r.client_id}','${esc(p)}')" style="cursor:pointer">Connect</span>`}</div>${ccPreviewPhone(r,p,media,accts[p]&&accts[p].handle?accts[p].handle:cliName)}</div>`;}).join("")}</div><div class="golive"><div class="golive-h">🚀 After posting — paste the live link</div><div class="sub1" style="margin-bottom:6px">Paste the published post URL per platform. We pull that post’s real analytics automatically for Instagram &amp; Facebook; other platforms save the link and preview.</div>${plats.map(p=>`<div class="golive-row"><span class="golive-plat" style="color:${ccPlatColor(p)}">${ccPlatIcon(p)} ${esc(p)}</span><input id="lnk-${esc(p)}" class="inp" placeholder="https://… live ${esc(p)} post link" value="${esc((r.post_links||{})[p]||'')}">${canStaff()?`<button class="btn sm" onclick="ccSaveLinkSync('${r.id}','${esc(p)}')">Save &amp; fetch</button>`:''}</div>${(r.post_links||{})[p]?liveEmbed(p,(r.post_links||{})[p]):''}`).join("")}</div>`:`
        <div class="ccp-chips" style="margin-top:4px">${plats.map(p=>`<span class="pchip" style="--pc:${ccPlatColor(p)}">${esc(p)}</span>`).join("")}</div>
        ${r.brief?`<div class="ccd-sec"><div class="ccd-lbl">Idea / brief</div><p>${esc(r.brief)}</p></div>`:""}
        ${r.caption?`<div class="ccd-sec"><div class="ccd-lbl">Caption</div><p>${esc(r.caption)}</p></div>`:""}
