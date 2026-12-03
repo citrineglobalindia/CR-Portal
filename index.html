@@ -4296,7 +4296,7 @@ async function finBudgets(){ const b=$("#fin-body"),act=$("#fin-actions"); act.i
    <div class="card pad"><div class="card-h"><h3 class="sec-title" style="font-size:17px">Advertising budgets</h3><span class="sub1">Ad funds are tracked separately from agency revenue.</span></div><table class="tbl"><thead><tr><th>Month</th><th>Client</th><th>Platform</th><th>Approved</th><th>Spent</th><th>Utilisation</th><th>Remaining</th><th>Payer</th></tr></thead><tbody>${BUD.map(x=>{const u=util(x);const c=u>=100?'#c23b3b':(u>=80?'#b4740f':'#2563eb');return `<tr><td>${x.period_month?fmtD(x.period_month):'—'}</td><td>${esc(clientName(x.client_id))}</td><td>${esc(x.platform||'—')}</td><td>${money(x.approved,x.currency)}</td><td>${money(x.spent,x.currency)}</td><td><div style="display:flex;align-items:center;gap:6px"><div class="prog" style="width:60px"><i style="width:${Math.min(100,u)}%;background:${c}"></i></div><b style="color:${c}">${u}%</b></div></td><td><b>${money((Number(x.approved)||0)-(Number(x.spent)||0),x.currency)}</b></td><td><span class="tag">${esc(x.payer||'agency')}</span></td></tr>`;}).join("")||'<tr><td colspan="8" class="sub1" style="text-align:center;padding:16px">No budget lines yet.</td></tr>'}</tbody></table></div>`;
 }
 function budForm(){ sheet("Ad budget line",`<div class="g2"><div class="fld2"><label>Client</label><select id="bd-client" class="inp">${CLIENTS.map(c=>`<option value="${c.id}">${esc(c.company||c.full_name)}</option>`).join("")}</select></div><div class="fld2"><label>Platform</label><input id="bd-plat" class="inp" placeholder="Meta"/></div><div class="fld2"><label>Campaign</label><input id="bd-camp" class="inp"/></div><div class="fld2"><label>Month</label><input id="bd-month" type="date" class="inp"/></div><div class="fld2"><label>Approved</label><input id="bd-appr" type="number" class="inp"/></div><div class="fld2"><label>Received</label><input id="bd-recv" type="number" class="inp"/></div><div class="fld2"><label>Spent</label><input id="bd-spent" type="number" class="inp"/></div><div class="fld2"><label>Payer</label><select id="bd-payer" class="inp"><option>agency</option><option>client</option></select></div></div><button class="btn block" onclick="budSave()">Save</button>`); }
-let AB={rows:[],topups:[],month:"",client:"",tab:"budgets"}; let TU_FILE=null;
+let AB={rows:[],topups:[],accounts:[],month:"",client:"",tab:"budgets"}; let TU_FILE=null;
 function abMonthLabel(m){ if(!m)return"All months"; const [y,mo]=m.split("-"); return new Date(Number(y),Number(mo)-1,1).toLocaleDateString("en-IN",{month:"short",year:"numeric"}); }
 async function viewAdBudgets(c){ c=c||$("#content"); AB.tab=AB.tab||"budgets";
   if(!CLIENTS.length){const {data}=await sb.from("cr_profiles").select("id,company,full_name,logo_path").eq("role","client");CLIENTS=data||[];}
@@ -4306,8 +4306,8 @@ async function viewAdBudgets(c){ c=c||$("#content"); AB.tab=AB.tab||"budgets";
    <div id="ab-alert"></div>
    <div class="mt-bar"><select class="inp" style="max-width:160px" id="ab-month" onchange="AB.month=this.value;abSwitch()"></select><select class="inp" style="max-width:200px" onchange="AB.client=this.value;abSwitch()"><option value="">All clients</option>${CLIENTS.map(x=>`<option value="${x.id}">${esc(x.company||x.full_name)}</option>`).join("")}</select></div>
    <div id="ab-body"><div class="psub">Loading\u2026</div></div>`;
-  const [{data:bd},{data:tu}]=await Promise.all([ sb.from("cr_ad_budgets").select("*").order("period_month",{ascending:false}), sb.from("cr_ad_topups").select("*").order("topup_date",{ascending:false}) ]);
-  AB.rows=bd||[]; AB.topups=tu||[];
+  const [{data:bd},{data:tu},{data:aa}]=await Promise.all([ sb.from("cr_ad_budgets").select("*").order("period_month",{ascending:false}), sb.from("cr_ad_topups").select("*").order("topup_date",{ascending:false}), sb.from("cr_ad_accounts").select("*").order("created_at",{ascending:true}) ]);
+  AB.rows=bd||[]; AB.topups=tu||[]; AB.accounts=aa||[];
   const months=[...new Set([...AB.rows.map(x=>String(x.period_month||"").slice(0,7)),...AB.topups.map(x=>String(x.topup_date||"").slice(0,7))].filter(Boolean))].sort().reverse();
   const cur=mKey(); if(!months.includes(cur))months.unshift(cur);
   const sel=document.getElementById("ab-month"); if(sel){ sel.innerHTML='<option value="">All months</option>'+months.map(m=>`<option value="${m}">${abMonthLabel(m)}</option>`).join(""); AB.month=cur; sel.value=cur; }
@@ -4352,12 +4352,23 @@ function tuRender(){ const body=$("#ab-body"); if(!body)return;
   const until=x=>{ if(!x.topup_date||!x.covers_days)return null; const d=new Date(x.topup_date); d.setDate(d.getDate()+Number(x.covers_days)); return d; };
   body.innerHTML=`<div class="card pad"><table class="tbl"><thead><tr><th>Date</th><th>Client</th><th>Ad account</th><th>Amount</th><th>Covers</th><th>Until</th><th>Txn ID</th><th>Proof</th>${isAdmin()?"<th></th>":""}</tr></thead><tbody>${rows.map(x=>{const u=until(x);const soon=u&&((u-new Date())/864e5)<=2;return `<tr><td>${x.topup_date?fmtD(x.topup_date):"\u2014"}</td><td>${esc(clientName(x.client_id))}</td><td>${esc(x.ad_account||x.platform||"\u2014")}</td><td><b>${money(x.amount,x.currency)}</b></td><td>${x.covers_days?(x.covers_days+" d"+(x.frequency?" \u00B7 "+esc(x.frequency):"")):(esc(x.frequency||"\u2014"))}</td><td><span style="${soon?'color:#c23b3b;font-weight:700':''}">${u?fmtD(_iso(u)):"\u2014"}</span></td><td class="sub1">${esc(x.txn_id||"\u2014")}</td><td>${x.screenshot_path?`<a class="linkg" onclick="tuView('${esc(x.screenshot_path)}')">\uD83D\uDDBC View</a>`:'<span class="sub1">\u2014</span>'}</td>${isAdmin()?`<td style="text-align:right"><a class="linkg" onclick="tuForm('${x.id}')">Edit</a></td>`:""}</tr>`;}).join("")||`<tr><td colspan="${isAdmin()?9:8}" class="sub1" style="text-align:center;padding:18px">No top-ups logged yet. Click <b>Add</b> to log one.</td></tr>`}</tbody></table></div>`;
 }
+function tuAcctOptions(clientId, selected){
+  const list=(AB.accounts||[]).filter(a=>!a.client_id||a.client_id===clientId);
+  const extra=[...new Set((AB.topups||[]).filter(t=>!clientId||t.client_id===clientId).map(t=>t.ad_account).filter(Boolean))];
+  const seen=new Set(); const opts=[];
+  list.forEach(a=>{ if(a.label&&!seen.has(a.label)){seen.add(a.label);opts.push(a.label);} });
+  extra.forEach(x=>{ if(!seen.has(x)){seen.add(x);opts.push(x);} });
+  if(selected&&!seen.has(selected)){opts.unshift(selected);}
+  return '<option value="">\u2014 Select ad account \u2014</option>'+opts.map(o=>`<option ${o===selected?"selected":""}>${esc(o)}</option>`).join("")+'<option value="__new__">\u2795 Add new ad account\u2026</option>';
+}
+function tuAcctSel(){ const s=document.getElementById("tu-acct"),n=document.getElementById("tu-acctnew"); if(s&&n){ n.style.display=(s.value==="__new__")?"block":"none"; if(s.value==="__new__")setTimeout(()=>n.focus(),50); } }
+function tuAcctReload(){ const s=document.getElementById("tu-acct"); if(s)s.innerHTML=tuAcctOptions(v("tu-cli"),""); const n=document.getElementById("tu-acctnew"); if(n)n.style.display="none"; }
 function tuView(path){ try{ const u=supaImg(path); sheet("Transaction proof", `<img src="${esc(u)}" referrerpolicy="no-referrer" style="width:100%;border-radius:10px;border:1px solid var(--line)">`); }catch(_){ toast("Could not open proof",true);} }
 function tuFreq(){ const f=v("tu-freq"); const map={Daily:1,Weekly:7,Monthly:30}; if(map[f]){ const el=document.getElementById("tu-days"); if(el)el.value=map[f]; } }
 function tuForm(id){ TU_FILE=null; const d=id?AB.topups.find(x=>x.id===id)||{}:{};
   const body=`<div class="g2">
-   <div class="fld2"><label>Client</label><select id="tu-cli" class="inp">${CLIENTS.map(c=>`<option value="${c.id}" ${d.client_id===c.id?"selected":""}>${esc(c.company||c.full_name)}</option>`).join("")}</select></div>
-   <div class="fld2"><label>Ad account</label><input id="tu-acct" class="inp" value="${esc(d.ad_account||"")}" placeholder="act_123\u2026 or account name"/></div>
+   <div class="fld2"><label>Client</label><select id="tu-cli" class="inp" onchange="tuAcctReload()">${CLIENTS.map(c=>`<option value="${c.id}" ${d.client_id===c.id?"selected":""}>${esc(c.company||c.full_name)}</option>`).join("")}</select></div>
+   <div class="fld2"><label>Ad account</label><select id="tu-acct" class="inp" onchange="tuAcctSel()">${tuAcctOptions(d.client_id||(CLIENTS[0]&&CLIENTS[0].id),d.ad_account)}</select><input id="tu-acctnew" class="inp" style="margin-top:6px;display:none" placeholder="New ad account name / act_123\u2026"/></div>
    <div class="fld2"><label>Amount (\u20B9)</label><input id="tu-amt" type="number" class="inp" value="${d.amount!=null?d.amount:""}"/></div>
    <div class="fld2"><label>Top-up date</label><input id="tu-date" type="date" class="inp" value="${d.topup_date?String(d.topup_date).slice(0,10):_iso(new Date())}"/></div>
    <div class="fld2"><label>Frequency</label><select id="tu-freq" class="inp" onchange="tuFreq()"><option value="">\u2014</option>${["Daily","Weekly","Monthly","Custom"].map(fq=>`<option ${d.frequency===fq?"selected":""}>${fq}</option>`).join("")}</select></div>
@@ -4371,9 +4382,10 @@ function tuForm(id){ TU_FILE=null; const d=id?AB.topups.find(x=>x.id===id)||{}:{
   sheet(`${id?"Edit":"New"} ad top-up`, body, {icon:IC.adanalytics, foot});
 }
 async function tuSave(id){ const cid=v("tu-cli"); if(!cid){toast("Pick a client",true);return;}
+  let acct=v("tu-acct"); if(acct==="__new__"){ acct=(v("tu-acctnew")||"").trim(); if(acct){ try{ const {data:ins}=await sb.from("cr_ad_accounts").insert({client_id:cid,label:acct,account_id:acct,platform:v("tu-plat")||"Meta",created_by:SESSION.user.id}).select().maybeSingle(); if(ins)AB.accounts.push(ins); }catch(_){} } } if(acct==="__new__")acct="";
   let path=null;
   if(TU_FILE){ try{ const p=`topups/${cid}/${Date.now()}_${TU_FILE.name.replace(/[^\w.\-]/g,"_")}`; const {error:ue}=await sb.storage.from("cr-logos").upload(p,TU_FILE,{upsert:true}); if(ue)throw ue; path=p; }catch(e){ toast("Screenshot upload failed: "+(e.message||e),true); } }
-  const rec={client_id:cid,ad_account:v("tu-acct")||null,platform:v("tu-plat")||"Meta",amount:Number(v("tu-amt"))||0,frequency:v("tu-freq")||null,covers_days:Number(v("tu-days"))||null,topup_date:v("tu-date")||null,txn_id:v("tu-txn")||null,note:v("tu-note")||null};
+  const rec={client_id:cid,ad_account:acct||null,platform:v("tu-plat")||"Meta",amount:Number(v("tu-amt"))||0,frequency:v("tu-freq")||null,covers_days:Number(v("tu-days"))||null,topup_date:v("tu-date")||null,txn_id:v("tu-txn")||null,note:v("tu-note")||null};
   if(path)rec.screenshot_path=path;
   let err; if(id){({error:err}=await sb.from("cr_ad_topups").update(rec).eq("id",id));}else{rec.created_by=SESSION.user.id;rec.created_by_name=ME.full_name||ME.email;({error:err}=await sb.from("cr_ad_topups").insert(rec));}
   if(err){toast(err.message,true);return;} closeModal(); toast("Top-up logged"); AB.tab="topups"; viewAdBudgets($("#content")); }
