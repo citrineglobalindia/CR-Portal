@@ -747,6 +747,7 @@ button{font-family:inherit;cursor:pointer}
 @media(max-width:860px){.inv-paper{transform:scale(.92)}}
 .ive{outline:none;border-bottom:1px dashed #9db4d4;cursor:text;min-width:14px;display:inline-block;padding:0 2px;border-radius:2px}
 .ive:hover{background:#eef4ff}
+.ive:hover,.ive:focus{color:#0a2430 !important;-webkit-text-fill-color:#0a2430}
 .ive:focus{background:#fff8e1;border-bottom:1px solid #d97706}
 .ive.num{text-align:right}
 .ive-del{display:inline-block;margin-left:8px;color:#c23b3b;cursor:pointer;font-weight:800}
@@ -4236,12 +4237,13 @@ async function invData(invId){
 let INV_EDIT=false;
 function parseNum(s){ return Number(String(s==null?'':s).replace(/[^0-9.\-]/g,''))||0; }
 function parseDateLoose(s){ if(!s)return null; const d=new Date(String(s).replace(/,/g,'')); return isNaN(d)?null:d.toISOString().slice(0,10); }
-function ivE(field,val,extra){ return INV_EDIT?('<span contenteditable="true" data-f="'+field+'" class="ive" '+(extra||'')+'>'+esc(val||'')+'</span>'):esc(val||''); }
+function ivE(field,val,extra){ return INV_EDIT?('<span contenteditable="true" spellcheck="false" autocorrect="off" autocapitalize="off" data-f="'+field+'" class="ive" '+(extra||'')+'>'+esc(val||'')+'</span>'):esc(val||''); }
 function invRowHTML(x,edit){
-  const nm = edit?('<span contenteditable="true" data-li="name" class="ive">'+esc(x.name||'')+'</span>'):esc(x.name||'');
-  const rt = edit?('<span contenteditable="true" data-li="rate" class="ive num" oninput="invRecalc()">'+(x.rate?Number(x.rate):0)+'</span>'):(x.rate?inrNum(x.rate):'-');
-  const qt = edit?('<span contenteditable="true" data-li="qty" class="ive">'+esc(String(x.qty||1))+'</span>'):esc(String(x.qty||1));
-  const am = edit?('<span contenteditable="true" data-li="amount" class="ive num amt" oninput="invRecalc()">'+(Number(x.amount)||0)+'</span>'):inrNum(x.amount);
+  const sp='spellcheck="false" autocorrect="off" autocapitalize="off"';
+  const nm = edit?('<span contenteditable="true" '+sp+' data-li="name" class="ive">'+esc(x.name||'')+'</span>'):esc(x.name||'');
+  const rt = edit?('<span contenteditable="true" '+sp+' data-li="rate" class="ive num" oninput="invRowCalc(this)">'+(x.rate?Number(x.rate):0)+'</span>'):(x.rate?inrNum(x.rate):'-');
+  const qt = edit?('<span contenteditable="true" '+sp+' data-li="qty" class="ive" oninput="invRowCalc(this)">'+esc(String(x.qty||1))+'</span>'):esc(String(x.qty||1));
+  const am = edit?('<span contenteditable="true" '+sp+' data-li="amount" class="ive num amt" oninput="invRecalc()">'+(Number(x.amount)||0)+'</span>'):inrNum(x.amount);
   const del = edit?'<span class="ive-del" onclick="this.closest(\'tr\').remove();invRecalc()">\u00D7</span>':'';
   return '<tr data-row>'+
     '<td style="padding:10px 14px;font-weight:700;color:#0a2c5e;vertical-align:top">'+nm+'</td>'+
@@ -4263,7 +4265,7 @@ function invHTML(d,edit){
   const taxrCell= edit?('<span contenteditable="true" data-f="tax_rate" class="ive" oninput="invRecalc()">'+taxr+'</span>'):taxr;
   return `<div style="width:794px;background:#fff;font-family:Arial,Helvetica,sans-serif;color:#1b2430;position:relative;box-sizing:border-box;padding-bottom:24px">
    <div style="display:flex;justify-content:space-between;align-items:center;padding:26px 36px 12px">
-     <img src="${SS_LOGO}" style="height:72px"/>
+     <img src="${SS_LOGO}" style="height:50px"/>
      <div style="font-size:52px;font-weight:800;letter-spacing:1px;color:#0a1a33">INVOICE</div>
    </div>
    <div style="background:${BL};color:#fff;padding:18px 36px;display:flex;justify-content:space-between;gap:30px;position:relative">
@@ -4313,8 +4315,8 @@ function invHTML(d,edit){
      </table>
    </div>
    <div style="text-align:center;font-weight:800;text-decoration:underline;color:${NAVY};font-size:16px;margin:16px 0 10px">TERM AND CONDITIONS</div>
-   <ul style="margin:0 36px;padding-left:18px;font-size:11.5px;line-height:1.5;color:#2a3542">
-     ${INV_TERMS.map(t=>`<li style="margin-bottom:5px"><b>${esc(t[0])}:</b> ${esc(t[1])}</li>`).join("")}
+   <ul ${edit?'contenteditable="true" spellcheck="false" data-f="terms"':''} class="inv-terms" style="margin:0 36px;padding-left:18px;font-size:11.5px;line-height:1.5;color:#2a3542;outline:none${edit?';border:1px dashed #9db4d4;border-radius:6px;padding:8px 8px 8px 26px':''}">
+     ${((inv.terms&&String(inv.terms).trim())?String(inv.terms).split("\n").filter(Boolean).map(l=>{const i=l.indexOf(":");return i>0?('<b>'+esc(l.slice(0,i))+':</b> '+esc(l.slice(i+1).trim())):esc(l);}):INV_TERMS.map(t=>'<b>'+esc(t[0])+':</b> '+esc(t[1]))).map(h=>'<li style="margin-bottom:5px">'+h+'</li>').join("")}
    </ul>
    <div style="text-align:center;font-weight:800;color:${NAVY};font-size:16px;margin:16px 0 8px">THANK YOU FOR YOUR BUSINESS</div>
    <div style="border-top:3px solid ${NAVY};margin:0 36px"></div>
@@ -4323,6 +4325,7 @@ function invHTML(d,edit){
    </div>
   </div>`;
 }
+function invRowCalc(el){ const tr=el&&el.closest("tr"); if(!tr)return; const g=k=>{const e=tr.querySelector('[data-li="'+k+'"]'); return e?parseNum(e.innerText):0;}; const rate=g("rate"); const qtyEl=tr.querySelector('[data-li="qty"]'); const qn=qtyEl?parseNum(qtyEl.innerText):1; const amtEl=tr.querySelector('[data-li="amount"]'); if(rate>0&&amtEl){ const v=rate*(qn||0); if(document.activeElement!==amtEl){ amtEl.innerText=String(v); } } invRecalc(); }
 function invRecalc(){ const paper=document.getElementById("inv-paper"); if(!paper)return;
   let sub=0; paper.querySelectorAll('[data-li="amount"]').forEach(e=>{ sub+=parseNum(e.innerText); });
   const taxEl=paper.querySelector('[data-f="tax_rate"]'); const taxr=taxEl?parseNum(taxEl.innerText):18;
@@ -4336,7 +4339,8 @@ async function invSaveInline(){ const paper=document.getElementById("inv-paper")
   const rows=[...paper.querySelectorAll("tr[data-row]")].map((tr,i)=>{ const g=k=>{const e=tr.querySelector('[data-li="'+k+'"]'); return e?e.innerText.trim():"";}; return {name:g("name"),rate:parseNum(g("rate")),qty:g("qty"),amount:parseNum(g("amount")),sort:i}; }).filter(r=>r.name||r.amount);
   const sub=rows.reduce((a,r)=>a+(r.amount||0),0); const taxr=parseNum(gf("tax_rate"))||0; const tax=sub*taxr/100; const total=sub+tax;
   toast("Saving\u2026");
-  const {error}=await sb.from("cr_invoices").update({invoice_no:gf("invoice_no")||INV_CUR.inv.invoice_no, due_date:parseDateLoose(gf("due_date")), issue_date:parseDateLoose(gf("issue_date")), subtotal:sub, tax_rate:taxr, tax:tax, total:total, updated_at:new Date().toISOString()}).eq("id",INV_CUR.inv.id);
+  const termsEl=paper.querySelector('[data-f="terms"]'); const termsTxt=termsEl?[...termsEl.querySelectorAll("li")].map(li=>li.innerText.trim()).filter(Boolean).join("\n"):null;
+  const {error}=await sb.from("cr_invoices").update({invoice_no:gf("invoice_no")||INV_CUR.inv.invoice_no, due_date:parseDateLoose(gf("due_date")), issue_date:parseDateLoose(gf("issue_date")), subtotal:sub, tax_rate:taxr, tax:tax, total:total, terms:termsTxt, updated_at:new Date().toISOString()}).eq("id",INV_CUR.inv.id);
   if(error){toast(error.message,true);return;}
   await sb.from("cr_invoice_items").delete().eq("invoice_id",INV_CUR.inv.id);
   if(rows.length) await sb.from("cr_invoice_items").insert(rows.map(r=>({invoice_id:INV_CUR.inv.id,name:r.name,qty:(isNaN(Number(r.qty))||!r.qty)?1:Number(r.qty),rate:r.rate,amount:r.amount,sort:r.sort})));
