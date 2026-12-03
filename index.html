@@ -2372,7 +2372,7 @@ async function cwTab(id,amn){
     const cliAv=CW_CLIENT.logo_path?'<img class="tm-av" style="width:40px;height:40px;object-fit:contain;background:#fff;border:1px solid var(--line)" src="'+esc(supaImg(CW_CLIENT.logo_path))+'">':avA(cliName,40);
     // --- schedule (meetings + contents) ---
     const sched=[];
-    (meet.data||[]).forEach(mm=>{const isN=mm.kind==="Note";sched.push({when:mm.scheduled_at,title:isN?(mm.minutes?mm.minutes.slice(0,44):"Ads note"):(mm.title||mm.kind||"Meeting"),type:isN?"Ads note":"Meeting",icon:isN?"📝":"📅",col:isN?"#d97706":"#2563eb",who:mm.created_by_name});});
+    (meet.data||[]).forEach(mm=>{const isN=mm.kind==="Note";sched.push({when:mm.scheduled_at,title:isN?(mm.minutes?mm.minutes.slice(0,44):"Ads note"):(mm.title||mm.kind||"Meeting"),type:isN?"Ads note":"Meeting",icon:isN?"📝":"📅",col:isN?"#d97706":"#2563eb",who:mm.attendees||mm.created_by_name});});
     (items||[]).forEach(it=>{ if(it.planned_at) sched.push({when:it.planned_at,title:it.content_type||"Content",type:"Content",icon:"🖼",col:"#7c3aed",who:it.creator_name}); });
     (ctasks.data||[]).forEach(t=>{ if(t.target_date) sched.push({when:t.target_date,title:t.title||t.type||"Task",type:"Task",icon:"✅",col:"#0891b2",who:t.assignee_name}); });
     sched.sort((a,b)=>new Date(a.when)-new Date(b.when));
@@ -2465,27 +2465,32 @@ function ovDayPopup(key){
   const list=ev.length?ev.map(e=>'<div class="ovc-ev"><span class="ovc-eic" style="background:'+e.col+'1a;color:'+e.col+'">'+e.icon+'</span><div style="flex:1"><b>'+esc(e.title)+'</b><div class="sub1">'+esc(e.type)+(e.who?" \u00B7 "+esc(e.who):"")+((e.when&&String(e.when).length>10)?" \u00B7 "+new Date(e.when).toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"}):"")+'</div></div></div>').join(""):'<div class="sub1" style="padding:12px 0;text-align:center">Nothing planned on this day yet.</div>';
   sheet(dl, acts+'<div class="ovc-poplist">'+list+'</div>');
 }
+function teamSelHTML(idAttr,lbl){ return '<div class="fld2"><label>'+(lbl||"Assign to")+'</label><select id="'+idAttr+'" class="inp"><option value="">\u2014 Unassigned \u2014</option>'+(STAFF||[]).map(s=>'<option value="'+s.id+'">'+esc(s.full_name||s.email)+'</option>').join("")+'</select></div>'; }
+function staffName(id){ const s=(STAFF||[]).find(x=>x.id===id); return s?(s.full_name||s.email):""; }
 async function ovDayAdd(type){
-  const d=OV_SEL; if(!d)return; const dl=new Date(d).toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"short"});
+  const d=OV_SEL; if(!d)return;
+  if(!STAFF||!STAFF.length){ try{ const {data}=await sb.from("cr_profiles").select("id,full_name,email").in("role",["admin","super_admin","account_manager","manager","team_member"]); STAFF=data||[]; }catch(_){} } const dl=new Date(d).toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"short"});
   if(type==="meeting"){
-    sheet("New meeting \u00B7 "+dl,'<div class="fld2"><label>Title</label><input id="ov-title" class="inp" placeholder="e.g. Monthly review call"></div><div class="row2"><div class="fld2"><label>Type</label><select id="ov-kind" class="inp"><option>Meeting</option><option>Call</option><option>Review</option><option>Shoot</option></select></div><div class="fld2"><label>Time</label><input id="ov-time" type="time" class="inp" value="10:00"></div></div><div class="fld2"><label>Attendees (optional)</label><input id="ov-att" class="inp" placeholder="names, comma separated"></div><div class="fld2"><label>Agenda / notes (optional)</label><textarea id="ov-notes" class="inp" rows="3"></textarea></div><button class="btn block" onclick="ovDaySave(\'meeting\')">Create meeting</button>');
+    sheet("New meeting \u00B7 "+dl,'<div class="fld2"><label>Title</label><input id="ov-title" class="inp" placeholder="e.g. Monthly review call"></div><div class="row2"><div class="fld2"><label>Type</label><select id="ov-kind" class="inp"><option>Meeting</option><option>Call</option><option>Review</option><option>Shoot</option></select></div><div class="fld2"><label>Time</label><input id="ov-time" type="time" class="inp" value="10:00"></div></div>'+teamSelHTML("ov-assign","Assign to / host")+'<div class="fld2"><label>Attendees (optional)</label><input id="ov-att" class="inp" placeholder="names, comma separated"></div><div class="fld2"><label>Agenda / notes (optional)</label><textarea id="ov-notes" class="inp" rows="3"></textarea></div><button class="btn block" onclick="ovDaySave(\'meeting\')">Create meeting</button>');
   } else if(type==="content"){
-    sheet("New content \u00B7 "+dl,'<div class="fld2"><label>Title / idea</label><input id="ov-title" class="inp" placeholder="e.g. Diwali offer reel"></div><div class="row2"><div class="fld2"><label>Platform</label><select id="ov-plat" class="inp">'+CC_PLATFORMS.map(p=>'<option>'+p[0]+'</option>').join("")+'</select></div><div class="fld2"><label>Type</label><select id="ov-ctype" class="inp"><option>Post</option><option>Reel</option><option>Story</option><option>Carousel</option><option>Video</option></select></div></div><div class="fld2"><label>Brief (optional)</label><textarea id="ov-notes" class="inp" rows="3"></textarea></div><button class="btn block" onclick="ovDaySave(\'content\')">Create content</button>');
+    sheet("New content \u00B7 "+dl,'<div class="fld2"><label>Title / idea</label><input id="ov-title" class="inp" placeholder="e.g. Diwali offer reel"></div><div class="row2"><div class="fld2"><label>Platform</label><select id="ov-plat" class="inp">'+CC_PLATFORMS.map(p=>'<option>'+p[0]+'</option>').join("")+'</select></div><div class="fld2"><label>Type</label><select id="ov-ctype" class="inp"><option>Post</option><option>Reel</option><option>Story</option><option>Carousel</option><option>Video</option></select></div></div>'+teamSelHTML("ov-assign","Assign to")+'<div class="fld2"><label>Brief (optional)</label><textarea id="ov-notes" class="inp" rows="3"></textarea></div><button class="btn block" onclick="ovDaySave(\'content\')">Create content</button>');
   } else {
-    sheet("New ads note \u00B7 "+dl,'<div class="fld2"><label>Ads note</label><textarea id="ov-notes" class="inp" rows="4" placeholder="e.g. Increase budget on prewedding ad set; pause muhurtham campaign"></textarea></div><button class="btn block" onclick="ovDaySave(\'note\')">Add ads note</button>');
+    sheet("New ads note \u00B7 "+dl,'<div class="fld2"><label>Ads note</label><textarea id="ov-notes" class="inp" rows="4" placeholder="e.g. Increase budget on prewedding ad set; pause muhurtham campaign"></textarea></div>'+teamSelHTML("ov-assign","Share with")+'<button class="btn block" onclick="ovDaySave(\'note\')">Add ads note</button>');
   }
 }
 async function ovDaySave(type){
   const d=OV_SEL, cid=window.OVCLIENT; if(!d||!cid)return;
   const who=(ME&&(ME.full_name||ME.email))||"Admin";
+  const asgId=v("ov-assign")||""; const asgNm=asgId?staffName(asgId):"";
   try{
     if(type==="meeting"){
-      await sb.from("cr_meetings").insert({client_id:cid,title:(v("ov-title")||"Meeting"),kind:v("ov-kind")||"Meeting",scheduled_at:d+"T"+(v("ov-time")||"10:00")+":00",attendees:v("ov-att")||null,minutes:v("ov-notes")||null,created_by:(ME&&ME.id)||null,created_by_name:who});
+      const att=[asgNm, v("ov-att")].filter(Boolean).join(", ");
+      await sb.from("cr_meetings").insert({client_id:cid,title:(v("ov-title")||"Meeting"),kind:v("ov-kind")||"Meeting",scheduled_at:d+"T"+(v("ov-time")||"10:00")+":00",attendees:att||null,minutes:v("ov-notes")||null,created_by:(ME&&ME.id)||null,created_by_name:(asgNm||who)});
     } else if(type==="content"){
       const pl=v("ov-plat")||"Instagram";
-      await sb.from("cr_content_items").insert({client_id:cid,content_type:v("ov-ctype")||"Post",platform:pl,platforms:[pl],caption:(v("ov-title")||"Content"),brief:v("ov-notes")||null,planned_at:d,status:"Draft",created_by:(ME&&ME.id)||null,created_by_name:who,creator_name:who});
+      await sb.from("cr_content_items").insert({client_id:cid,content_type:v("ov-ctype")||"Post",platform:pl,platforms:[pl],caption:(v("ov-title")||"Content"),brief:v("ov-notes")||null,planned_at:d,status:"Draft",created_by:(ME&&ME.id)||null,created_by_name:who,creator_id:asgId||((ME&&ME.id)||null),creator_name:(asgNm||who)});
     } else {
-      await sb.from("cr_meetings").insert({client_id:cid,title:"Ads note",kind:"Note",scheduled_at:d+"T09:00:00",minutes:v("ov-notes")||null,created_by:(ME&&ME.id)||null,created_by_name:who});
+      await sb.from("cr_meetings").insert({client_id:cid,title:"Ads note",kind:"Note",scheduled_at:d+"T09:00:00",attendees:asgNm||null,minutes:v("ov-notes")||null,created_by:(ME&&ME.id)||null,created_by_name:(asgNm||who)});
     }
     closeModal(); toast((type==="note"?"Ads note":type.charAt(0).toUpperCase()+type.slice(1))+" added for "+dl0(d));
     viewClientWorkspace(document.getElementById("content"),cid);
