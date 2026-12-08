@@ -1137,7 +1137,7 @@ reviews:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width
  search:'<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></svg>',
  plus:'<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>'
 };
-const NAV=[["overview","Overview"],["leads","Leads"],["clients","Clients"],["proposals","Proposals"],["contracts","Contracts"],["calendar","Content Calendar"],["approvals","Approvals"],["projects","Projects"],["ctasks","Content Tasks"],["todos","To-dos"],["attendance","Attendance"],["reports","Reports"],["adanalytics","Ad Analytics"],["finance","Finance & Accounts"],["adbudgets","Ad Budgets"],["assets","Asset Library"],["reviews","Reviews"],["support","Support"],["changes","Change Requests"],["docs","Docs"],["meetings","Team Meetings"]];
+const NAV=[["overview","Overview"],["leads","Leads"],["clients","Clients"],["proposals","Proposals"],["contracts","Contracts"],["calendar","Content Calendar"],["approvals","Approvals"],["projects","Projects"],["ctasks","Content Tasks"],["todos","To-dos"],["attendance","Attendance"],["reports","Reports"],["adanalytics","Ad Analytics"],["finance","Finance & Accounts"],["adbudgets","Ad Budgets"],["assets","Asset Library"],["reviews","Reviews"],["support","Support"],["changes","Change Requests"],["docs","Docs"],["meetings","Team Meetings"],["orgchart","Organization Chart"]];
 
 /* ================= AUTH ================= */
 const SSL_LOGO=`<svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="sslg" x1="2" y1="2" x2="46" y2="46" gradientUnits="userSpaceOnUse"><stop stop-color="#2563eb"/><stop offset=".5" stop-color="#0ea5e9"/><stop offset="1" stop-color="#22d3ee"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="13" fill="url(#sslg)"/><g fill="#fff"><rect x="13" y="11" width="17" height="6" rx="3"/><rect x="13" y="11" width="6" height="13" rx="3"/><rect x="18.5" y="21" width="17" height="6" rx="3"/><rect x="29.5" y="27" width="6" height="10" rx="3"/><rect x="18.5" y="31" width="17" height="6" rx="3"/></g></svg>`;
@@ -1244,7 +1244,7 @@ function renderNav(){
 }
 const CLIENT_NAV=[["overview","Home"],["approvals","Approvals"],["calendar","Content"],["reports","Reports"],["contracts","Agreements"],["invoices","Billing"],["meetings","Meetings"],["support","Support"],["reviews","Feedback"]];
 const CLIENT_ROUTES=new Set(["overview","approvals","calendar","reports","contracts","invoices","meetings","support","reviews","settings","content","posts"]);
-const TITLES={overview:"Overview",invoices:"Billing",clients:"Clients",proposals:"Proposals",contracts:"Contracts",calendar:"Content Calendar",approvals:"Approvals",projects:"Projects",reports:"Reports",finance:"Finance",assets:"Asset Library",reviews:"Reviews",support:"Support",changes:"Change Requests",adbudgets:"Ad Budgets",settings:"Settings",content:"Content",social:"Social Connections",posts:"Profile posts"};
+const TITLES={overview:"Overview",invoices:"Billing",clients:"Clients",proposals:"Proposals",contracts:"Contracts",calendar:"Content Calendar",approvals:"Approvals",projects:"Projects",reports:"Reports",finance:"Finance",assets:"Asset Library",reviews:"Reviews",support:"Support",changes:"Change Requests",adbudgets:"Ad Budgets",settings:"Settings",content:"Content",social:"Social Connections",posts:"Profile posts",orgchart:"Organization Chart"};
 function renderRoute(){
   renderNav();
   // self-heal: clear any leftover chart overlay / scroll lock from a previous view
@@ -1253,10 +1253,11 @@ function renderRoute(){
   if(ME.role==="client" && !CLIENT_ROUTES.has(r)){ location.hash="#/overview"; return; }
   $("#crumb").innerHTML=`Workspace <span class="sep">/</span> <b>${esc(TITLES[r]||"")}</b>`;
   c.scrollTop=0;
-  const map={overview:viewOverview,leads:viewLeads,clients:viewClients,proposals:viewProposals,contracts:viewContracts,calendar:viewCalendar,approvals:viewApprovals,projects:viewProjects,ctasks:viewCtasks,todos:viewTodos,attendance:viewAttendance,reports:viewReports,adanalytics:viewAdAnalytics,finance:viewFinance,assets:viewAssets,reviews:viewReviews,support:viewSupport,changes:viewChanges,docs:viewDocs,meetings:viewMeetings,adbudgets:viewAdBudgets,invoices:viewClientInvoices,settings:viewSettings,content:viewContentDetail,social:viewSocialConnect,posts:viewProfilePosts};
+  const map={overview:viewOverview,leads:viewLeads,clients:viewClients,proposals:viewProposals,contracts:viewContracts,calendar:viewCalendar,approvals:viewApprovals,projects:viewProjects,ctasks:viewCtasks,todos:viewTodos,attendance:viewAttendance,reports:viewReports,adanalytics:viewAdAnalytics,finance:viewFinance,assets:viewAssets,reviews:viewReviews,support:viewSupport,changes:viewChanges,docs:viewDocs,meetings:viewMeetings,adbudgets:viewAdBudgets,invoices:viewClientInvoices,settings:viewSettings,content:viewContentDetail,social:viewSocialConnect,posts:viewProfilePosts,orgchart:viewOrgChart};
   (map[r]||soon)(c);
 }
 if(typeof IC!=='undefined'&&!IC.adbudgets)IC.adbudgets=IC.adanalytics||IC.reports;
+if(typeof IC!=='undefined'&&!IC.orgchart)IC.orgchart='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="5" rx="1"/><rect x="2" y="16" width="6" height="5" rx="1"/><rect x="16" y="16" width="6" height="5" rx="1"/><path d="M12 7v4M5 16v-2a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v2M12 11v2"/></svg>';
 function soon(c){const r=route();c.innerHTML=`<div class="ph"><div class="ph-ic">${IC[r]||IC.overview}</div><div><h1>${esc(TITLES[r]||"")}</h1><div class="psub">This screen is being built in the new design.</div></div></div><div class="card pad empty"><div class="ei">${IC[r]||IC.settings}</div><div><b>Coming online next</b></div><div class="psub" style="margin-top:6px">The ${esc(TITLES[r])} module is next in the rollout.</div></div>`;}
 /* ================= CHART HELPERS ================= */
 let CH={};
@@ -4688,6 +4689,141 @@ async function spAutoConvert(p){
 /* ================= GO ================= */
 try{ if('serviceWorker' in navigator){ navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>r.unregister())); if(window.caches){caches.keys().then(ks=>ks.forEach(k=>caches.delete(k)));} } }catch(_){ }
 boot();
+
+/* ===== Organization Chart ===== */
+let ORG={nodes:[]}; let OC_PHOTO_FILE=null;
+const OC_CSS=`
+.oc-scroll{overflow-x:auto;padding:8px 4px 26px}
+.oc-tree ul{position:relative;padding-top:24px;display:flex;justify-content:center;margin:0;padding-left:0}
+.oc-tree li{list-style:none;position:relative;padding:24px 10px 0;text-align:center}
+.oc-tree li::before,.oc-tree li::after{content:'';position:absolute;top:0;right:50%;width:50%;height:24px;border-top:2px solid #d4dbe6}
+.oc-tree li::after{right:auto;left:50%;border-left:2px solid #d4dbe6}
+.oc-tree li:only-child::before,.oc-tree li:only-child::after{display:none}
+.oc-tree li:first-child::before,.oc-tree li:last-child::after{border:0}
+.oc-tree li:last-child::before{border-right:2px solid #d4dbe6;border-radius:0 6px 0 0}
+.oc-tree li:first-child::after{border-radius:6px 0 0 0}
+.oc-tree ul ul::before{content:'';position:absolute;top:0;left:50%;border-left:2px solid #d4dbe6;width:0;height:24px}
+.oc-tree>ul{padding-top:0}
+.oc-tree>ul>li:only-child{padding-top:0}
+.oc-card{position:relative;display:inline-flex;flex-direction:column;align-items:center;gap:3px;width:168px;padding:16px 12px 14px;background:#fff;border:1px solid #e6eaf1;border-radius:14px;box-shadow:0 2px 8px rgba(16,24,40,.06);transition:.15s;vertical-align:top}
+.oc-card:hover{box-shadow:0 8px 20px rgba(16,24,40,.13);border-color:#cbd5e1;transform:translateY(-2px)}
+.oc-dept{background:linear-gradient(180deg,#f6f3ff,#fff);border-color:#e4ddfb}
+.oc-av{width:58px;height:58px;border-radius:50%;object-fit:cover;border:3px solid #fff;box-shadow:0 0 0 1px #e6eaf1}
+.oc-ini{display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:20px}
+.oc-dept-ic{width:58px;height:58px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:28px;background:#efe9fd}
+.oc-nm{font-weight:700;font-size:14px;color:#0f172a;line-height:1.2;margin-top:4px}
+.oc-ds{font-size:12px;color:#64748b;min-height:15px;line-height:1.25}
+.oc-sal{font-size:13px;font-weight:700;color:#16a34a;margin-top:3px}
+.oc-sal-sub{color:#94a3b8;font-weight:500;font-size:11px}
+.oc-i{position:absolute;top:8px;right:8px;width:21px;height:21px;border-radius:50%;border:1px solid #cbd5e1;background:#fff;color:#64748b;font-size:12px;font-style:italic;font-weight:700;font-family:Georgia,serif;cursor:pointer;line-height:1;display:flex;align-items:center;justify-content:center}
+.oc-i:hover{background:#2563eb;color:#fff;border-color:#2563eb}
+.oc-info-grid{display:flex;flex-direction:column;border:1px solid #eef1f6;border-radius:10px;overflow:hidden}
+.oc-ir{display:flex;justify-content:space-between;gap:12px;padding:10px 12px;border-bottom:1px solid #f1f4f9}
+.oc-ir:last-child{border-bottom:0}
+.oc-ik{color:#64748b;font-size:13px}
+.oc-iv{font-weight:600;font-size:13px;text-align:right}
+.oc-photo-row{display:flex;align-items:center;gap:14px;margin-bottom:12px}
+`;
+function ocDesc(id){ let out=[]; ORG.nodes.filter(n=>n.reports_to===id).forEach(ch=>{ out.push(ch); out=out.concat(ocDesc(ch.id)); }); return out; }
+function ocSubSalary(id){ return ocDesc(id).filter(n=>n.kind!=='dept').reduce((a,n)=>a+Number(n.salary||0),0); }
+function ocHeadcount(id){ return ocDesc(id).filter(n=>n.kind!=='dept').length; }
+function ocNodeCard(n){
+  const dept=n.kind==='dept';
+  const img = n.photo_path ? `<img class="oc-av" src="${esc(supaImg(n.photo_path))}" alt="">` : `<div class="oc-av oc-ini" style="background:linear-gradient(135deg,${avatarColor(n.name)})">${esc(initials(n.name)).toUpperCase()}</div>`;
+  const avatar = dept ? `<div class="oc-dept-ic">🏢</div>` : img;
+  let sal;
+  if(dept){ const s=ocSubSalary(n.id); sal = s ? `${money(s)} <span class="oc-sal-sub">· ${ocHeadcount(n.id)} ppl</span>` : '<span class="oc-sal-sub">Department</span>'; }
+  else sal = n.salary ? money(n.salary) : '<span class="oc-sal-sub">—</span>';
+  return `<div class="oc-card ${dept?'oc-dept':''}">
+    <button class="oc-i" title="Details" onclick="ocInfo('${n.id}')">i</button>
+    ${avatar}
+    <div class="oc-nm">${esc(n.name)}</div>
+    <div class="oc-ds">${esc(n.designation||(dept?'Department':''))}</div>
+    <div class="oc-sal">${sal}</div>
+  </div>`;
+}
+function ocTreeHTML(pid){ const kids=ORG.nodes.filter(n=>(n.reports_to||null)===pid).sort((a,b)=>(a.sort-b.sort)||String(a.name).localeCompare(b.name)); if(!kids.length)return ''; return '<ul>'+kids.map(k=>`<li>${ocNodeCard(k)}${ocTreeHTML(k.id)}</li>`).join('')+'</ul>'; }
+async function viewOrgChart(c){
+  c.innerHTML=`<style>${OC_CSS}</style><div class="ph"><div class="ph-ic">${IC.orgchart||IC.overview}</div><div><h1>Organization Chart</h1><div class="psub">Loading organization…</div></div></div>`;
+  try{ const {data,error}=await sb.from("cr_org_nodes").select("*").order("sort",{ascending:true}); if(error)throw error; ORG.nodes=data||[]; }
+  catch(e){ c.innerHTML=`<style>${OC_CSS}</style><div class="ph"><div class="ph-ic">${IC.orgchart||IC.overview}</div><div><h1>Organization Chart</h1><div class="psub">Team structure with photos, designations &amp; salaries.</div></div></div><div class="card pad empty"><div class="an-empty-ic">⚠️</div><div><b>Org chart isn’t set up yet</b></div><div class="sub1" style="margin:6px auto 0;max-width:460px">${esc(e.message||"Could not load the org chart table.")}</div></div>`; return; }
+  ocRender(c);
+}
+function ocRender(c){
+  const persons=ORG.nodes.filter(n=>n.kind!=='dept');
+  const monthly=persons.reduce((a,n)=>a+Number(n.salary||0),0);
+  const stats=[["Total people",String(persons.length),"#7c3aed","#efe9fd","👥"],["Monthly salary",money(monthly),"#2563eb","#e8f1fe","💰"],["Yearly salary",money(monthly*12),"#0891b2","#e0f7fb","📅"],["Avg / person",persons.length?money(Math.round(monthly/persons.length)):"—","#16a34a","#dcfce7","📊"]];
+  const roots=ORG.nodes.filter(n=>!n.reports_to).sort((a,b)=>(a.sort-b.sort));
+  let tree;
+  if(!ORG.nodes.length){ tree=`<div class="card pad empty"><div class="an-empty-ic">🏢</div><div><b>Build your organization chart</b></div><div class="sub1" style="margin:6px auto 0;max-width:420px">Add the Managing Director first, then add people and departments under them.</div>${canStaff()?`<div style="margin-top:14px"><button class="btn" onclick="ocForm(null,'person')">+ Add first person</button></div>`:''}</div>`; }
+  else tree=`<div class="card pad"><div class="oc-scroll"><div class="oc-tree">`+'<ul>'+roots.map(r=>`<li>${ocNodeCard(r)}${ocTreeHTML(r.id)}</li>`).join('')+'</ul>'+`</div></div></div>`;
+  c.innerHTML=`<style>${OC_CSS}</style>
+  <div class="ph"><div class="ph-ic">${IC.orgchart||IC.overview}</div><div><h1>Organization Chart</h1><div class="psub">Team structure with photos, designations &amp; salaries. Click the ⓘ on any card for full details.</div></div>
+    <div class="ph-r">${canStaff()?`<button class="btn ghost" onclick="ocForm(null,'dept')">+ Department</button> <button class="btn" onclick="ocForm(null,'person')"><span>${IC.plus||'+'}</span> Add person</button>`:''}</div>
+  </div>
+  <div class="ov-stats" style="margin-bottom:16px">${stats.map(z=>`<div class="ov-stat"><div class="ov-ic" style="background:${z[2+1]};color:${z[2]}">${z[4]}</div><div class="ov-l">${z[0]}</div><div class="ov-v">${z[1]}</div></div>`).join("")}</div>
+  ${tree}`;
+}
+function ocInfo(id){
+  const n=ORG.nodes.find(x=>x.id===id); if(!n)return;
+  const mgr=n.reports_to?ORG.nodes.find(x=>x.id===n.reports_to):null;
+  const dept=n.kind==='dept';
+  const img = n.photo_path ? `<img src="${esc(supaImg(n.photo_path))}" style="width:96px;height:96px;border-radius:50%;object-fit:cover;border:3px solid #fff;box-shadow:0 0 0 1px #e6eaf1">` : `<div style="width:96px;height:96px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:32px;font-weight:700;color:#fff;background:linear-gradient(135deg,${avatarColor(n.name)})">${esc(initials(n.name)).toUpperCase()}</div>`;
+  const rows=[];
+  rows.push(["Designation", esc(n.designation||(dept?'Department':'—'))]);
+  if(!dept){ rows.push(["Monthly salary", n.salary?money(n.salary):'—']); rows.push(["Yearly salary", n.salary?money(Number(n.salary)*12):'—']); }
+  else { rows.push(["Team salary (monthly)", money(ocSubSalary(n.id))]); rows.push(["Headcount", String(ocHeadcount(n.id))]); }
+  rows.push(["Reports to", mgr?esc(mgr.name):'— (top level)']);
+  const directs=ORG.nodes.filter(x=>x.reports_to===n.id).length; if(directs) rows.push(["Direct reports", String(directs)]);
+  if(n.location) rows.push(["Location", esc(n.location)]);
+  if(n.join_date) rows.push(["Joined", fmtD(new Date(n.join_date))]);
+  const body=`<div style="text-align:center;margin-bottom:14px">${dept?`<div style="width:96px;height:96px;border-radius:20px;display:inline-flex;align-items:center;justify-content:center;font-size:40px;background:#efe9fd">🏢</div>`:img}<div style="font-size:19px;font-weight:700;margin-top:10px">${esc(n.name)}</div><div class="sub1">${esc(n.designation||'')}</div></div>
+   <div class="oc-info-grid">${rows.map(r=>`<div class="oc-ir"><span class="oc-ik">${r[0]}</span><span class="oc-iv">${r[1]}</span></div>`).join('')}</div>
+   ${n.info?`<div style="margin-top:12px"><div class="oc-ik" style="margin-bottom:5px;font-weight:600">Notes</div><div style="white-space:pre-wrap;font-size:13px;line-height:1.5">${esc(n.info)}</div></div>`:''}`;
+  const foot=canStaff()?`<button class="btn ghost" style="color:#dc2626" onclick="ocDel('${n.id}')">Delete</button><button class="btn ghost" onclick="ocForm('${n.id}')">Edit</button><button class="btn" onclick="closeModal()">Done</button>`:`<button class="btn" onclick="closeModal()">Close</button>`;
+  sheet(dept?'Department':'Team member', body, {subtitle:esc(n.designation||''), foot});
+}
+function ocPhotoPick(){ const el=document.getElementById("oc-photo-file"); if(el)el.click(); }
+function ocPhotoUp(inp){ const f=inp.files&&inp.files[0]; if(!f)return; OC_PHOTO_FILE=f; const rd=new FileReader(); rd.onload=e=>{ const p=document.getElementById("oc-photo-prev"); if(p)p.innerHTML=`<img src="${e.target.result}" style="width:72px;height:72px;border-radius:50%;object-fit:cover">`; }; rd.readAsDataURL(f); }
+function ocForm(id,defKind){
+  OC_PHOTO_FILE=null;
+  const n=id?ORG.nodes.find(x=>x.id===id):null;
+  const kind=n?n.kind:(defKind||'person');
+  const others=ORG.nodes.filter(x=>!n||x.id!==n.id);
+  const mgrOpts='<option value="">— None (top level) —</option>'+others.map(o=>`<option value="${o.id}" ${n&&n.reports_to===o.id?'selected':''}>${esc(o.name)}${o.designation?' ('+esc(o.designation)+')':''}</option>`).join('');
+  const prev = n&&n.photo_path?`<img src="${esc(supaImg(n.photo_path))}" style="width:72px;height:72px;border-radius:50%;object-fit:cover">`:`<div style="width:72px;height:72px;border-radius:50%;background:#eef1f6;display:flex;align-items:center;justify-content:center;color:#94a3b8;font-size:12px">Photo</div>`;
+  const body=`<input type="hidden" id="oc-id" value="${id||''}"><input type="hidden" id="oc-kind" value="${kind}">
+   ${kind==='person'?`<div class="oc-photo-row"><div id="oc-photo-prev">${prev}</div><button class="btn ghost" type="button" onclick="ocPhotoPick()">Upload photo</button><input type="file" id="oc-photo-file" accept="image/*" style="display:none" onchange="ocPhotoUp(this)"></div>`:''}
+   <div class="g2"><div class="fld2"><label>${kind==='dept'?'Department name':'Full name'}</label><input id="oc-name" class="inp" value="${n?esc(n.name):''}" placeholder="${kind==='dept'?'e.g. Marketing Dept':'e.g. John Doe'}"></div>
+   <div class="fld2"><label>Designation</label><input id="oc-desig" class="inp" value="${n?esc(n.designation||''):''}" placeholder="e.g. Marketing Head"></div></div>
+   <div class="g2">${kind==='person'?`<div class="fld2"><label>Monthly salary (₹)</label><input id="oc-sal" type="number" class="inp" value="${n?Number(n.salary||0):''}" placeholder="0"></div>`:'<div class="fld2"></div>'}
+   <div class="fld2"><label>Reports to</label><select id="oc-mgr" class="inp">${mgrOpts}</select></div></div>
+   ${kind==='person'?`<div class="g2"><div class="fld2"><label>Location</label><input id="oc-loc" class="inp" value="${n?esc(n.location||''):''}" placeholder="City / office"></div><div class="fld2"><label>Joined</label><input id="oc-join" type="date" class="inp" value="${n&&n.join_date?String(n.join_date).slice(0,10):''}"></div></div>`:''}
+   <div class="fld2"><label>Notes (shown in details)</label><textarea id="oc-info" class="inp" rows="3" placeholder="Responsibilities, extra info…">${n?esc(n.info||''):''}</textarea></div>`;
+  sheet(id?('Edit '+(kind==='dept'?'department':'member')):('Add '+(kind==='dept'?'department':'person')), body, {icon:IC.orgchart, foot:`<button class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn" onclick="ocSave()">Save</button>`});
+}
+async function ocSave(){
+  const id=v("oc-id"), kind=v("oc-kind"); const name=v("oc-name").trim(); if(!name){ toast("Name is required",true); return; }
+  const rec={ name, designation:v("oc-desig").trim()||null, kind, reports_to:v("oc-mgr")||null, info:v("oc-info").trim()||null };
+  if(kind==='person'){ rec.salary=Number(v("oc-sal")||0); rec.location=v("oc-loc").trim()||null; rec.join_date=v("oc-join")||null; }
+  toast("Saving…");
+  try{
+    let rowId=id;
+    if(id){ const {error}=await sb.from("cr_org_nodes").update(rec).eq("id",id); if(error)throw error; }
+    else { const {data,error}=await sb.from("cr_org_nodes").insert(rec).select("id").single(); if(error)throw error; rowId=data.id; }
+    if(OC_PHOTO_FILE&&rowId){ const f=OC_PHOTO_FILE; const path=`org/${rowId}/${Date.now()}_${f.name.replace(/[^\w.\-]/g,'_')}`; const up=await sb.storage.from("cr-logos").upload(path,f,{upsert:true}); if(!up.error){ await sb.from("cr_org_nodes").update({photo_path:path}).eq("id",rowId); } }
+    OC_PHOTO_FILE=null; closeModal();
+    const {data}=await sb.from("cr_org_nodes").select("*").order("sort",{ascending:true}); ORG.nodes=data||[]; ocRender(document.getElementById("content")); toast("Saved");
+  }catch(e){ toast("Save failed: "+(e.message||e),true); }
+}
+async function ocDel(id){
+  const n=ORG.nodes.find(x=>x.id===id); if(!n)return;
+  const kids=ORG.nodes.filter(x=>x.reports_to===id).length;
+  if(!confirm(`Delete "${n.name}"?`+(kids?` Its ${kids} direct report(s) will move up to its manager.`:''))) return;
+  try{ await sb.from("cr_org_nodes").update({reports_to:n.reports_to||null}).eq("reports_to",id); await sb.from("cr_org_nodes").delete().eq("id",id); closeModal(); const {data}=await sb.from("cr_org_nodes").select("*").order("sort",{ascending:true}); ORG.nodes=data||[]; ocRender(document.getElementById("content")); toast("Deleted"); }
+  catch(e){ toast("Delete failed: "+(e.message||e),true); }
+}
+
 </script>
 </body>
 </html>
