@@ -4933,6 +4933,8 @@ const THEMES = [
     hero:'https://images.unsplash.com/photo-1539109136881-3be0616acf4b?w=2000&q=85&auto=format', side:'https://images.unsplash.com/photo-1483985988355-763728e1935b?w=1200&q=85&auto=format' },
   { id:'ecommerce',   label:'E-Commerce / D2C',  desc:'Gold · Luxe · Retail', swatchBg:'linear-gradient(135deg,#120d04,#3a2a0c)', swatchAcc:'#e6b23c', accent:'#c9962c', accentLight:'#f0c45a', mark:'COM',
     hero:'https://images.unsplash.com/photo-1472851294608-062f824d29cc?w=2000&q=85&auto=format', side:'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=1200&q=85&auto=format' },
+  { id:'photography', label:'Photography / Studio', desc:'Mono · Film · Frames', swatchBg:'linear-gradient(135deg,#0c0c0e,#2a2a30)', swatchAcc:'#e8b06a', accent:'#c88a3c', accentLight:'#f0c07a', mark:'PHO',
+    hero:'https://images.unsplash.com/photo-1452587925148-ce544e77e70d?w=2000&q=85&auto=format', side:'https://images.unsplash.com/photo-1519183071298-a2962feb14f4?w=1200&q=85&auto=format' },
 ];
 
 /* Section editor preset backgrounds — solids + gradients, grouped */
@@ -5115,6 +5117,56 @@ const SAMPLES = {
     ],
     quote:'Stepstones understood our quietness and turned it into a digital home that finally feels like our studio. New enquiries from the right kind of clients have doubled.',
     quoteAuthor:'Aarti Dhawan', quoteRole:'Principal, Studio Tessera',
+  },
+  photography: { ...COMMON,
+    pno:'CG-2026-111', category:'Website Development', theme:'photography',
+    company:'Lumière Studios', initial:'L', industry:'Photography &amp; Visual Studio',
+    clientWeb:'lumierestudios.in',
+    clientAbout:'Lumière Studios is an award-winning photography firm shooting weddings, fashion editorials, and brand campaigns across India. Known for cinematic light and story-first frames, the studio now serves clients from Bangalore, Mumbai, and Dubai.',
+    contact:'Mr. Arjun Nair', contactRole:'Founder &amp; Lead Photographer',
+    email:'arjun@lumierestudios.in', phone:'+919900556677',
+    title:'A Portfolio That Sells the Shot &amp; Books the Shoot',
+    titleAcc:'Books the Shoot',
+    tagline:'A gallery-grade portfolio and a frictionless booking engine — so the work gets seen, the enquiries qualify themselves, and the calendar stays full.',
+    req:[
+      {ico:'i-design', t:'A gallery worthy of the work', d:'Full-bleed, fast-loading galleries that let every frame breathe — weddings, editorials, and brand films in one cinematic showcase.'},
+      {ico:'i-clock', t:'Bookings without the back-and-forth', d:'An enquiry-to-booking flow with packages, availability, and deposits — fewer DMs, more confirmed shoots.'},
+      {ico:'i-users', t:'A private gallery for every client', d:'Password-protected delivery galleries where clients view, favourite, and download their photos — no WeTransfer links.'},
+      {ico:'i-megaphone', t:'Found by the right couples &amp; brands', d:'SEO and Instagram-led discovery tuned for high-intent enquiries, not vanity reach.'},
+    ],
+    scope:[
+      {t:'Brand &amp; Visual Direction', d:'Logo refinement, type system, and a photography-first art direction for the whole site experience.', deliv:['Brand audit','Type system','Art direction']},
+      {t:'Portfolio &amp; Gallery Design', d:'Editorial design with full-bleed galleries, category collections, films, and story-led case studies.', deliv:['Figma designs','Galleries','Case studies']},
+      {t:'Booking &amp; Enquiry Engine', d:'Package pages, availability calendar, deposit payments (Razorpay), and an enquiry flow that qualifies leads.', deliv:['Packages','Calendar','Razorpay']},
+      {t:'Private Client Galleries', d:'Password-protected delivery galleries with favourites, high-res downloads, and print-store upsell.', deliv:['Client galleries','Downloads','Print store']},
+      {t:'CMS, SEO &amp; Launch', d:'Sanity-backed publishing so the studio adds shoots in minutes, plus location SEO and a clean launch.', deliv:['Sanity CMS','SEO','Launch']},
+    ],
+    solIntro:'A photography studio lives and dies by how the work is shown. We are proposing a portfolio that feels like a gallery wall at night — the frames glowing, the chrome invisible — paired with a booking engine that turns admirers into booked shoots without a single manual follow-up.',
+    sol:[
+      {ico:'i-design', t:'Gallery-grade Design', d:'Every page frames the photography like an exhibition — cinematic, full-bleed, distraction-free.'},
+      {ico:'i-globe', t:'Fast, Even at Full-Res', d:'Cloudinary, progressive loading, and smart preloads keep heavy galleries under two seconds.'},
+      {ico:'i-clock', t:'Booking on Autopilot', d:'Packages, availability, and deposits built in — enquiries arrive qualified and pre-paid.'},
+      {ico:'i-users', t:'Private Client Galleries', d:'Beautiful, password-protected delivery galleries with favourites, downloads, and print upsell.'},
+      {ico:'i-search', t:'Discoverable by Intent', d:'Schema-marked shoots, location SEO, and Instagram funnels tuned for couples and brands who convert.'},
+      {ico:'i-handshake', t:'A Calm Partnership', d:'One point of contact, bi-weekly sessions, and a no-fuss working rhythm around your shoot calendar.'},
+    ],
+    stack:'Next.js, Sanity, Cloudinary, Razorpay, Tailwind, Framer Motion',
+    timeline:[
+      {n:'Discovery',d:'Brand audit, archive review, art direction',dur:'1 Week'},
+      {n:'Design',d:'Gallery system, key page mockups',dur:'3 Weeks'},
+      {n:'Build',d:'Site, booking, client galleries, CMS',dur:'4 Weeks'},
+      {n:'Migration',d:'Portfolio archive &amp; shoot library',dur:'1 Week'},
+      {n:'Launch',d:'Soft launch &amp; onboarding',dur:'1 Week'},
+    ],
+    prices:[
+      {d:'Brand &amp; Visual Direction',a:65000},
+      {d:'Portfolio &amp; Gallery Design',a:175000},
+      {d:'Booking &amp; Enquiry Engine',a:135000},
+      {d:'Private Client Galleries',a:115000},
+      {d:'CMS, SEO &amp; Launch',a:85000},
+    ],
+    quote:'Stepstones built us a portfolio that finally looks like our photographs deserve — and the booking engine alone paid for the project in two months.',
+    quoteAuthor:'Nisha Kapoor', quoteRole:'Founder, Noir Frames Studio',
   },
 
   construction: { ...COMMON,
@@ -6791,6 +6843,55 @@ function getIndustryTriptych(theme){
       { l:'02 · Skincare', s:`<img class="vector-photo" src="assets/ecommerce/ec2-skincare.jpg" alt="Skincare store" loading="lazy">` },
       { l:'03 · Furniture', s:`<img class="vector-photo" src="assets/ecommerce/ec3-furniture.jpg" alt="Furniture store" loading="lazy">` },
       { l:'04 · Electronics', s:`<img class="vector-photo" src="assets/ecommerce/ec4-electronics.jpg" alt="Electronics store" loading="lazy">` },
+    ],
+    photography:[
+      { l:'01 · Capture', s:`<svg ${aw}>
+        <text x="200" y="54" text-anchor="middle" font-family="Inter Tight" font-size="11" fill="currentColor" opacity=".6" letter-spacing="3">THE CAMERA</text>
+        <rect x="96" y="150" width="208" height="130" rx="12" stroke-width="2"/>
+        <rect x="96" y="150" width="208" height="130" rx="12" fill="currentColor" opacity=".05"/>
+        <path d="M150 150 L166 128 L234 128 L250 150 Z" stroke-width="2"/>
+        <rect x="250" y="130" width="34" height="16" rx="3" fill="currentColor" opacity=".3"/>
+        <circle cx="200" cy="216" r="46" stroke-width="2"/>
+        <circle cx="200" cy="216" r="30" stroke-width="1.6" opacity=".6"/>
+        <circle cx="200" cy="216" r="14" fill="currentColor" opacity=".25"/>
+        <circle cx="214" cy="202" r="4" fill="currentColor" opacity=".7"/>
+        <circle cx="128" cy="172" r="5" fill="currentColor"/>
+        <rect x="270" y="162" width="20" height="8" rx="2" fill="currentColor" opacity=".4"/>
+        <path d="M150 300 L250 300" stroke-dasharray="3 4" opacity=".4"/>
+      </svg>` },
+      { l:'02 · Gallery', s:`<svg ${aw}>
+        <text x="200" y="52" text-anchor="middle" font-family="Inter Tight" font-size="11" fill="currentColor" opacity=".6" letter-spacing="3">THE GALLERY WALL</text>
+        <line x1="40" y1="300" x2="360" y2="300" opacity=".3"/>
+        <rect x="60" y="90" width="90" height="120" rx="3" stroke-width="2"/>
+        <rect x="70" y="100" width="70" height="100" fill="currentColor" opacity=".16"/>
+        <path d="M70 180 L95 150 L115 170 L140 135 L140 200 L70 200 Z" fill="currentColor" opacity=".35"/>
+        <circle cx="92" cy="122" r="7" fill="currentColor" opacity=".5"/>
+        <rect x="170" y="110" width="80" height="80" rx="3" stroke-width="2"/>
+        <rect x="178" y="118" width="64" height="64" fill="currentColor" opacity=".22"/>
+        <rect x="270" y="90" width="80" height="120" rx="3" stroke-width="2"/>
+        <rect x="278" y="98" width="64" height="104" fill="currentColor" opacity=".12"/>
+        <path d="M278 170 L300 140 L318 160 L342 128 L342 202 L278 202 Z" fill="currentColor" opacity=".3"/>
+        <circle cx="105" cy="214" r="2.5" fill="currentColor" opacity=".5"/>
+        <circle cx="210" cy="200" r="2.5" fill="currentColor" opacity=".5"/>
+        <circle cx="310" cy="218" r="2.5" fill="currentColor" opacity=".5"/>
+      </svg>` },
+      { l:'03 · Studio', s:`<svg ${aw}>
+        <text x="200" y="54" text-anchor="middle" font-family="Inter Tight" font-size="11" fill="currentColor" opacity=".6" letter-spacing="3">THE STUDIO SET</text>
+        <line x1="40" y1="320" x2="360" y2="320" stroke-width="2"/>
+        <path d="M120 320 Q120 180 200 180 Q280 180 280 320" opacity=".5"/>
+        <ellipse cx="86" cy="118" rx="30" ry="18" stroke-width="2"/>
+        <ellipse cx="86" cy="118" rx="30" ry="18" fill="currentColor" opacity=".2"/>
+        <line x1="86" y1="136" x2="86" y2="300"/>
+        <line x1="70" y1="300" x2="102" y2="300"/>
+        <path d="M100 128 L170 170" stroke-dasharray="3 5" opacity=".5"/>
+        <rect x="300" y="110" width="40" height="56" rx="3" stroke-width="2"/>
+        <rect x="300" y="110" width="40" height="56" rx="3" fill="currentColor" opacity=".12"/>
+        <line x1="320" y1="166" x2="320" y2="300"/>
+        <line x1="306" y1="300" x2="334" y2="300"/>
+        <circle cx="200" cy="248" r="30" stroke-width="2"/>
+        <circle cx="200" cy="238" r="12" opacity=".6"/>
+        <path d="M176 270 Q200 256 224 270" opacity=".6"/>
+      </svg>` },
     ],
   };
   return triptychs[theme] || triptychs.citrine;
