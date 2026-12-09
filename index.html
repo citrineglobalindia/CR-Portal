@@ -4691,7 +4691,7 @@ try{ if('serviceWorker' in navigator){ navigator.serviceWorker.getRegistrations(
 boot();
 
 /* ===== Organization Chart ===== */
-let ORG={nodes:[]}; let OC_PHOTO_FILE=null;
+let ORG={nodes:[]}; let OC_PHOTO_FILE=null; let OC_Z=null;
 const OC_CSS=`
 .oc-scroll{overflow:hidden;padding:10px 6px 12px;background-image:radial-gradient(#e7edf6 1.2px,transparent 1.2px);background-size:20px 20px;border-radius:14px}
 .oc-tree{transform-origin:top center;transition:transform .15s}
@@ -4731,6 +4731,14 @@ const OC_CSS=`
 .oc-ik{color:#64748b;font-size:13px}
 .oc-iv{font-weight:600;font-size:13px;text-align:right}
 .oc-photo-row{display:flex;align-items:center;gap:14px;margin-bottom:12px}
+.oc-tools{display:flex;align-items:center;gap:6px;justify-content:flex-end;margin-bottom:8px;flex-wrap:wrap}
+.oc-tb{height:30px;min-width:30px;padding:0 9px;border:1px solid #e2e8f0;background:#fff;border-radius:8px;font-size:15px;font-weight:700;color:#475569;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:5px;transition:.14s}
+.oc-tb:hover{background:#f1f5f9;border-color:#cbd5e1;color:#1e293b}
+.oc-tb-t{font-size:12.5px;font-weight:600}
+.oc-zlbl{min-width:46px;text-align:center;font-size:12.5px;font-weight:700;color:#334155}
+.oc-tb-sep{width:1px;height:20px;background:#e2e8f0;margin:0 3px}
+#oc-cap:fullscreen{background:#fff;padding:20px;overflow:auto}
+#oc-cap:-webkit-full-screen{background:#fff;padding:20px;overflow:auto}
 `;
 function ocDesc(id){ let out=[]; ORG.nodes.filter(n=>n.reports_to===id).forEach(ch=>{ out.push(ch); out=out.concat(ocDesc(ch.id)); }); return out; }
 function ocSubSalary(id){ return ocDesc(id).filter(n=>n.kind!=='dept').reduce((a,n)=>a+Number(n.salary||0),0); }
@@ -4769,7 +4777,7 @@ function ocRender(c){
   const roots=ORG.nodes.filter(n=>!n.reports_to).sort((a,b)=>(a.sort-b.sort));
   let tree;
   if(!ORG.nodes.length){ tree=`<div class="card pad empty"><div class="an-empty-ic">🏢</div><div><b>Build your organization chart</b></div><div class="sub1" style="margin:6px auto 0;max-width:420px">Add the Managing Director first, then add people and departments under them.</div>${canStaff()?`<div style="margin-top:14px"><button class="btn" onclick="ocForm(null,'person')">+ Add first person</button></div>`:''}</div>`; }
-  else tree=`<div class="card pad"><div class="oc-scroll"><div class="oc-tree">`+'<ul>'+roots.map(r=>`<li>${ocNodeCard(r)}${ocTreeHTML(r.id)}</li>`).join('')+'</ul>'+`</div></div></div>`;
+  else tree=`<div class="card pad" id="oc-cap"><div class="oc-tools"><button class="oc-tb" onclick="ocZoom(-0.1)" title="Zoom out">\u2212</button><span class="oc-zlbl" id="oc-zlbl">100%</span><button class="oc-tb" onclick="ocZoom(0.1)" title="Zoom in">+</button><button class="oc-tb oc-tb-t" onclick="ocZoomReset()" title="Fit to screen">Fit</button><span class="oc-tb-sep"></span><button class="oc-tb oc-tb-t" onclick="ocFull()" title="Full screen">\u2922 Full screen</button><button class="oc-tb oc-tb-t" onclick="ocPDF()" title="Download PDF">\u2B07 PDF</button></div><div class="oc-scroll"><div class="oc-tree">`+'<ul>'+roots.map(r=>`<li>${ocNodeCard(r)}${ocTreeHTML(r.id)}</li>`).join('')+'</ul>'+`</div></div></div>`;
   c.innerHTML=`<style>${OC_CSS}</style>
   <div class="ph"><div class="ph-ic">${IC.orgchart||IC.overview}</div><div><h1>Organization Chart</h1><div class="psub">Team structure with photos, designations &amp; salaries. Click the ⓘ on any card for full details.</div></div>
     <div class="ph-r">${canStaff()?`<button class="btn ghost" onclick="ocForm(null,'dept')">+ Department</button> <button class="btn" onclick="ocForm(null,'person')"><span>${IC.plus||'+'}</span> Add person</button>`:''}</div>
@@ -4777,28 +4785,15 @@ function ocRender(c){
   <div class="ov-stats oc-mini" style="margin-bottom:14px">${stats.map(z=>`<div class="ov-stat"><div class="ov-ic" style="background:${z[2+1]};color:${z[2]}">${z[4]}</div><div class="ov-l">${z[0]}</div><div class="ov-v">${z[1]}</div></div>`).join("")}</div>
   ${tree}`;
   if(!window.__ocFitBound){window.addEventListener("resize",function(){ if(location.hash.indexOf("orgchart")>=0) ocFit(); }); window.__ocFitBound=1; }
+  if(!window.__ocFSBound){ document.addEventListener("fullscreenchange",function(){ setTimeout(ocFit,120); }); document.addEventListener("webkitfullscreenchange",function(){ setTimeout(ocFit,120); }); window.__ocFSBound=1; }
   requestAnimationFrame(ocFit);
 }
-function ocFit(){ try{ const sc=document.querySelector(".oc-scroll"); const tr=document.querySelector(".oc-tree"); if(!sc||!tr)return; tr.style.transform="none"; const availW=sc.clientWidth-4; const w=tr.scrollWidth, h=tr.scrollHeight; const top=sc.getBoundingClientRect().top; const availH=Math.max(260, window.innerHeight-top-20); let s=Math.min(availW/w, availH/h, 1); if(!isFinite(s)||s<=0)s=1; if(s<0.5)s=0.5; tr.style.transform="scale("+s+")"; sc.style.height=(h*s+6)+"px"; }catch(_){ } }
-function ocPhotoPick(){ const el=document.getElementById("oc-photo-file"); if(el)el.click(); }
-function ocPhotoUp(inp){ const f=inp.files&&inp.files[0]; if(!f)return; OC_PHOTO_FILE=f; const rd=new FileReader(); rd.onload=e=>{ const p=document.getElementById("oc-photo-prev"); if(p)p.innerHTML=`<img src="${e.target.result}" style="width:72px;height:72px;border-radius:50%;object-fit:cover">`; }; rd.readAsDataURL(f); }
-function ocForm(id,defKind){
-  OC_PHOTO_FILE=null;
-  const n=id?ORG.nodes.find(x=>x.id===id):null;
-  const kind=n?n.kind:(defKind||'person');
-  const others=ORG.nodes.filter(x=>!n||x.id!==n.id);
-  const mgrOpts='<option value="">— None (top level) —</option>'+others.map(o=>`<option value="${o.id}" ${n&&n.reports_to===o.id?'selected':''}>${esc(o.name)}${o.designation?' ('+esc(o.designation)+')':''}</option>`).join('');
-  const prev = n&&n.photo_path?`<img src="${esc(supaImg(n.photo_path))}" style="width:72px;height:72px;border-radius:50%;object-fit:cover">`:`<div style="width:72px;height:72px;border-radius:50%;background:#eef1f6;display:flex;align-items:center;justify-content:center;color:#94a3b8;font-size:12px">Photo</div>`;
-  const body=`<input type="hidden" id="oc-id" value="${id||''}"><input type="hidden" id="oc-kind" value="${kind}">
-   ${kind==='person'?`<div class="oc-photo-row"><div id="oc-photo-prev">${prev}</div><button class="btn ghost" type="button" onclick="ocPhotoPick()">Upload photo</button><input type="file" id="oc-photo-file" accept="image/*" style="display:none" onchange="ocPhotoUp(this)"></div>`:''}
-   <div class="g2"><div class="fld2"><label>${kind==='dept'?'Department name':'Full name'}</label><input id="oc-name" class="inp" value="${n?esc(n.name):''}" placeholder="${kind==='dept'?'e.g. Marketing Dept':'e.g. John Doe'}"></div>
-   <div class="fld2"><label>Designation</label><input id="oc-desig" class="inp" value="${n?esc(n.designation||''):''}" placeholder="e.g. Marketing Head"></div></div>
-   <div class="g2">${kind==='person'?`<div class="fld2"><label>Monthly salary (₹)</label><input id="oc-sal" type="number" class="inp" value="${n?Number(n.salary||0):''}" placeholder="0"></div>`:'<div class="fld2"></div>'}
-   <div class="fld2"><label>Reports to</label><select id="oc-mgr" class="inp">${mgrOpts}</select></div></div>
-   ${kind==='person'?`<div class="g2"><div class="fld2"><label>Location</label><input id="oc-loc" class="inp" value="${n?esc(n.location||''):''}" placeholder="City / office"></div><div class="fld2"><label>Joined</label><input id="oc-join" type="date" class="inp" value="${n&&n.join_date?String(n.join_date).slice(0,10):''}"></div></div>`:''}
-   <div class="fld2"><label>Notes (shown in details)</label><textarea id="oc-info" class="inp" rows="3" placeholder="Responsibilities, extra info…">${n?esc(n.info||''):''}</textarea></div>`;
-  sheet(id?('Edit '+(kind==='dept'?'department':'member')):('Add '+(kind==='dept'?'department':'person')), body, {icon:IC.orgchart, foot:`<button class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn" onclick="ocSave()">Save</button>`});
-}
+function ocFit(){ try{ const sc=document.querySelector(".oc-scroll"); const tr=document.querySelector(".oc-tree"); if(!sc||!tr)return; tr.style.transform="none"; tr.style.transformOrigin="top center"; const availW=sc.clientWidth-4; const w=tr.scrollWidth, h=tr.scrollHeight; const top=sc.getBoundingClientRect().top; const availH=Math.max(260, window.innerHeight-top-20); let s0=Math.min(availW/w, availH/h, 1); if(!isFinite(s0)||s0<=0)s0=1; if(s0<0.3)s0=0.3; window.__ocS0=s0; let s=(OC_Z!=null)?OC_Z:s0; tr.style.transform="scale("+s+")"; sc.style.height=(h*s+6)+"px"; sc.style.overflowX=(w*s>availW+1)?"auto":"hidden"; sc.style.overflowY="hidden"; const lbl=document.getElementById("oc-zlbl"); if(lbl)lbl.textContent=Math.round(s*100)+"%"; }catch(_){ } }
+function ocZoom(d){ const s0=window.__ocS0||1; const cur=(OC_Z!=null)?OC_Z:s0; let nz=+(cur+d).toFixed(2); if(nz<0.3)nz=0.3; if(nz>2.5)nz=2.5; OC_Z=nz; ocFit(); }
+function ocZoomReset(){ OC_Z=null; ocFit(); }
+function ocFull(){ const el=document.getElementById("oc-cap"); if(!el)return; try{ if(!document.fullscreenElement&&!document.webkitFullscreenElement){ (el.requestFullscreen||el.webkitRequestFullscreen||function(){}).call(el); } else { (document.exitFullscreen||document.webkitExitFullscreen||function(){}).call(document); } }catch(_){ } }
+async function ocPDF(){ const tr=document.querySelector(".oc-tree"); const sc=document.querySelector(".oc-scroll"); if(!tr||!window.html2canvas||!(window.jspdf&&window.jspdf.jsPDF)){ toast("PDF tools not ready",true); return; } toast("Preparing PDF\u2026"); const pt=tr.style.transform, ph2=sc.style.height, pox=sc.style.overflowX; tr.style.transform="none"; sc.style.height="auto"; sc.style.overflowX="visible"; try{ const canvas=await html2canvas(tr,{scale:2,backgroundColor:"#ffffff"}); const img=canvas.toDataURL("image/png"); const {jsPDF}=window.jspdf; const land=canvas.width>=canvas.height; const pdf=new jsPDF({orientation:land?"l":"p",unit:"pt",format:"a4"}); const pw=pdf.internal.pageSize.getWidth(), ph=pdf.internal.pageSize.getHeight(); const m=22; const aw=pw-m*2, ah=ph-m*2-16; const r=Math.min(aw/canvas.width, ah/canvas.height); const iw=canvas.width*r, ih=canvas.height*r; pdf.setFontSize(13); pdf.setTextColor(20,24,40); pdf.text("StepStones Solutions \u2014 Organization Chart",m,20); pdf.addImage(img,"PNG",(pw-iw)/2,(ph-ih)/2+8,iw,ih); pdf.save("StepStones-Org-Chart.pdf"); toast("PDF downloaded"); }catch(e){ toast("PDF failed: "+(e.message||e),true); } finally{ tr.style.transform=pt; sc.style.height=ph2; sc.style.overflowX=pox; ocFit(); } }
+
 async function ocSave(){
   const id=v("oc-id"), kind=v("oc-kind"); const name=v("oc-name").trim(); if(!name){ toast("Name is required",true); return; }
   const rec={ name, designation:v("oc-desig").trim()||null, kind, reports_to:v("oc-mgr")||null, info:v("oc-info").trim()||null };
