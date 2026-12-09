@@ -5064,6 +5064,29 @@
 .site .sec.cta-sec{padding-top:36px !important;padding-bottom:36px !important}
 .site .sec .sec-inner > .reveal:first-child{margin-top:0 !important}
 .site .deliver-matrix{margin-top:26px !important;gap:24px !important}
+
+/* ===== Mobile cover: two fields per row, side-by-side buttons, smaller cover image ===== */
+@media (max-width:760px){
+  .site .client-info-grid{display:grid !important;grid-template-columns:1fr 1fr !important;column-gap:0 !important}
+  .site .client-info-grid .info-cell{min-width:0;padding-top:12px !important;padding-bottom:12px !important}
+  .site .client-info-grid .info-cell:nth-child(odd){padding-right:12px !important;padding-left:0 !important;border-left:none !important}
+  .site .client-info-grid .info-cell:nth-child(even){padding-left:12px !important;padding-right:0 !important;border-left:1px solid rgba(255,255,255,.08) !important}
+  .site .client-info-grid .info-cell[style*="grid-column"]{padding-left:0 !important;padding-right:0 !important;border-left:none !important}
+  .site .client-info-grid .info-cell[style*="grid-column"] ~ .info-cell:nth-child(even){padding-left:0 !important;padding-right:12px !important;border-left:none !important}
+  .site .client-info-grid .info-cell[style*="grid-column"] ~ .info-cell:nth-child(odd){padding-left:12px !important;padding-right:0 !important;border-left:1px solid rgba(255,255,255,.08) !important}
+  .site .client-info-grid .info-cell .v{font-size:13px !important;overflow-wrap:anywhere;word-break:break-word;line-height:1.35 !important}
+  .site .client-info-grid .info-cell .k{font-size:9px !important;letter-spacing:.16em !important}
+  .site .hero-cta-row{display:grid !important;grid-template-columns:1fr 1fr !important;gap:10px !important;margin-top:18px !important}
+  .site .hero-cta-row a{width:auto !important;padding:13px 10px !important;font-size:12px !important;white-space:nowrap}
+  .site .hero-text{padding-bottom:22px !important}
+  .site .hero-meta{margin-top:18px !important}
+  .site .hero-image-pane{min-height:0 !important;padding:22px 18px 40px !important}
+  .site .hero-image-pane:has(img.vector-photo){min-height:0 !important;height:auto !important;padding:0 !important}
+  .site .vector-cycle-wrap:has(img.vector-photo){height:70vw !important;min-height:0 !important;max-height:none !important}
+  .site .vector-cycle-wrap:not(:has(img.vector-photo)){max-width:250px !important;height:270px !important;padding:20px !important}
+  .site .vector-cycle-wrap:has(img.vector-photo) .vector-dots{bottom:12px !important}
+  .site .hero{min-height:0 !important}
+}
 </style>
 </head>
 <body>
