@@ -4411,6 +4411,12 @@
   @media (max-width:760px){ .site .req-grid{grid-template-columns:1fr !important} }
   .site .req-card{min-height:208px !important;box-shadow:0 2px 10px rgba(0,0,0,.03) !important}
   .site .req-card:hover{box-shadow:0 26px 52px rgba(0,0,0,.09), 0 8px 18px rgba(0,0,0,.05) !important}
+  /* Service checklist in editor */
+  .svc-checklist{display:grid;grid-template-columns:1fr;gap:6px;max-height:300px;overflow:auto;padding:8px;border:1px solid var(--line,#e6e6e6);border-radius:10px;background:#fafafa;margin-bottom:12px}
+  .svc-item{display:flex;align-items:center;gap:9px;padding:7px 9px;border-radius:8px;font-size:12.5px;cursor:pointer;border:1px solid transparent;transition:.15s;line-height:1.25}
+  .svc-item:hover{background:#fff;border-color:#eee}
+  .svc-item.on{background:#fff7ec;border-color:#f0dcae;font-weight:600;color:#1a1a1a}
+  .svc-item input{width:15px;height:15px;accent-color:#c9962c;flex-shrink:0;cursor:pointer}
 </style>
 </head>
 <body>
@@ -4593,6 +4599,11 @@
         <summary><span style="display:flex;align-items:center"><span class="num">01</span>Section 01 · Requirements</span></summary>
         <div class="acc-body">
           <div data-section-mount="requirements"></div>
+          <div style="font-size:11px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.06em;margin:14px 0 8px;display:flex;justify-content:space-between;align-items:center">
+            <span>Quick add — common services</span>
+            <span style="font-weight:500;text-transform:none;letter-spacing:0"><a onclick="svcSelectAll(true)" style="cursor:pointer;color:var(--gold,#c9962c)">All</a> &middot; <a onclick="svcSelectAll(false)" style="cursor:pointer;color:var(--muted)">None</a></span>
+          </div>
+          <div class="svc-checklist" id="svcChecklist"></div>
           <div style="font-size:11px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.06em;margin:14px 0 8px">Service items (3–6)</div>
           <div class="item-list" id="reqList"></div>
           <button class="add-btn" onclick="addReq()">+ Add Service</button>
@@ -4920,6 +4931,49 @@
 <script>
 /* ===================== CONSTANTS ===================== */
 const ICONS = ['i-target','i-rocket','i-bulb','i-chart','i-shield','i-users','i-code','i-mobile','i-search','i-megaphone','i-trophy','i-handshake','i-design','i-globe','i-clock','i-spark','i-cart'];
+const SERVICE_PRESETS = [
+  { ico:"i-target",    t:"Lead Generation", d:"Generate qualified enquiries for your priority services and offerings." },
+  { ico:"i-megaphone", t:"Meta Ads Management", d:"Run Facebook and Instagram campaigns using walkthroughs, before-and-after creatives, and lead forms." },
+  { ico:"i-search",    t:"Google Search Ads Management", d:"Reach people actively searching for your services in your service areas." },
+  { ico:"i-rocket",    t:"Retargeting Campaigns", d:"Re-engage website visitors and people who have interacted with your content." },
+  { ico:"i-users",     t:"Social Media Management", d:"Plan the content calendar, publish posts, and manage comments and messages." },
+  { ico:"i-chart",     t:"Social Media Profile Growth", d:"Improve bios, highlights, and pinned posts, and grow reach among relevant local audiences." },
+  { ico:"i-design",    t:"Content Creation", d:"Produce walkthrough reels, tips, explainers, and client testimonial videos." },
+  { ico:"i-bulb",      t:"Brand Positioning & Creative Direction", d:"Define what sets the company apart and give its website, profiles, and ads a consistent look and voice." },
+  { ico:"i-globe",     t:"Google Business Profile Optimisation", d:"Update services, service areas, photos, and business info for Google Search and Maps." },
+  { ico:"i-search",    t:"Local SEO", d:"Optimise website pages for local searches and near-me queries in your service areas." },
+  { ico:"i-mobile",    t:"Website & Landing Page Optimisation", d:"Improve the mobile experience and make it easy to request a quote, enquire on WhatsApp, or book." },
+  { ico:"i-trophy",    t:"Project Portfolio & Case Studies", d:"Present completed projects with before-and-after photos, the brief, and the solutions delivered." },
+  { ico:"i-shield",    t:"Review & Reputation Management", d:"Collect genuine reviews, respond to feedback, and feature testimonials across marketing channels." },
+  { ico:"i-handshake", t:"Lead Qualification & WhatsApp Follow-Up", d:"Capture type, location, budget, and timeline, then follow up to book consultations or site visits." },
+  { ico:"i-chart",     t:"Conversion Tracking & Monthly Reporting", d:"Track qualified enquiries, cost per qualified lead, consultations booked, and projects won by channel." },
+];
+function renderServiceChecklist(){
+  const box=document.getElementById('svcChecklist'); if(!box) return;
+  const have=new Set((state.req||[]).map(r=>(r.t||'').trim().toLowerCase()));
+  box.innerHTML = SERVICE_PRESETS.map((p,i)=>{
+    const on=have.has(p.t.trim().toLowerCase());
+    return `<label class="svc-item${on?' on':''}" title="${esc(p.d)}">
+      <input type="checkbox" ${on?'checked':''} onchange="svcToggle(${i})">
+      <span>${esc(p.t)}</span>
+    </label>`;
+  }).join('');
+}
+function svcToggle(i){
+  const p=SERVICE_PRESETS[i]; if(!p) return;
+  const key=p.t.trim().toLowerCase();
+  const idx=(state.req||[]).findIndex(r=>(r.t||'').trim().toLowerCase()===key);
+  if(idx>=0){ state.req.splice(idx,1); } else { state.req.push({ico:p.ico,t:p.t,d:p.d}); }
+  renderItemLists(); render();
+}
+function svcSelectAll(on){
+  const have=new Set((state.req||[]).map(r=>(r.t||'').trim().toLowerCase()));
+  SERVICE_PRESETS.forEach(p=>{ const key=p.t.trim().toLowerCase();
+    if(on && !have.has(key)) state.req.push({ico:p.ico,t:p.t,d:p.d});
+    if(!on){ const idx=state.req.findIndex(r=>(r.t||'').trim().toLowerCase()===key); if(idx>=0)state.req.splice(idx,1); }
+  });
+  renderItemLists(); render();
+}
 const COLORS = ['#d4a017','#4a6cff','#10b981','#ec4899','#f97316','#8b5cf6','#06b6d4','#ef4444','#84cc16','#0ea5e9'];
 
 const THEMES = [
@@ -6300,6 +6354,7 @@ function setIcon(arr, idx, ic){
 function esc(s){ return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 
 function renderItemLists(){
+  try{ renderServiceChecklist(); }catch(_){}
   // Requirements
   const rl = document.getElementById('reqList'); rl.innerHTML='';
   state.req.forEach((s,i)=>{
