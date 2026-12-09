@@ -8019,13 +8019,6 @@ function renderSite(){
           <stop offset="0.74" stop-color="#e0b150"/>
           <stop offset="1" stop-color="#5f4517"/>
         </linearGradient>
-        <!-- stone marble haze around the fracture -->
-        <filter id="marbleHaze" x="-20%" y="-20%" width="140%" height="140%">
-          <feTurbulence type="fractalNoise" baseFrequency="0.009 0.014" numOctaves="4" seed="11" result="n">
-            <animate attributeName="seed" values="11;16;11" dur="26s" repeatCount="indefinite"/>
-          </feTurbulence>
-          <feColorMatrix in="n" type="matrix" values="0 0 0 0 0.62  0 0 0 0 0.47  0 0 0 0 0.20  0 0 0 0.6 0"/>
-        </filter>
         <!-- roughen the vein edges into an organic crack + slow living motion -->
         <filter id="veinRough" x="-40%" y="-40%" width="180%" height="180%">
           <feTurbulence type="fractalNoise" baseFrequency="0.022 0.032" numOctaves="3" seed="4" result="t">
@@ -8039,10 +8032,6 @@ function renderSite(){
           <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
         </filter>
       </defs>
-      <!-- faint gold marble mottling hugging the crack -->
-      <g class="marble-haze">
-        <path d="${vMain}" fill="none" stroke="#000" stroke-width="150" filter="url(#marbleHaze)" opacity="0.5" stroke-linecap="round"/>
-      </g>
       <!-- the fractured gold vein (displacement = cracked stone edges) -->
       <g class="marble-veins" filter="url(#veinRough)">
         <g fill="none" stroke="url(#goldVein)" stroke-linecap="round" stroke-linejoin="round">
