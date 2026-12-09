@@ -3188,9 +3188,10 @@
   .site .vector-dots .dot{width:34px;height:3px;border-radius:3px;background:rgba(255,255,255,.14)}
   .site .vector-dots .dot.active{background:rgba(255,255,255,.14)}
   .site .vector-slide img.vector-photo{
-    width:100% !important;height:100% !important;object-fit:cover;border-radius:16px;display:block;
-    box-shadow:0 22px 50px rgba(0,0,0,.55);
+    width:100% !important;height:100% !important;object-fit:contain;border-radius:14px;display:block;
+    background:#0c0a0e;box-shadow:0 22px 50px rgba(0,0,0,.55);
   }
+  .site .vector-cycle-wrap:has(img.vector-photo){padding:14px !important;height:492px !important;max-width:460px !important}
 
 
   @media (max-width:980px){
