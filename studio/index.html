@@ -4981,6 +4981,14 @@
 .sw-ed-up{display:block;text-align:center;margin-top:8px;cursor:pointer}
 .sw-ed-empty{font-size:12px;color:#8a8a92;padding:8px 2px}
 .sw-ed-busy{font-size:12px;font-weight:700;color:#b4740f;background:#fdf6e3;border:1px solid #f0e2b8;border-radius:8px;padding:8px 10px;margin-bottom:8px}
+
+.sw-ig{border:1px solid #f0d9c8;background:#fff9f4;border-radius:10px;padding:10px 12px;margin-bottom:12px}
+.sw-ig label{display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#b4571f;margin-bottom:6px}
+.sw-ig-row{display:flex;gap:6px}
+.sw-ig-row input{flex:1;min-width:0;font-size:12px;padding:8px 10px;border:1px solid #e6cdbb;border-radius:8px;background:#fff}
+.sw-ig-row button{flex-shrink:0;background:#c8672b;color:#fff;border:none;border-radius:8px;font-weight:700;font-size:12px;padding:0 14px;cursor:pointer}
+.sw-ig-row button:disabled{opacity:.5;cursor:default}
+.sw-ig-help{font-size:11px;color:#7a6a5f;margin-top:7px;line-height:1.45}
 </style>
 </head>
 <body>
@@ -5888,6 +5896,7 @@ function renderWorkEditor(){
   var box=document.getElementById('workEditor'); if(!box) return;
   var w=swState();
   if(swCanLib() && !SW.loaded && !SW.loading) swLoadLib();
+  if(swCanLib()) swIgAccounts();
   var block=function(kind){
     var sel = kind==='reel'?w.reels:w.posters, selKeys=sel.map(swKey);
     var lib = SW.lib.filter(function(x){return x.kind===kind;}).map(function(x){ return {id:x.id, url:x.url, thumb:x.thumb||'', title:x.title||'', path:x.path||''}; });
@@ -5909,6 +5918,8 @@ function renderWorkEditor(){
           : '<div class="sw-ed-empty">Sign in to the portal to upload and use your media library.</div>');
   };
   box.innerHTML = (SW.busy?'<div class="sw-ed-busy">'+esc(SW.busy)+'</div>':'')
+    + (swCanLib() ? '<div class="sw-ig"><label>Import from Instagram</label><div class="sw-ig-row"><input type="url" id="swIgUrl" placeholder="Paste a post or reel link (instagram.com/reel/\u2026)" value="'+esc(SW.igUrl||'')+'" oninput="SW.igUrl=this.value" onkeydown="if(event.key===\'Enter\'){event.preventDefault();swIgImport();}"><button type="button" onclick="swIgImport()"'+(SW.busy?' disabled':'')+'>Import</button></div>'
+        + '<div class="sw-ig-help">Works for posts from Instagram accounts connected in the portal'+(SW.igAccounts&&SW.igAccounts.length?': <b>@'+SW.igAccounts.map(esc).join('</b>, <b>@')+'</b>':'')+'. Videos go to Reels, images to Posters. For anything else, download the file and use Upload below.</div></div>' : '')
     + '<div class="row"><div class="field"><label>Reels row title</label><input type="text" value="'+esc(w.reelsTitle)+'" oninput="swState().reelsTitle=this.value;render(true)"></div>'
     + '<div class="field"><label>Posters row title</label><input type="text" value="'+esc(w.postersTitle)+'" oninput="swState().postersTitle=this.value;render(true)"></div></div>'
     + block('reel') + block('poster');
@@ -5925,6 +5936,34 @@ function swTitle(kind,key,v){
   arr.forEach(function(x){ if(swKey(x)===f.k) x.title=v; });
   if(f.lib){ f.lib.title=v; clearTimeout(SW._tt); SW._tt=setTimeout(function(){ try{ SP.sb.from('sp_media').update({title:v}).eq('id',f.lib.id).then(function(){}); }catch(_){} },700); }
   render(true);
+}
+async function swIgCall(body){
+  var r=await SP.sb.functions.invoke('ig-import',{body:body});
+  if(r.error){ var j=null; try{ j=await r.error.context.json(); }catch(_){} return j||{error:r.error.message||'Request failed'}; }
+  return r.data||{};
+}
+async function swIgAccounts(){ if(SW._igAsked||!swCanLib()) return; SW._igAsked=true; try{ var j=await swIgCall({action:'accounts'}); if(j&&j.accounts){ SW.igAccounts=j.accounts; renderWorkEditor(); } }catch(_){} }
+async function swIgImport(){
+  var url=(SW.igUrl||'').trim(); if(!url){ var e=document.getElementById('swIgUrl'); if(e) e.focus(); return; }
+  if(!/instagram\.com\//i.test(url)){ showToast('Paste an Instagram post or reel link'); return; }
+  if(SW.busy) return;
+  SW.busy='Importing from Instagram\u2026 this can take up to a minute for videos'; renderWorkEditor();
+  var j; try{ j=await swIgCall({url:url}); }catch(e){ j={error:String(e.message||e)}; }
+  SW.busy='';
+  if(!j || !j.ok){
+    if(j && j.accounts) SW.igAccounts=j.accounts;
+    renderWorkEditor();
+    showToast(j && j.error==='not_connected' ? 'That post is not from a connected Instagram account, so it cannot be imported. Download it and use Upload instead.' : ('Import failed: '+((j&&(j.message||j.error))||'unknown error')));
+    return;
+  }
+  var w=swState(), added=0;
+  (j.items||[]).forEach(function(it){
+    if(!SW.lib.some(function(x){return x.id===it.id;})) SW.lib.unshift(it);
+    var arr=it.kind==='reel'?w.reels:w.posters;
+    if(arr.map(swKey).indexOf(it.url)<0){ arr.push({url:it.url, thumb:it.thumb||'', title:it.title||'', demo:false}); added++; }
+  });
+  SW.igUrl=''; swTouch();
+  showToast((j.reused?'Already in your library \u2014 ':'Imported ')+(j.items||[]).length+' item'+((j.items||[]).length===1?'':'s')+(j.account?(' from @'+j.account):'')+(added?' and added to this proposal':'')+((j.errors&&j.errors.length)?(' ('+j.errors.length+' skipped)'):''));
 }
 async function swDelete(id){
   var it=SW.lib.filter(function(x){return x.id===id;})[0]; if(!it) return;
