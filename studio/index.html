@@ -4646,13 +4646,37 @@
   mask-image:radial-gradient(130% 120% at 72% 8%, #000 0%, #000 42%, rgba(0,0,0,.5) 66%, transparent 88%);
   opacity:.95}
 .site .hero-marble .marble-svg{position:absolute;inset:0;width:100%;height:100%;display:block}
-.site .hero-marble .marble-veins{animation:veinBreath 7.5s ease-in-out infinite}
-@keyframes veinBreath{0%,100%{opacity:.7;filter:drop-shadow(0 0 1.5px rgba(224,179,57,.2))}50%{opacity:1;filter:drop-shadow(0 0 9px rgba(255,226,140,.55))}}
-.site .hero-marble .vein-spark{stroke-dashoffset:470;animation:veinSpark 6.5s cubic-bezier(.55,.1,.4,.9) infinite}
-@keyframes veinSpark{0%{stroke-dashoffset:470;opacity:0}10%{opacity:1}58%{opacity:1}70%{stroke-dashoffset:0;opacity:0}100%{stroke-dashoffset:0;opacity:0}}
+/* THUNDER STRIKE: crack sits dim, then flashes bright top-to-bottom with a flicker */
+.site .hero-marble .marble-veins{animation:thunderBody 4.6s ease-out infinite}
+@keyframes thunderBody{
+  0%{opacity:.14;filter:brightness(.8)}
+  3%{opacity:1;filter:brightness(1.9) drop-shadow(0 0 8px rgba(255,228,150,.8))}
+  5%{opacity:.35;filter:brightness(1)}
+  7%{opacity:1;filter:brightness(2) drop-shadow(0 0 10px rgba(255,235,170,.9))}
+  11%{opacity:.75;filter:brightness(1.2)}
+  22%{opacity:.14;filter:brightness(.8)}
+  100%{opacity:.14;filter:brightness(.8)}
+}
+.site .hero-marble .vein-bolt{opacity:0;animation:thunderBolt 4.6s ease-out infinite}
+@keyframes thunderBolt{
+  0%{stroke-dashoffset:100;opacity:0}
+  3%{stroke-dashoffset:0;opacity:1}
+  5%{opacity:.15}
+  7%{opacity:1}
+  12%{opacity:.7}
+  18%{opacity:0}
+  100%{stroke-dashoffset:0;opacity:0}
+}
+.site .hero-marble::after{content:"";position:absolute;top:4%;right:8%;width:62%;height:58%;pointer-events:none;
+  background:radial-gradient(closest-side, rgba(255,240,205,.5), rgba(255,220,150,.14) 45%, transparent 72%);
+  filter:blur(10px);opacity:0;animation:thunderGlow 4.6s ease-out infinite;z-index:-1}
+@keyframes thunderGlow{
+  0%{opacity:0}3%{opacity:.5}5%{opacity:.12}7%{opacity:.42}12%{opacity:.08}18%{opacity:0}100%{opacity:0}
+}
 @media (prefers-reduced-motion:reduce){
-  .site .hero-marble .marble-veins{animation:none;opacity:.8}
-  .site .hero-marble .vein-spark{display:none}
+  .site .hero-marble .marble-veins{animation:none;opacity:.85}
+  .site .hero-marble .vein-bolt{display:none}
+  .site .hero-marble::after{display:none}
 }
 @media (max-width:980px){ .site .hero-marble{opacity:.55;
   -webkit-mask-image:radial-gradient(150% 120% at 75% 0%, #000 0%, #000 45%, transparent 85%);
@@ -8048,7 +8072,7 @@ function renderSite(){
       <!-- crisp white-hot core + travelling shimmer, same rough path -->
       <g filter="url(#veinRough)">
         <path d="${vMain}" fill="none" stroke="#fff7df" stroke-width="0.7" stroke-linecap="round" opacity="0.6"/>
-        <path class="vein-spark" d="${vMain}" fill="none" stroke="#fff6da" stroke-width="2" stroke-linecap="round" stroke-dasharray="30 1400" filter="url(#sparkGlow)"/>
+        <path class="vein-bolt" d="${vMain}" pathLength="100" fill="none" stroke="#fffaf0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="100" stroke-dashoffset="100" filter="url(#sparkGlow)"/>
       </g>
     </svg>`;
   const html = `
