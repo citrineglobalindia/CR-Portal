@@ -3228,10 +3228,16 @@
   }
   .site .hero-text::before{display:none !important}
   .site .hero-eyebrow{
-    color:rgba(255,255,255,0.7) !important;font-family:'Inter Tight',sans-serif !important;
-    justify-content:flex-start !important;letter-spacing:.18em !important;font-weight:500 !important;
-    font-size:11px !important;margin-bottom:14px !important;
+    display:inline-flex !important;align-items:center !important;gap:9px !important;
+    color:var(--acc) !important;font-family:'Inter Tight',sans-serif !important;
+    justify-content:flex-start !important;letter-spacing:.2em !important;font-weight:700 !important;
+    font-size:11px !important;margin-bottom:16px !important;text-transform:uppercase !important;
+    padding:7px 14px 7px 12px !important;border-radius:999px !important;
+    background:color-mix(in srgb, var(--acc) 14%, transparent) !important;
+    border:1px solid color-mix(in srgb, var(--acc) 42%, transparent) !important;
+    box-shadow:0 0 22px -6px color-mix(in srgb, var(--acc) 55%, transparent) !important;
   }
+  .site .hero-eyebrow .dot{width:7px !important;height:7px !important;box-shadow:0 0 8px var(--acc) !important}
   .site .hero-client-card{
     border-color:rgba(255,255,255,0.12) !important;justify-content:flex-start !important;
     margin:0 0 24px !important;padding:18px 0 !important;
