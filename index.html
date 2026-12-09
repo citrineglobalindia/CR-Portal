@@ -4693,20 +4693,20 @@ boot();
 /* ===== Organization Chart ===== */
 let ORG={nodes:[]}; let OC_PHOTO_FILE=null;
 const OC_CSS=`
-.oc-scroll{overflow:hidden;padding:12px 6px 14px;background-image:radial-gradient(#e7edf6 1.2px,transparent 1.2px);background-size:20px 20px;border-radius:14px}
+.oc-scroll{overflow:hidden;padding:10px 6px 12px;background-image:radial-gradient(#e7edf6 1.2px,transparent 1.2px);background-size:20px 20px;border-radius:14px}
 .oc-tree{transform-origin:top center;transition:transform .15s}
-.oc-tree ul{position:relative;padding-top:20px;display:flex;justify-content:center;margin:0;padding-left:0}
-.oc-tree li{list-style:none;position:relative;padding:20px 7px 0;text-align:center}
-.oc-tree li::before,.oc-tree li::after{content:'';position:absolute;top:0;right:50%;width:50%;height:20px;border-top:2px solid #c9d4e6}
+.oc-tree ul{position:relative;padding-top:16px;display:flex;justify-content:center;margin:0;padding-left:0}
+.oc-tree li{list-style:none;position:relative;padding:16px 4px 0;text-align:center}
+.oc-tree li::before,.oc-tree li::after{content:'';position:absolute;top:0;right:50%;width:50%;height:16px;border-top:2px solid #c9d4e6}
 .oc-tree li::after{right:auto;left:50%;border-left:2px solid #c9d4e6}
 .oc-tree li:only-child::before,.oc-tree li:only-child::after{display:none}
 .oc-tree li:first-child::before,.oc-tree li:last-child::after{border:0}
 .oc-tree li:last-child::before{border-right:2px solid #c9d4e6;border-radius:0 7px 0 0}
 .oc-tree li:first-child::after{border-radius:7px 0 0 0}
-.oc-tree ul ul::before{content:'';position:absolute;top:0;left:50%;border-left:2px solid #c9d4e6;width:0;height:20px}
+.oc-tree ul ul::before{content:'';position:absolute;top:0;left:50%;border-left:2px solid #c9d4e6;width:0;height:16px}
 .oc-tree>ul{padding-top:0}
 .oc-tree>ul>li:only-child{padding-top:0}
-.oc-card{position:relative;display:inline-flex;flex-direction:column;align-items:center;gap:1px;width:138px;padding:13px 9px 11px;background:#fff;border:1px solid #e9edf4;border-radius:14px;box-shadow:0 3px 10px rgba(16,24,40,.07);transition:transform .16s,box-shadow .16s;vertical-align:top;overflow:hidden}
+.oc-card{position:relative;display:inline-flex;flex-direction:column;align-items:center;gap:1px;width:130px;padding:12px 8px 10px;background:#fff;border:1px solid #e9edf4;border-radius:14px;box-shadow:0 3px 10px rgba(16,24,40,.07);transition:transform .16s,box-shadow .16s;vertical-align:top;overflow:hidden}
 .oc-card::before{content:'';position:absolute;top:0;left:0;right:0;height:5px;background:linear-gradient(90deg,var(--ac),color-mix(in srgb,var(--ac) 45%,#fff))}
 .oc-card:hover{box-shadow:0 12px 24px rgba(16,24,40,.16);transform:translateY(-2px)}
 .oc-dept{background:linear-gradient(180deg,color-mix(in srgb,var(--ac) 9%,#fff),#fff)}
@@ -4779,26 +4779,7 @@ function ocRender(c){
   if(!window.__ocFitBound){window.addEventListener("resize",function(){ if(location.hash.indexOf("orgchart")>=0) ocFit(); }); window.__ocFitBound=1; }
   requestAnimationFrame(ocFit);
 }
-function ocFit(){ try{ const sc=document.querySelector(".oc-scroll"); const tr=document.querySelector(".oc-tree"); if(!sc||!tr)return; tr.style.transform="none"; const avail=sc.clientWidth-4; const w=tr.scrollWidth; const s=(w>avail&&w>0)?(avail/w):1; tr.style.transform="scale("+s+")"; sc.style.height=(tr.scrollHeight*s+8)+"px"; }catch(_){ } }
-function ocInfo(id){
-  const n=ORG.nodes.find(x=>x.id===id); if(!n)return;
-  const mgr=n.reports_to?ORG.nodes.find(x=>x.id===n.reports_to):null;
-  const dept=n.kind==='dept';
-  const img = n.photo_path ? `<img src="${esc(supaImg(n.photo_path))}" style="width:96px;height:96px;border-radius:50%;object-fit:cover;border:3px solid #fff;box-shadow:0 0 0 1px #e6eaf1">` : `<div style="width:96px;height:96px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:32px;font-weight:700;color:#fff;background:linear-gradient(135deg,${avatarColor(n.name)})">${esc(initials(n.name)).toUpperCase()}</div>`;
-  const rows=[];
-  rows.push(["Designation", esc(n.designation||(dept?'Department':'—'))]);
-  if(!dept){ rows.push(["Monthly salary", n.salary?money(n.salary):'—']); rows.push(["Yearly salary", n.salary?money(Number(n.salary)*12):'—']); }
-  else { rows.push(["Team salary (monthly)", money(ocSubSalary(n.id))]); rows.push(["Headcount", String(ocHeadcount(n.id))]); }
-  rows.push(["Reports to", mgr?esc(mgr.name):'— (top level)']);
-  const directs=ORG.nodes.filter(x=>x.reports_to===n.id).length; if(directs) rows.push(["Direct reports", String(directs)]);
-  if(n.location) rows.push(["Location", esc(n.location)]);
-  if(n.join_date) rows.push(["Joined", fmtD(new Date(n.join_date))]);
-  const body=`<div style="text-align:center;margin-bottom:14px">${dept?`<div style="width:96px;height:96px;border-radius:20px;display:inline-flex;align-items:center;justify-content:center;font-size:40px;background:#efe9fd">🏢</div>`:img}<div style="font-size:19px;font-weight:700;margin-top:10px">${esc(n.name)}</div><div class="sub1">${esc(n.designation||'')}</div></div>
-   <div class="oc-info-grid">${rows.map(r=>`<div class="oc-ir"><span class="oc-ik">${r[0]}</span><span class="oc-iv">${r[1]}</span></div>`).join('')}</div>
-   ${n.info?`<div style="margin-top:12px"><div class="oc-ik" style="margin-bottom:5px;font-weight:600">Notes</div><div style="white-space:pre-wrap;font-size:13px;line-height:1.5">${esc(n.info)}</div></div>`:''}`;
-  const foot=canStaff()?`<button class="btn ghost" style="color:#dc2626" onclick="ocDel('${n.id}')">Delete</button><button class="btn ghost" onclick="ocForm('${n.id}')">Edit</button><button class="btn" onclick="closeModal()">Done</button>`:`<button class="btn" onclick="closeModal()">Close</button>`;
-  sheet(dept?'Department':'Team member', body, {subtitle:esc(n.designation||''), foot});
-}
+function ocFit(){ try{ const sc=document.querySelector(".oc-scroll"); const tr=document.querySelector(".oc-tree"); if(!sc||!tr)return; tr.style.transform="none"; const availW=sc.clientWidth-4; const w=tr.scrollWidth, h=tr.scrollHeight; const top=sc.getBoundingClientRect().top; const availH=Math.max(260, window.innerHeight-top-20); let s=Math.min(availW/w, availH/h, 1); if(!isFinite(s)||s<=0)s=1; if(s<0.5)s=0.5; tr.style.transform="scale("+s+")"; sc.style.height=(h*s+6)+"px"; }catch(_){ } }
 function ocPhotoPick(){ const el=document.getElementById("oc-photo-file"); if(el)el.click(); }
 function ocPhotoUp(inp){ const f=inp.files&&inp.files[0]; if(!f)return; OC_PHOTO_FILE=f; const rd=new FileReader(); rd.onload=e=>{ const p=document.getElementById("oc-photo-prev"); if(p)p.innerHTML=`<img src="${e.target.result}" style="width:72px;height:72px;border-radius:50%;object-fit:cover">`; }; rd.readAsDataURL(f); }
 function ocForm(id,defKind){
