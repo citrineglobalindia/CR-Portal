@@ -5649,7 +5649,7 @@ function makeDefaultSections(){
 }
 
 /* ===================== STATE ===================== */
-const state = { req:[], scope:[], sol:[], timeline:[], prices:[], color:'#d4a017', theme:'citrine', customColor:false, heroImages:[], est:{budget:60000,cpl:300,l2c:35,c2w:25,deal:150000,months:3,show:'auto'}, deliverables: JSON.parse(JSON.stringify(DELIVERABLES)), sections: makeDefaultSections() };
+const state = { req:[], scope:[], sol:[], timeline:roadmapClone(), prices:[], color:'#d4a017', theme:'citrine', customColor:false, heroImages:[], est:{budget:60000,cpl:300,l2c:35,c2w:25,deal:150000,months:3,show:'auto'}, deliverables: JSON.parse(JSON.stringify(DELIVERABLES)), sections: makeDefaultSections() };
 
 /* ===================== SAMPLES (one per industry) ===================== */
 const COMMON = {
@@ -5668,6 +5668,15 @@ const COMMON = {
   greeting:'A Proposal Crafted Exclusively For',
 };
 
+/* Common 90-day roadmap — shared by every template and every new proposal */
+const ROADMAP_TIMELINE = [
+      {n:'Audit & Strategy',dur:'Days 1\u20137',img:'assets/roadmap/rm1-audit.jpg',d:'Audit the website, social profiles, Google Business Profile, and past campaigns. Agree on priority services, target locations, budget, and what counts as a qualified enquiry.',feats:[{ico:'i-search',t:'Account Audit'},{ico:'i-target',t:'Goal Setting'}]},
+      {n:'Setup & Content',dur:'Days 8\u201321',img:'assets/roadmap/rm2-content.jpg',d:'Set up conversion tracking, lead forms, and WhatsApp follow-up. Prepare the content calendar, project walkthroughs, posters, and launch creatives.',feats:[{ico:'i-chart',t:'Tracking Setup'},{ico:'i-design',t:'Content Calendar'}]},
+      {n:'Launch & Test',dur:'Days 22\u201335',img:'assets/roadmap/rm3-launch.jpg',d:'Launch Meta and Google Search campaigns for services such as full-home interiors and modular kitchens. Test creatives and offers, then review early enquiry quality with the sales team.',feats:[{ico:'i-megaphone',t:'Meta & Google Ads'},{ico:'i-layers',t:'Creative Testing'},{ico:'i-users',t:'Lead Quality Review'}]},
+      {n:'Optimise & Retarget',dur:'Days 36\u201360',img:'assets/roadmap/rm4-optimise.jpg',d:'Refine targeting, search terms, and creatives based on qualified enquiries and booked consultations. Retarget portfolio visitors and engaged audiences.',feats:[{ico:'i-rocket',t:'Retargeting'},{ico:'i-chart',t:'Optimisation'}]},
+      {n:'Scale & Review',dur:'Days 61\u201390',img:'assets/roadmap/rm5-review.jpg',d:'Increase spend on campaigns that consistently drive qualified enquiries and consultations. Review enquiries, site visits, and projects won, then agree on the next 90-day plan.',feats:[{ico:'i-trophy',t:'Scale Spend'},{ico:'i-handshake',t:'90-Day Review'}]},
+];
+function roadmapClone(){ return JSON.parse(JSON.stringify(ROADMAP_TIMELINE)); }
 const SAMPLES = {
   citrine: { ...COMMON,
     pno:'CG-2026-101', category:'Software Development', theme:'citrine',
@@ -6199,6 +6208,7 @@ try {
     tagline:'A premium online store that turns browsers into buyers — fast, beautiful, and built to scale across every category.',
   });
 } catch(e){ /* ignore */ }
+Object.keys(SAMPLES).forEach(function(k){ SAMPLES[k].timeline = roadmapClone(); });
 const SAMPLE = SAMPLES.fashion;
 
 /* ===================== INIT ===================== */
@@ -9276,7 +9286,7 @@ function newProposal(){
     company:'', initial:'', industry:'', clientWeb:'', clientAbout:'',
     contact:'', contactRole:'', email:'', phone:'',
     title:'', titleAcc:'', tagline:'',
-    req:[], scope:[], sol:[], timeline:[], prices:[],
+    req:[], scope:[], sol:[], timeline:roadmapClone(), prices:[],
     solIntro:'', stack:'',
     quote:'', quoteAuthor:'', quoteRole:'',
   };
@@ -9619,7 +9629,7 @@ init = async function init(){
       pno, company:'', initial:'', industry:'', clientWeb:'', clientAbout:'',
       contact:'', contactRole:'', email:'', phone:'',
       title:'', titleAcc:'', tagline:'',
-      req:[], scope:[], sol:[], timeline:[], prices:[],
+      req:[], scope:[], sol:[], timeline:roadmapClone(), prices:[],
       solIntro:'', stack:'', quote:'', quoteAuthor:'', quoteRole:'',
     });
     render();
