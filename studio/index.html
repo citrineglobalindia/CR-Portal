@@ -6368,7 +6368,7 @@ function loadFromObject(d){
     state.sections = makeDefaultSections();
   }
   buildAllSectionMounts();
-  state.req = (d.req||[]).map(x=>({ico:x.ico||'i-target', t:decodeHtml(x.t), d:decodeHtml(x.d)}));
+  state.req = (d.req||[]).map(x=>({ico:x.ico||'i-target', t:decodeHtml(x.t), d:decodeHtml(x.d), color:x.color||''}));
   state.scope = (d.scope||[]).map(x=>({t:decodeHtml(x.t), d:decodeHtml(x.d), deliv:(x.deliv||[]).map(decodeHtml)}));
   state.sol = (d.sol||[]).map(x=>({ico:x.ico||'i-spark', t:decodeHtml(x.t), d:decodeHtml(x.d)}));
   state.timeline = (d.timeline||[]).map(x=>({n:decodeHtml(x.n), d:decodeHtml(x.d), dur:decodeHtml(x.dur)}));
@@ -6403,8 +6403,11 @@ function renderItemLists(){
         <input type="text" value="${esc(s.t)}" oninput="state.req[${i}].t=this.value;render(true)"></div>
       <div class="field" style="margin-bottom:6px"><label>Description</label>
         <textarea oninput="state.req[${i}].d=this.value;render(true)">${esc(s.d)}</textarea></div>
-      <div class="field" style="margin-bottom:0"><label>Icon</label>
+      <div class="field" style="margin-bottom:8px"><label>Icon</label>
         <div class="icon-grid">${iconPickerHtml(state.req,i,'ico')}</div>
+      </div>
+      <div class="field" style="margin-bottom:0"><label>Card colour</label>
+        <div style="display:flex;flex-wrap:wrap;gap:6px">${CARD_COLORS.map(c=>`<button type="button" title="${c||'Theme default'}" onclick="setReqColor(${i},'${c}')" style="width:22px;height:22px;border-radius:50%;cursor:pointer;border:2px solid ${(state.req[i].color||'')===c?'#111':'rgba(0,0,0,.15)'};${c?('background:'+c):'background:conic-gradient(#7c3aed,#0ea5a4,#d6246a,#c9962c,#7c3aed)'}"></button>`).join('')}</div>
       </div>`;
     rl.appendChild(div);
   });
@@ -6469,7 +6472,9 @@ function renderItemLists(){
   });
 }
 
-function addReq(){ state.req.push({ico:'i-target', t:'New requirement', d:'Describe what the client needs.'}); renderItemLists(); render(); }
+function addReq(){ state.req.push({ico:'i-target', t:'New requirement', d:'Describe what the client needs.', color:''}); renderItemLists(); render(); }
+const CARD_COLORS=['','#7c3aed','#0ea5a4','#d6246a','#2563eb','#c9962c','#16a34a','#e11d48','#0891b2','#db2777','#f97316','#64748b'];
+function setReqColor(i,c){ if(state.req[i]){ state.req[i].color=c; renderItemLists(); render(); } }
 function removeReq(i){ state.req.splice(i,1); renderItemLists(); render(); }
 function addScope(){ state.scope.push({t:'New scope item', d:'Describe what we will deliver.', deliv:[]}); renderItemLists(); render(); }
 function removeScope(i){ state.scope.splice(i,1); renderItemLists(); render(); }
@@ -7711,7 +7716,7 @@ function renderSite(){
           <!-- Service boxes grid -->
           <div class="req-grid">
             ${d.req.map((r,i)=>`
-              <div class="req-card reveal reveal-d-${Math.min(6,i+1)}">
+              <div class="req-card reveal reveal-d-${Math.min(6,i+1)}" ${r.color?`style="--acc:${esc(r.color)};--t-accent-light:color-mix(in srgb, ${esc(r.color)} 58%, #ffffff)"`:''}>
                 <div class="req-head">
                   <div class="ico"><svg><use href="#${esc(r.ico)}"/></svg></div>
                   <div class="t">${esc(r.t)}</div>
