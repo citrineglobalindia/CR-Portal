@@ -5031,12 +5031,12 @@
           <div class="item-list" id="scopeList"></div>
           <button class="add-btn" onclick="addScope()">+ Add Deliverable Module</button>
 
-          <div style="font-size:11px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.06em;margin:18px 0 6px">How we deliver — feature row</div>
+          <div style="font-size:11px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.06em;margin:18px 0 6px">Section intro</div>
           <div class="field"><label>Approach narrative</label>
             <textarea id="f_solIntro" placeholder="Explain the approach and what makes your solution effective." oninput="render()"></textarea>
           </div>
-          <div class="item-list" id="solList"></div>
-          <button class="add-btn" onclick="addSol()">+ Add Feature</button>
+          <div class="item-list" id="solList" style="display:none"></div>
+          <button class="add-btn" onclick="addSol()" style="display:none">+ Add Feature</button>
         </div>
       </details>
 
@@ -8437,20 +8437,6 @@ function renderSite(){
                     </div>`).join('')}
                 </div>
               </div>`).join('')}
-          </div>
-          <!-- HOW WE DELIVER (philosophy + features) -->
-          <div class="how-row reveal">
-            <div class="how-eyebrow">How We Deliver</div>
-            <div class="how-title">A delivery system that pairs concrete output with <i>considered craft</i> — at every step.</div>
-            <div class="how-grid">
-              ${d.sol.slice(0,4).map((s,si)=>`
-                <div class="how-card" data-edit="sol:${si}">
-                  <div class="ico"><svg><use href="#${esc(s.ico)}"/></svg></div>
-                  <div class="t">${esc(s.t)}</div>
-                  <div class="d">${esc(s.d)}</div>
-                </div>
-              `).join('')}
-            </div>
           </div>
 
         </div>
