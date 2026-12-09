@@ -4591,6 +4591,50 @@
   .site .est-rev .er-v{font-family:var(--t-font-display);font-size:28px;font-weight:700;color:#fff;line-height:1}
   .site .est-rev .er-note{font-size:13px;color:rgba(255,255,255,.72);line-height:1.6;border-left:1px solid rgba(255,255,255,.14);padding-left:26px}
   .site .est-note{margin-top:20px;font-size:12.5px;color:#9a9a9a}
+
+/* ===== Deliverables: click-to-view info cue + modal ===== */
+.site .dlv-item{position:relative;cursor:pointer}
+.site .dlv-more{margin-left:auto;font-size:16px;color:color-mix(in srgb,var(--gc) 70%, #9aa0ab);flex-shrink:0;opacity:.75;transition:opacity .2s ease, transform .2s ease}
+.site .dlv-item:hover .dlv-more{opacity:1;transform:scale(1.12)}
+.dlv-modal{position:fixed;inset:0;z-index:4000;display:none;align-items:center;justify-content:center;padding:24px;background:rgba(14,14,18,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.dlv-modal.show{display:flex;animation:dlvFade .18s ease}
+@keyframes dlvFade{from{opacity:0}to{opacity:1}}
+.dlv-modal .dlv-card{position:relative;width:min(460px,94vw);background:#fff;border-radius:22px;padding:34px 32px 30px;box-shadow:0 30px 80px rgba(0,0,0,.35);border-top:5px solid var(--gc);text-align:left;animation:dlvPop .22s cubic-bezier(.2,.9,.3,1.3)}
+@keyframes dlvPop{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
+.dlv-modal .dlv-x{position:absolute;top:14px;right:16px;width:34px;height:34px;border:none;background:#f1f1f4;border-radius:50%;font-size:22px;line-height:1;color:#555;cursor:pointer;transition:background .15s}
+.dlv-modal .dlv-x:hover{background:#e4e4e9}
+.dlv-modal .dlv-cat-tag{display:inline-block;font-family:'Inter Tight',sans-serif;font-weight:800;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#fff;background:var(--gc);padding:5px 11px;border-radius:999px;margin-bottom:16px}
+.dlv-modal .dlv-big-ico{font-size:52px;line-height:1;margin-bottom:12px;filter:drop-shadow(0 4px 10px rgba(0,0,0,.12))}
+.dlv-modal .dlv-big-nm{font-family:'Inter Tight',sans-serif;font-weight:800;font-size:23px;color:#14141a;letter-spacing:-.01em;margin-bottom:10px;line-height:1.2}
+.dlv-modal .dlv-big-d{font-family:'Inter Tight',sans-serif;font-weight:450;font-size:15px;color:#4a4a55;line-height:1.6}
+/* ===== Deliverables editor (left panel) ===== */
+.dlv-editor{display:flex;flex-direction:column;gap:14px}
+.dlv-ed-group{border:1.5px solid #e9e9ee;border-left:4px solid var(--gc);border-radius:12px;padding:12px 12px 12px;background:#fcfcfd}
+.dlv-ed-head{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.dlv-ed-cat{flex:1;font-family:'Inter Tight',sans-serif;font-weight:800;font-size:14px;border:1px solid #e2e2e8;border-radius:8px;padding:8px 10px;background:#fff;color:#1a1a1f}
+.dlv-ed-del{border:none;background:#fff0f0;color:#d33;border-radius:8px;width:34px;height:34px;cursor:pointer;font-size:14px}
+.dlv-ed-del:hover{background:#ffe0e0}
+.dlv-ed-sw{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px}
+.dlv-ed-dot{width:18px;height:18px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #d8d8de;cursor:pointer;padding:0}
+.dlv-ed-dot.on{box-shadow:0 0 0 2px #14141a;transform:scale(1.12)}
+.dlv-ed-items{display:flex;flex-direction:column;gap:8px}
+.dlv-ed-item{display:flex;gap:8px;align-items:flex-start;background:#fff;border:1px solid #ececf1;border-radius:10px;padding:8px}
+.dlv-ed-emoji{width:46px;flex-shrink:0;text-align:center;font-size:20px;border:1px solid #e2e2e8;border-radius:8px;padding:8px 2px;background:#fafafb}
+.dlv-ed-fields{flex:1;display:flex;flex-direction:column;gap:6px;min-width:0}
+.dlv-ed-t{font-family:'Inter Tight',sans-serif;font-weight:700;font-size:13px;border:1px solid #e2e2e8;border-radius:8px;padding:7px 9px;background:#fff}
+.dlv-ed-d{font-family:'Inter Tight',sans-serif;font-size:12px;border:1px solid #e2e2e8;border-radius:8px;padding:7px 9px;background:#fff;resize:vertical;line-height:1.5}
+.dlv-ed-ops{display:flex;flex-direction:column;gap:4px;flex-shrink:0}
+.dlv-ed-ops button{width:28px;height:24px;border:1px solid #e2e2e8;background:#fff;border-radius:7px;cursor:pointer;font-size:12px;color:#555;line-height:1}
+.dlv-ed-ops button:hover{background:#f3f3f6}
+.dlv-ed-ops button.del{color:#d33;border-color:#f3d6d6}
+.dlv-ed-ops button.del:hover{background:#ffe8e8}
+.dlv-ed-add{margin-top:8px;width:100%;border:1.5px dashed #cfcfd6;background:#fff;color:#555;border-radius:9px;padding:8px;font-size:12px;font-weight:700;cursor:pointer}
+.dlv-ed-add:hover{background:#faf8f4;border-color:var(--gc);color:var(--gc)}
+.dlv-ed-foot{display:flex;gap:8px;margin-top:4px}
+.dlv-ed-addgroup{flex:1;border:1.5px dashed #c9c9d1;background:#fff;color:#333;border-radius:9px;padding:9px;font-size:12px;font-weight:800;cursor:pointer}
+.dlv-ed-addgroup:hover{background:#f6f6fb}
+.dlv-ed-reset{border:1px solid #e2e2e8;background:#fff;color:#777;border-radius:9px;padding:9px 12px;font-size:12px;font-weight:700;cursor:pointer}
+.dlv-ed-reset:hover{background:#faf8f4}
 </style>
 </head>
 <body>
@@ -4800,7 +4844,12 @@
         <summary><span style="display:flex;align-items:center"><span class="num">03</span>Section 03 · What We Deliver</span></summary>
         <div class="acc-body">
           <div data-section-mount="deliverables"></div>
-          <div style="font-size:11px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.06em;margin:14px 0 8px">Deliverable modules (left selector items)</div>
+          <div style="font-size:11px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.06em;margin:16px 0 8px">What We Deliver — card matrix</div>
+          <div class="info-strip" style="margin:0 0 10px;font-size:11px;background:#fafaf6;border-left-color:#e5e7ec">
+            Fully customise the grid of cards shown to the client. Edit the emoji, title and details, reorder or remove cards, rename categories and pick a colour. On the microsite, the client <strong>clicks any card to read its details</strong>.
+          </div>
+          <div id="dlvEditor" class="dlv-editor"></div>
+          <div style="font-size:11px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.06em;margin:18px 0 8px">Deliverable modules (left selector items)</div>
           <div class="item-list" id="scopeList"></div>
           <button class="add-btn" onclick="addScope()">+ Add Deliverable Module</button>
 
@@ -5187,6 +5236,65 @@ const DELIVERABLES = [
     { e:"🖥️", t:"Portfolio & Landing Page Updates", d:"Add project galleries, short case studies, and clear consultation or WhatsApp buttons." },
   ]},
 ];
+/* ===================== DELIVERABLES — per-proposal editable matrix ===================== */
+const DLV_COLORS=['#d6246a','#7c3aed','#16a34a','#ea580c','#2563eb','#0891b2','#dc2626','#9333ea','#ca8a04','#0d9488','#db2777','#4f46e5'];
+function dlvActive(){ return (state.deliverables && state.deliverables.length) ? state.deliverables : DELIVERABLES; }
+function dlvEnsure(){ if(!state.deliverables || !state.deliverables.length){ state.deliverables = JSON.parse(JSON.stringify(DELIVERABLES)); } return state.deliverables; }
+function dlvInfo(gi,ii){
+  var g=dlvActive()[gi]; if(!g) return; var it=g.items[ii]; if(!it) return;
+  var m=document.getElementById('dlvModal');
+  if(!m){ m=document.createElement('div'); m.id='dlvModal'; m.className='dlv-modal'; m.addEventListener('click',function(e){ if(e.target===m) dlvClose(); }); document.body.appendChild(m); }
+  m.innerHTML='<div class="dlv-card" style="--gc:'+(g.color||'#d6246a')+'">'
+    +'<button class="dlv-x" onclick="dlvClose()" aria-label="Close">&times;</button>'
+    +'<div class="dlv-cat-tag">'+esc(g.cat)+'</div>'
+    +'<div class="dlv-big-ico">'+(it.e||'•')+'</div>'
+    +'<div class="dlv-big-nm">'+esc(it.t)+'</div>'
+    +'<div class="dlv-big-d">'+esc(it.d)+'</div>'
+    +'</div>';
+  m.classList.add('show');
+}
+function dlvClose(){ var m=document.getElementById('dlvModal'); if(m) m.classList.remove('show'); }
+document.addEventListener('keydown',function(e){ if(e.key==='Escape') dlvClose(); });
+function renderDeliverEditor(){
+  var box=document.getElementById('dlvEditor'); if(!box) return;
+  var gs=dlvEnsure();
+  box.innerHTML = gs.map(function(g,gi){
+    return '<div class="dlv-ed-group" style="--gc:'+(g.color||'#d6246a')+'">'
+      +'<div class="dlv-ed-head">'
+        +'<input class="dlv-ed-cat" value="'+esc(g.cat)+'" oninput="dlvSetCat('+gi+',this.value)" placeholder="Category name">'
+        +'<button class="dlv-ed-del" title="Delete this category" onclick="dlvDelGroup('+gi+')">🗑</button>'
+      +'</div>'
+      +'<div class="dlv-ed-sw">'+DLV_COLORS.map(function(c){ return '<button type="button" class="dlv-ed-dot'+(g.color===c?' on':'')+'" style="background:'+c+'" onclick="dlvSetColor('+gi+',\''+c+'\')"></button>'; }).join('')+'</div>'
+      +'<div class="dlv-ed-items">'
+        +g.items.map(function(it,ii){
+          return '<div class="dlv-ed-item">'
+            +'<input class="dlv-ed-emoji" value="'+esc(it.e)+'" oninput="dlvSetItem('+gi+','+ii+',\'e\',this.value)" maxlength="6" title="Emoji / icon">'
+            +'<div class="dlv-ed-fields">'
+              +'<input class="dlv-ed-t" value="'+esc(it.t)+'" oninput="dlvSetItem('+gi+','+ii+',\'t\',this.value)" placeholder="Card title">'
+              +'<textarea class="dlv-ed-d" rows="2" oninput="dlvSetItem('+gi+','+ii+',\'d\',this.value)" placeholder="Details shown when the client clicks this card">'+esc(it.d)+'</textarea>'
+            +'</div>'
+            +'<div class="dlv-ed-ops">'
+              +'<button title="Move up" onclick="dlvMove('+gi+','+ii+',-1)">↑</button>'
+              +'<button title="Move down" onclick="dlvMove('+gi+','+ii+',1)">↓</button>'
+              +'<button title="Delete card" class="del" onclick="dlvDelItem('+gi+','+ii+')">✕</button>'
+            +'</div>'
+          +'</div>';
+        }).join('')
+      +'</div>'
+      +'<button class="dlv-ed-add" onclick="dlvAddItem('+gi+')">+ Add card</button>'
+    +'</div>';
+  }).join('')
+  + '<div class="dlv-ed-foot"><button class="dlv-ed-addgroup" onclick="dlvAddGroup()">+ Add category</button><button class="dlv-ed-reset" onclick="dlvReset()">↺ Reset to default</button></div>';
+}
+function dlvSetCat(gi,v){ dlvEnsure(); if(state.deliverables[gi]){ state.deliverables[gi].cat=v; render(true); } }
+function dlvSetColor(gi,c){ dlvEnsure(); if(state.deliverables[gi]){ state.deliverables[gi].color=c; renderDeliverEditor(); render(true); } }
+function dlvSetItem(gi,ii,k,v){ dlvEnsure(); var g=state.deliverables[gi]; if(g&&g.items[ii]){ g.items[ii][k]=v; render(true); } }
+function dlvAddItem(gi){ dlvEnsure(); var g=state.deliverables[gi]; if(g){ g.items.push({e:'✨',t:'New deliverable',d:'Describe what this includes.'}); renderDeliverEditor(); render(true); } }
+function dlvDelItem(gi,ii){ dlvEnsure(); var g=state.deliverables[gi]; if(g){ g.items.splice(ii,1); renderDeliverEditor(); render(true); } }
+function dlvMove(gi,ii,dir){ dlvEnsure(); var g=state.deliverables[gi]; if(!g) return; var ni=ii+dir; if(ni<0||ni>=g.items.length) return; var t=g.items[ii]; g.items[ii]=g.items[ni]; g.items[ni]=t; renderDeliverEditor(); render(true); }
+function dlvAddGroup(){ dlvEnsure(); state.deliverables.push({cat:'New Category', color:DLV_COLORS[state.deliverables.length%DLV_COLORS.length], items:[{e:'✨',t:'New deliverable',d:'Describe what this includes.'}]}); renderDeliverEditor(); render(true); }
+function dlvDelGroup(gi){ dlvEnsure(); if(state.deliverables.length<=1){ alert('Keep at least one category.'); return; } state.deliverables.splice(gi,1); renderDeliverEditor(); render(true); }
+function dlvReset(){ if(!confirm('Reset the deliverables matrix to the default set? Your custom edits for this proposal will be lost.')) return; state.deliverables = JSON.parse(JSON.stringify(DELIVERABLES)); renderDeliverEditor(); render(true); }
 function jumpToItem(key, idx){
   var map={req:'reqList',scope:'scopeList',sol:'solList',timeline:'timelineList',price:'priceList'};
   var listId=map[key]; if(!listId) return false;
@@ -5348,7 +5456,7 @@ function makeDefaultSections(){
 }
 
 /* ===================== STATE ===================== */
-const state = { req:[], scope:[], sol:[], timeline:[], prices:[], color:'#d4a017', theme:'citrine', customColor:false, heroImages:[], est:{budget:60000,cpl:300,l2c:35,c2w:25,deal:150000,months:3,show:'auto'}, sections: makeDefaultSections() };
+const state = { req:[], scope:[], sol:[], timeline:[], prices:[], color:'#d4a017', theme:'citrine', customColor:false, heroImages:[], est:{budget:60000,cpl:300,l2c:35,c2w:25,deal:150000,months:3,show:'auto'}, deliverables: JSON.parse(JSON.stringify(DELIVERABLES)), sections: makeDefaultSections() };
 
 /* ===================== SAMPLES (one per industry) ===================== */
 const COMMON = {
@@ -6623,6 +6731,9 @@ function loadFromObject(d){
   state.sol = (d.sol||[]).map(x=>({ico:x.ico||'i-spark', t:decodeHtml(x.t), d:decodeHtml(x.d)}));
   state.timeline = (d.timeline||[]).map(x=>({n:decodeHtml(x.n), d:decodeHtml(x.d), dur:decodeHtml(x.dur)}));
   state.prices = (d.prices||[]).map(x=>({d:decodeHtml(x.d), a:x.a}));
+  state.deliverables = (Array.isArray(d.deliverables)&&d.deliverables.length)
+    ? d.deliverables.map(g=>({cat:decodeHtml(g.cat), color:g.color||'#d6246a', items:(g.items||[]).map(it=>({e:it.e||'\u2022', t:decodeHtml(it.t), d:decodeHtml(it.d)}))}))
+    : JSON.parse(JSON.stringify(DELIVERABLES));
   renderItemLists();
 }
 
@@ -6643,6 +6754,7 @@ function esc(s){ return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').repla
 
 function renderItemLists(){
   try{ renderServiceChecklist(); }catch(_){}
+  try{ renderDeliverEditor(); }catch(_){}
   // Requirements
   const rl = document.getElementById('reqList'); rl.innerHTML='';
   state.req.forEach((s,i)=>{
@@ -6785,6 +6897,7 @@ function gatherData(){
     logoUrl:getVal('f_logoUrl'),
     heroImages: Array.isArray(state.heroImages)?state.heroImages:[],
     est: state.est||{},
+    deliverables: state.deliverables||[],
     terms:getVal('f_terms'),
     industry:getVal('f_industry'), clientWeb:getVal('f_clientWeb'),
     clientAbout:getVal('f_clientAbout'),
@@ -8030,14 +8143,15 @@ function renderSite(){
           <p class="lede reveal reveal-d-2" style="margin-top:18px;max-width:780px">${esc(d.solIntro||'A precise, fully-scoped breakdown of every workstream included in this engagement — with clear deliverables you can hold us to.')}</p>
 
           <div class="deliver-matrix reveal reveal-d-3">
-            ${DELIVERABLES.map(g=>`
+            ${(state.deliverables&&state.deliverables.length?state.deliverables:DELIVERABLES).map((g,gi)=>`
               <div class="dlv-group" style="--gc:${g.color}">
                 <div class="dlv-cat">${esc(g.cat)}</div>
                 <div class="dlv-grid">
-                  ${g.items.map(it=>`
-                    <div class="dlv-item" title="${esc(it.d)}">
+                  ${g.items.map((it,ii)=>`
+                    <div class="dlv-item" title="Click to view details" onclick="dlvInfo(${gi},${ii});if(event.stopPropagation)event.stopPropagation();">
                       <span class="dlv-ico">${it.e}</span>
                       <span class="dlv-nm">${esc(it.t)}</span>
+                      <span class="dlv-more" aria-hidden="true">&#9432;</span>
                     </div>`).join('')}
                 </div>
               </div>`).join('')}
