@@ -4925,6 +4925,62 @@
 .tc-ed-ops button{width:28px;height:28px;border:1px solid #e2e2e8;background:#fff;border-radius:7px;cursor:pointer;font-size:12px;color:#555}
 .tc-ed-ops button:hover{background:#f3f3f6}
 .tc-ed-ops button.del{color:#d33;border-color:#f3d6d6}
+
+/* ===== Selected Work (reference design) ===== */
+.site .sw-sec{background:#fffdfb !important;color:#2a120c !important;min-height:0 !important;height:auto !important;display:block !important;padding:30px 34px 46px !important;position:relative;overflow:hidden}
+.site .sw-sec::before{content:"" !important;display:block !important;position:absolute;top:0;right:0;left:auto;bottom:auto;width:min(48%,700px);aspect-ratio:691/205;background:url('assets/work/waves.jpg') right top/cover no-repeat !important;pointer-events:none;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 28%),linear-gradient(180deg,#000 60%,transparent 100%);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent 0%,#000 28%),linear-gradient(180deg,#000 60%,transparent 100%);mask-composite:intersect}
+.site .sw-sec .sec-inner{position:relative;z-index:1;max-width:1480px !important;width:100% !important;text-align:left !important;container-type:inline-size}
+.site .sw-topline{height:1px;width:46cqw;background:linear-gradient(90deg,#c8672b,rgba(200,103,43,.12));margin-bottom:1.6cqw}
+.site .sw-sec .h-1{font-family:'Fraunces',Georgia,serif !important;font-weight:700 !important;font-size:clamp(30px,4.7cqw,76px) !important;letter-spacing:-.02em !important;line-height:1.05 !important;color:#2a120c !important;text-align:left !important;margin:0 !important;padding-bottom:.08em}
+.site .sw-sec .h-1,.site .sw-sec .h-1 .word-reveal,.site .sw-sec .h-1 .word-reveal > span{overflow:visible !important}
+.site .sw-sec .h-1 .italic-display{font-family:'Fraunces',Georgia,serif !important;font-style:italic !important;font-weight:500 !important;background:none !important;-webkit-text-fill-color:#cd6f2e !important;color:#cd6f2e !important;filter:none !important}
+.site .sw-sec .lede{font-family:'Manrope','Inter Tight',sans-serif !important;font-size:clamp(13px,1.6cqw,25px) !important;color:#2b2320 !important;text-align:left !important;margin:.5cqw 0 0 !important;max-width:none !important;font-weight:400 !important}
+.site .sw-rowhead{display:flex;align-items:center;gap:1.6cqw;margin:2.6cqw 0 1.5cqw}
+.site .sw-rt{font-family:'Fraunces',Georgia,serif;font-weight:700;font-size:clamp(18px,2.5cqw,40px);color:#2a120c;letter-spacing:-.01em;white-space:nowrap}
+.site .sw-arrow{width:clamp(26px,2.9cqw,46px);height:auto;color:#d9652a;flex-shrink:0}
+.site .sw-rowhead i{flex:1;height:1px;background:linear-gradient(90deg,rgba(200,103,43,.9),rgba(200,103,43,.35))}
+.site .sw-marquee{overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 3%,#000 97%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 3%,#000 97%,transparent 100%)}
+.site .sw-track{display:flex;width:max-content;animation-timing-function:linear;animation-iteration-count:infinite;will-change:transform}
+.site .sw-track.sw-rtl{animation-name:swRTL}
+.site .sw-track.sw-ltr{animation-name:swLTR}
+.site .sw-marquee:hover .sw-track{animation-play-state:paused}
+@keyframes swRTL{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@keyframes swLTR{from{transform:translateX(-50%)}to{transform:translateX(0)}}
+.site .sw-reel{flex:0 0 auto;width:max(13.8cqw,128px);margin-right:max(3.7cqw,22px);background:none;border:none;padding:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;font-family:inherit}
+.site .sw-thumb{position:relative;display:block;width:100%;aspect-ratio:211/263;border-radius:max(1cqw,10px);overflow:hidden;background:#eadfd6 center/cover no-repeat;box-shadow:0 10px 26px -14px rgba(120,60,20,.45);transition:transform .25s ease, box-shadow .25s ease}
+.site .sw-thumb video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.site .sw-reel:hover .sw-thumb{transform:translateY(-4px);box-shadow:0 18px 34px -14px rgba(120,60,20,.5)}
+.site .sw-play{position:absolute;left:50%;top:50%;width:max(2.9cqw,34px);height:max(2.9cqw,34px);transform:translate(-50%,-50%);border-radius:50%;border:2px solid #fff;background:rgba(0,0,0,.18);backdrop-filter:blur(2px)}
+.site .sw-play::after{content:"";position:absolute;left:54%;top:50%;transform:translate(-50%,-50%);border-style:solid;border-width:max(.52cqw,6px) 0 max(.52cqw,6px) max(.9cqw,10px);border-color:transparent transparent transparent #fff}
+.site .sw-cap{margin-top:.75cqw;font-family:'Fraunces',Georgia,serif;font-style:italic;font-size:clamp(12px,1.36cqw,21px);color:#2a120c;white-space:nowrap;max-width:118%;overflow:hidden;text-overflow:ellipsis;min-height:1.3em}
+.site .sw-poster{flex:0 0 auto;width:max(17.5cqw,160px);aspect-ratio:268/300;margin-right:max(1.15cqw,12px);border:none;padding:0;cursor:pointer;border-radius:max(1cqw,10px);background:#eadfd6 center/cover no-repeat;box-shadow:0 10px 26px -16px rgba(120,60,20,.4);transition:transform .25s ease}
+.site .sw-poster:hover{transform:translateY(-4px)}
+@media (prefers-reduced-motion:reduce){ .site .sw-track{animation:none !important} .site .sw-marquee{overflow-x:auto} }
+@media (max-width:820px){ .site .sw-sec{padding:26px 16px 34px !important} .site .sw-topline{width:60%} .site .sw-rowhead{margin:22px 0 12px;gap:10px} }
+.sw-modal{position:fixed;inset:0;z-index:5000;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(12,8,6,.82);backdrop-filter:blur(6px)}
+.sw-modal.show{display:flex}
+.sw-modal .sw-box{position:relative;max-width:min(92vw,980px);max-height:92vh;display:flex;flex-direction:column;align-items:center}
+.sw-modal video,.sw-modal img{max-width:100%;max-height:82vh;border-radius:14px;background:#000;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.sw-modal .sw-mcap{margin-top:12px;color:#fff;font-family:'Fraunces',Georgia,serif;font-style:italic;font-size:18px}
+.sw-modal .sw-x{position:absolute;top:-14px;right:-14px;width:38px;height:38px;border-radius:50%;border:none;background:#fff;color:#222;font-size:24px;line-height:1;cursor:pointer;z-index:2;box-shadow:0 4px 14px rgba(0,0,0,.4)}
+/* editor */
+.sw-ed-h{display:flex;justify-content:space-between;align-items:center;margin:14px 0 8px;font-size:12px}
+.sw-ed-h b{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.sw-ed-h span{color:#c8672b;font-weight:700}
+.sw-ed-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.sw-ed-tile{position:relative;border:2px solid #e6e6ec;border-radius:10px;padding:4px;background:#fff}
+.sw-ed-tile.on{border-color:#c8672b;background:#fff7f1}
+.sw-ed-pic{position:relative;width:100%;aspect-ratio:1;border-radius:7px;background:#eee center/cover no-repeat;cursor:pointer;overflow:hidden}
+.sw-ed-grid.reel .sw-ed-pic{aspect-ratio:4/5}
+.sw-ed-pic video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.sw-ed-pic i{position:absolute;top:5px;left:5px;width:20px;height:20px;border-radius:50%;border:2px solid #fff;background:rgba(0,0,0,.35);color:#fff;font-style:normal;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.sw-ed-tile.on .sw-ed-pic i{background:#c8672b}
+.sw-ed-tile input{width:100%;margin-top:4px;font-size:11px;padding:5px 6px;border:1px solid #e2e2e8;border-radius:6px}
+.sw-ed-del{position:absolute;top:7px;right:7px;width:20px;height:20px;border-radius:50%;border:none;background:rgba(255,255,255,.92);color:#d33;font-size:11px;cursor:pointer;line-height:1}
+.sw-ed-up{display:block;text-align:center;margin-top:8px;cursor:pointer}
+.sw-ed-empty{font-size:12px;color:#8a8a92;padding:8px 2px}
+.sw-ed-busy{font-size:12px;font-weight:700;color:#b4740f;background:#fdf6e3;border:1px solid #f0e2b8;border-radius:8px;padding:8px 10px;margin-bottom:8px}
 </style>
 </head>
 <body>
@@ -5181,6 +5237,18 @@
             <div class="field"><label>Avg project value (&#8377;)</label><input type="number" id="est_deal" oninput="estSet('deal',this.value)"></div>
             <div class="field"><label>Campaign months</label><input type="number" id="est_months" oninput="estSet('months',this.value)"></div>
           </div>
+        </div>
+      </details>
+
+      <!-- Selected Work -->
+      <details class="acc">
+        <summary><span style="display:flex;align-items:center"><span class="num">▶</span>Selected Work · Reels &amp; Posters</span></summary>
+        <div class="acc-body">
+          <div data-section-mount="work"></div>
+          <div class="info-strip" style="margin:6px 0 10px;font-size:11px;background:#fafaf6;border-left-color:#e5e7ec">
+            Your uploaded media library. <strong>Click a thumbnail to add or remove it from this proposal</strong>; upload more any time. The section appears on the proposal only when at least one item is selected.
+          </div>
+          <div id="workEditor"></div>
         </div>
       </details>
 
@@ -5761,6 +5829,7 @@ const SECTION_DEFS = [
   { id:'terms',        name:'Terms',               defNum:'06', eyebrow:'Terms & Conditions',  heading:'A clean, fair [working agreement].',           accent:'working agreement.', desc:"No fine print. Here's what we agree to, in plain language." },
   { id:'whyus',        name:'Why Us',              defNum:'07', eyebrow:'Why Citrine Global',  heading:'A team you can [build with].',                 accent:'build with.',        desc:"" },
   { id:'cta',          name:'Accept & Begin',      defNum:'08', eyebrow:'Accept & Begin',      heading:'Ready to begin a [remarkable journey?]',       accent:'remarkable journey?', desc:"Three ways forward. Pick whichever feels right — we look forward to building together." },
+  { id:'work',         name:'Selected Work',       defNum:'',   eyebrow:'',                    heading:'Selected [work.]',                             accent:'work.',              desc:"Campaign creatives, project photography, and video walkthroughs." },
 ];
 function makeDefaultSections(){
   return SECTION_DEFS.map(s => ({ id:s.id, eyebrow:s.eyebrow, heading:s.heading, accent:s.accent, desc:s.desc, bg:'default', bgCustom:'' }));
@@ -5786,6 +5855,125 @@ const COMMON = {
   greeting:'A Proposal Crafted Exclusively For',
 };
 
+/* ===== Selected Work — media library (reels + posters) ===== */
+const SW = { lib:[], loaded:false, loading:false, busy:'' };
+const SW_DEMO = {
+  reelsTitle:'Instagram Reels', postersTitle:'Posters',
+  reels:[['reel1','Living Space Reel'],['reel2','Kitchen Design Reel'],['reel3','Bedroom Retreat Reel'],['reel4','Bathroom Design Reel'],['reel5','Dining Space Reel']].map(function(x){ return {url:'', thumb:'assets/work/'+x[0]+'.jpg', title:x[1], demo:true}; }),
+  posters:[['poster1','Modern Living, Naturally'],['poster2','Spaces for Meaningful Gatherings'],['poster3','Design Meets Function'],['poster4','A Refined Retreat'],['poster5','Everyday Luxury at Home']].map(function(x){ return {url:'assets/work/'+x[0]+'.jpg', title:x[1], demo:true}; })
+};
+function swNorm(w){ w=w||{}; var f=function(a){ return (Array.isArray(a)?a:[]).filter(function(x){return x&&(x.url||x.thumb);}).map(function(x){ return {url:x.url||'', thumb:x.thumb||'', title:x.title||'', demo:!!x.demo}; }); };
+  return {reelsTitle:w.reelsTitle||'Instagram Reels', postersTitle:w.postersTitle||'Posters', reels:f(w.reels), posters:f(w.posters)}; }
+function swState(){ if(!state.work) state.work=swNorm({}); return state.work; }
+function swTouch(){ renderWorkEditor(); render(true); try{ if((SP.mode==='db-editor'||SP.mode==='db-new') && typeof spMarkDirty==='function') spMarkDirty(); }catch(_){} }
+function swKey(x){ return x.url||x.thumb; }
+function swOpen(kind,i){
+  var w=swState(), it=(kind==='reel'?w.reels:w.posters)[i]; if(!it) return;
+  var m=document.getElementById('swModal');
+  if(!m){ m=document.createElement('div'); m.id='swModal'; m.className='sw-modal'; m.addEventListener('click',function(e){ if(e.target===m) swClose(); }); document.body.appendChild(m); }
+  var media = (kind==='reel' && it.url) ? '<video src="'+esc(it.url)+'" controls autoplay playsinline'+(it.thumb?' poster="'+esc(it.thumb)+'"':'')+'></video>' : '<img src="'+esc(kind==='reel'?(it.thumb||it.url):it.url)+'" alt="">';
+  m.innerHTML='<div class="sw-box"><button class="sw-x" onclick="swClose()" aria-label="Close">&times;</button>'+media+(it.title?'<div class="sw-mcap">'+esc(it.title)+'</div>':'')+'</div>';
+  m.classList.add('show');
+}
+function swClose(){ var m=document.getElementById('swModal'); if(m){ m.classList.remove('show'); m.innerHTML=''; } }
+document.addEventListener('keydown',function(e){ if(e.key==='Escape') swClose(); });
+function swCanLib(){ try{ return !!(SP && SP.sb && SP.profile); }catch(_){ return false; } }
+async function swLoadLib(force){
+  if(!swCanLib() || SW.loading || (SW.loaded && !force)) return;
+  SW.loading=true;
+  try{ var r=await SP.sb.from('sp_media').select('*').order('created_at',{ascending:false}); if(!r.error){ SW.lib=r.data||[]; SW.loaded=true; } }catch(_){}
+  SW.loading=false; renderWorkEditor();
+}
+function renderWorkEditor(){
+  var box=document.getElementById('workEditor'); if(!box) return;
+  var w=swState();
+  if(swCanLib() && !SW.loaded && !SW.loading) swLoadLib();
+  var block=function(kind){
+    var sel = kind==='reel'?w.reels:w.posters, selKeys=sel.map(swKey);
+    var lib = SW.lib.filter(function(x){return x.kind===kind;}).map(function(x){ return {id:x.id, url:x.url, thumb:x.thumb||'', title:x.title||'', path:x.path||''}; });
+    var libKeys = lib.map(swKey);
+    var extra = sel.filter(function(x){ return libKeys.indexOf(swKey(x))<0; }).map(function(x){ return {id:'', url:x.url, thumb:x.thumb, title:x.title, demo:x.demo}; });
+    var tiles = lib.concat(extra);
+    var label = kind==='reel'?'Reels (videos)':'Posters (images)';
+    return '<div class="sw-ed-h"><b>'+label+'</b><span>'+sel.length+' selected</span></div>'
+      + (tiles.length ? '<div class="sw-ed-grid '+kind+'">'+tiles.map(function(t){
+          var k=swKey(t), on=selKeys.indexOf(k)>=0, img=(kind==='reel'?(t.thumb||''):t.url);
+          return '<div class="sw-ed-tile'+(on?' on':'')+'">'
+            +'<div class="sw-ed-pic" onclick="swToggle(\''+kind+'\',\''+encodeURIComponent(k)+'\')"'+(img?' style="background-image:url(\''+esc(img)+'\')"':'')+'>'+((!img&&t.url)?'<video src="'+esc(t.url)+'#t=0.5" muted preload="metadata"></video>':'')+'<i>'+(on?'✓':'')+'</i></div>'
+            +'<input type="text" value="'+esc(t.title)+'" placeholder="'+(kind==='reel'?'Caption':'Title')+'" oninput="swTitle(\''+kind+'\',\''+encodeURIComponent(k)+'\',this.value)">'
+            +(t.id?'<button type="button" class="sw-ed-del" title="Delete from library" onclick="swDelete(\''+t.id+'\')">✕</button>':'')
+            +'</div>'; }).join('')+'</div>'
+        : '<div class="sw-ed-empty">Nothing uploaded yet.</div>')
+      + (swCanLib()
+          ? '<label class="add-btn sw-ed-up">+ Upload '+(kind==='reel'?'videos':'images')+'<input type="file" multiple accept="'+(kind==='reel'?'video/*':'image/*')+'" style="display:none" onchange="swUpload(\''+kind+'\',this)"></label>'
+          : '<div class="sw-ed-empty">Sign in to the portal to upload and use your media library.</div>');
+  };
+  box.innerHTML = (SW.busy?'<div class="sw-ed-busy">'+esc(SW.busy)+'</div>':'')
+    + '<div class="row"><div class="field"><label>Reels row title</label><input type="text" value="'+esc(w.reelsTitle)+'" oninput="swState().reelsTitle=this.value;render(true)"></div>'
+    + '<div class="field"><label>Posters row title</label><input type="text" value="'+esc(w.postersTitle)+'" oninput="swState().postersTitle=this.value;render(true)"></div></div>'
+    + block('reel') + block('poster');
+}
+function swFind(kind,key){ var k=decodeURIComponent(key); var t=SW.lib.filter(function(x){return x.kind===kind && (x.url===k);})[0]; return {k:k, lib:t}; }
+function swToggle(kind,key){
+  var w=swState(), arr=kind==='reel'?w.reels:w.posters, f=swFind(kind,key);
+  var i=arr.map(swKey).indexOf(f.k);
+  if(i>=0) arr.splice(i,1); else if(f.lib) arr.push({url:f.lib.url, thumb:f.lib.thumb||'', title:f.lib.title||'', demo:false});
+  swTouch();
+}
+function swTitle(kind,key,v){
+  var w=swState(), arr=kind==='reel'?w.reels:w.posters, f=swFind(kind,key);
+  arr.forEach(function(x){ if(swKey(x)===f.k) x.title=v; });
+  if(f.lib){ f.lib.title=v; clearTimeout(SW._tt); SW._tt=setTimeout(function(){ try{ SP.sb.from('sp_media').update({title:v}).eq('id',f.lib.id).then(function(){}); }catch(_){} },700); }
+  render(true);
+}
+async function swDelete(id){
+  var it=SW.lib.filter(function(x){return x.id===id;})[0]; if(!it) return;
+  if(!confirm('Delete this file from your media library? Any proposal that uses it, including ones already sent, will lose it.')) return;
+  try{
+    var r=await SP.sb.from('sp_media').delete().eq('id',id); if(r.error) throw r.error;
+    var paths=[it.path].concat((it.thumb&&it.path)?[it.path.replace(/\.[^.]+$/,'-thumb.jpg')]:[]).filter(Boolean); if(paths.length) await SP.sb.storage.from('cr-logos').remove(paths);
+  }catch(e){ showToast('Delete failed: '+(e.message||e)); return; }
+  SW.lib=SW.lib.filter(function(x){return x.id!==id;});
+  var w=swState(); ['reels','posters'].forEach(function(k){ w[k]=w[k].filter(function(x){ return x.url!==it.url; }); });
+  swTouch();
+}
+function swVideoThumb(file){ return new Promise(function(res){
+  var v=document.createElement('video'), done=false, u=URL.createObjectURL(file);
+  var fin=function(b){ if(done) return; done=true; try{ URL.revokeObjectURL(u); }catch(_){} res(b); };
+  v.muted=true; v.playsInline=true; v.preload='auto'; v.src=u;
+  v.onloadeddata=function(){ try{ v.currentTime=Math.min(0.6,(v.duration||1)/2); }catch(e){ fin(null); } };
+  v.onseeked=function(){ try{ var c=document.createElement('canvas'), k=Math.min(1,720/(v.videoWidth||720)); c.width=Math.round((v.videoWidth||720)*k); c.height=Math.round((v.videoHeight||1280)*k); c.getContext('2d').drawImage(v,0,0,c.width,c.height); c.toBlob(function(b){ fin(b); },'image/jpeg',0.82); }catch(e){ fin(null); } };
+  v.onerror=function(){ fin(null); }; setTimeout(function(){ fin(null); },9000);
+}); }
+async function swUpload(kind,input){
+  var files=Array.prototype.slice.call(input.files||[]); input.value=''; if(!files.length) return;
+  if(!swCanLib()){ showToast('Sign in to upload'); return; }
+  var w=swState(), ok=0, fail=[];
+  for(var n=0;n<files.length;n++){
+    var file=files[n];
+    SW.busy='Uploading '+(n+1)+' of '+files.length+': '+file.name; renderWorkEditor();
+    try{
+      if(file.size>50*1024*1024) throw new Error('over 50 MB');
+      var ext=(file.name.split('.').pop()||'bin').toLowerCase().replace(/[^a-z0-9]/g,''), base='work/'+kind+'/'+Date.now()+'-'+Math.random().toString(36).slice(2,8);
+      var path=base+'.'+ext;
+      var up=await SP.sb.storage.from('cr-logos').upload(path,file,{contentType:file.type||undefined, cacheControl:'31536000', upsert:false});
+      if(up.error) throw up.error;
+      var url=SP.sb.storage.from('cr-logos').getPublicUrl(path).data.publicUrl, thumb='';
+      if(kind==='reel'){
+        var blob=await swVideoThumb(file);
+        if(blob){ var tp=base+'-thumb.jpg'; var tu=await SP.sb.storage.from('cr-logos').upload(tp,blob,{contentType:'image/jpeg', cacheControl:'31536000'}); if(!tu.error) thumb=SP.sb.storage.from('cr-logos').getPublicUrl(tp).data.publicUrl; }
+      }
+      var title=file.name.replace(/\.[^.]+$/,'').replace(/[-_]+/g,' ').trim();
+      var ins=await SP.sb.from('sp_media').insert({kind:kind, url:url, thumb:thumb||null, title:title, path:path, owner_id:SP.profile.id}).select().single();
+      if(ins.error) throw ins.error;
+      SW.lib.unshift(ins.data);
+      (kind==='reel'?w.reels:w.posters).push({url:url, thumb:thumb, title:title, demo:false});
+      ok++;
+    }catch(e){ fail.push(file.name+' ('+(e.message||e)+')'); }
+  }
+  SW.busy=''; swTouch();
+  showToast(fail.length ? ('Uploaded '+ok+', failed '+fail.length+': '+fail.join('; ')) : ('Uploaded '+ok+' file'+(ok===1?'':'s')+' and added to this proposal'));
+}
 /* ===== Terms & Conditions — structured clauses ===== */
 const TERM_ICONS = {
   doc:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h5"/><path d="M14 2l5 5v4"/><path d="M14 2v5h5"/><path d="M8 9h3M8 13h5M8 17h2.5"/><circle cx="17.5" cy="17.5" r="4"/><path d="M15.8 17.5l1.2 1.2 2.2-2.4"/>',
@@ -6381,7 +6569,7 @@ try {
     tagline:'A premium online store that turns browsers into buyers — fast, beautiful, and built to scale across every category.',
   });
 } catch(e){ /* ignore */ }
-Object.keys(SAMPLES).forEach(function(k){ SAMPLES[k].timeline = roadmapClone(); });
+Object.keys(SAMPLES).forEach(function(k){ SAMPLES[k].timeline = roadmapClone(); SAMPLES[k].work = JSON.parse(JSON.stringify(SW_DEMO)); });
 Object.keys(SAMPLES).forEach(function(k){ var S=SAMPLES[k];
   S.prices=(S.prices||[]).map(function(p){ return Object.assign({bill:'once',note:''},p); });
   if(!S.prices.some(function(p){return p.bill==='monthly';})) S.prices.push({d:'Monthly service charges', a:0, bill:'monthly', note:''});
@@ -7118,6 +7306,7 @@ function loadFromObject(d){
     state.termsList = (Array.isArray(d.termsList)&&d.termsList.length)
       ? d.termsList.map(function(x){ return {ico:TERM_ICONS[x.ico]?x.ico:'doc', t:decodeHtml(x.t||''), d:decodeHtml(x.d||'')}; })
       : (lines.length ? lines.map(termsFromLine) : termsClone()); })();
+  state.work = swNorm(d.work);
   state.deliverables = (Array.isArray(d.deliverables)&&d.deliverables.length)
     ? d.deliverables.map(g=>({cat:decodeHtml(g.cat), color:g.color||'#d6246a', items:(g.items||[]).map(it=>({e:it.e||'\u2022', t:decodeHtml(it.t), d:decodeHtml(it.d)}))}))
     : JSON.parse(JSON.stringify(DELIVERABLES));
@@ -7143,6 +7332,7 @@ function renderItemLists(){
   try{ renderServiceChecklist(); }catch(_){}
   try{ renderDeliverEditor(); }catch(_){}
   try{ renderTermsEditor(); }catch(_){}
+  try{ renderWorkEditor(); }catch(_){}
   // Requirements
   const rl = document.getElementById('reqList'); rl.innerHTML='';
   state.req.forEach((s,i)=>{
@@ -7324,7 +7514,7 @@ function gatherData(){
     heroImages: Array.isArray(state.heroImages)?state.heroImages:[],
     est: state.est||{},
     deliverables: state.deliverables||[],
-    terms:'', termsList: termsActive(),
+    terms:'', termsList: termsActive(), work: swState(),
     industry:getVal('f_industry'), clientWeb:getVal('f_clientWeb'),
     clientAbout:getVal('f_clientAbout'),
     contact:getVal('f_contact'), contactRole:getVal('f_contactRole'),
@@ -8744,6 +8934,38 @@ function renderSite(){
         +'</div></section>';
       })()}
 
+      <!-- SELECTED WORK -->
+      ${(()=>{
+        const w = d.work||{}; const reels = w.reels||[], posters = w.posters||[];
+        if(!reels.length && !posters.length) return '';
+        const loop = (arr)=>{ let o=[]; const idx=arr.map((_,i)=>i); while(o.length<8) o=o.concat(idx); return o.concat(o); };
+        const reelHtml = loop(reels).map(i=>{ const r=reels[i]; return `
+          <button type="button" class="sw-reel" onclick="swOpen('reel',${i})">
+            <span class="sw-thumb"${r.thumb?` style="background-image:url('${esc(r.thumb)}')"`:''}>
+              ${(!r.thumb && r.url)?`<video src="${esc(r.url)}#t=0.5" muted playsinline preload="metadata"></video>`:''}
+              ${r.demo?'':'<i class="sw-play"></i>'}
+            </span>
+            <span class="sw-cap">${esc(r.title||'')}</span>
+          </button>`; }).join('');
+        const posterHtml = loop(posters).map(i=>{ const p=posters[i]; return `
+          <button type="button" class="sw-poster" onclick="swOpen('poster',${i})" style="background-image:url('${esc(p.url)}')" title="${esc(p.title||'')}"></button>`; }).join('');
+        const arrow = dir => `<svg class="sw-arrow" viewBox="0 0 44 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${dir==='l'?'<path d="M42 12H3M12 3L3 12l9 9"/>':'<path d="M2 12h39M32 3l9 9-9 9"/>'}</svg>`;
+        return `
+      <section class="sec sw-sec" id="work" style="${sectionBgStyle(getSection('work'))}">
+        <div class="sec-inner">
+          <div class="sw-topline"></div>
+          <h2 class="h-1 reveal reveal-d-1">${renderSectionHeading(getSection('work'))}</h2>
+          ${getSection('work').desc?`<p class="lede reveal reveal-d-2">${esc(getSection('work').desc)}</p>`:''}
+          ${reels.length?`
+          <div class="sw-rowhead"><span class="sw-rt">${esc(w.reelsTitle||'Instagram Reels')}</span>${arrow('l')}<i></i></div>
+          <div class="sw-marquee"><div class="sw-track sw-rtl" style="animation-duration:${Math.max(28,loop(reels).length*3.4)}s">${reelHtml}</div></div>`:''}
+          ${posters.length?`
+          <div class="sw-rowhead"><span class="sw-rt">${esc(w.postersTitle||'Posters')}</span>${arrow('r')}<i></i></div>
+          <div class="sw-marquee"><div class="sw-track sw-ltr" style="animation-duration:${Math.max(30,loop(posters).length*3.8)}s">${posterHtml}</div></div>`:''}
+        </div>
+      </section>`;
+      })()}
+
       <!-- PRICING -->
       <section class="sec pricing inv-sec" id="pricing" style="${sectionBgStyle(getSection('pricing'))}">
         <div class="sec-inner">
@@ -9508,7 +9730,7 @@ function newProposal(){
     company:'', initial:'', industry:'', clientWeb:'', clientAbout:'',
     contact:'', contactRole:'', email:'', phone:'',
     title:'', titleAcc:'', tagline:'',
-    req:[], scope:[], sol:[], timeline:roadmapClone(), prices:[],
+    req:[], scope:[], sol:[], timeline:roadmapClone(), prices:[], work:{reels:[],posters:[]},
     solIntro:'', stack:'',
     quote:'', quoteAuthor:'', quoteRole:'',
   };
@@ -9851,7 +10073,7 @@ init = async function init(){
       pno, company:'', initial:'', industry:'', clientWeb:'', clientAbout:'',
       contact:'', contactRole:'', email:'', phone:'',
       title:'', titleAcc:'', tagline:'',
-      req:[], scope:[], sol:[], timeline:roadmapClone(), prices:[],
+      req:[], scope:[], sol:[], timeline:roadmapClone(), prices:[], work:{reels:[],posters:[]},
       solIntro:'', stack:'', quote:'', quoteAuthor:'', quoteRole:'',
     });
     render();
