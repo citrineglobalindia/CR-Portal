@@ -4955,9 +4955,18 @@
     </div>
     <div class="modal-body">
       <div class="field">
+        <label>Custom link name (editable)</label>
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:nowrap">
+          <span id="slugPrefix" style="font-size:11.5px;opacity:.6;white-space:nowrap">crm.stepstones.in/proposal/</span>
+          <input type="text" id="shareSlug" placeholder="client-name" style="font-size:11.5px;flex:1" oninput="spOnSlugInput()">
+          <button class="btn btn-outline" style="padding:6px 12px;white-space:nowrap" onclick="spSaveSlug()">Update</button>
+        </div>
+        <div class="help">A clean, readable link like <strong>crm.stepstones.in/proposal/maison-noir</strong>. Edit the name, then hit Update.</div>
+      </div>
+      <div class="field">
         <label>Shareable Microsite Link</label>
         <input type="text" id="shareLink" readonly onclick="this.select()" style="font-size:11.5px">
-        <div class="help">In production this will be a clean URL like stepstones.in/p/SS-2026-001. For now the data is encoded in the link so it works without a server.</div>
+        <div class="help">Share this via WhatsApp or Email. The client opens a read-only microsite — no login needed.</div>
       </div>
       <div class="field">
         <label>Message Preview (editable)</label>
@@ -9013,6 +9022,8 @@ const SP_orig = {
 function spDetectMode(){
   const params = new URLSearchParams(location.search);
   const hash = location.hash || '';
+  const pm = location.pathname.match(/\/proposal\/([^\/]+)\/?$/);
+  if (pm) return { mode: 'db-client', slug: decodeURIComponent(pm[1]) };
   if (hash.startsWith('#t=')) return { mode: 'db-client', token: hash.slice(3) };
   if (hash.startsWith('#p=')) return { mode: 'legacy-client' };
   if (params.get('id')) return { mode: 'db-editor', id: params.get('id') };
@@ -9091,6 +9102,7 @@ init = async function init(){
   const detected = spDetectMode();
   SP.mode = detected.mode;
   SP.shareToken = detected.token || null;
+  SP.slug = detected.slug || null;
   SP.proposalId = detected.id || null;
 
   if (SP.mode === 'legacy-client'){
@@ -9106,8 +9118,9 @@ init = async function init(){
 
   if (SP.mode === 'db-client'){
     if (!SP.sb){ alert('Cannot load proposal — Supabase not configured'); return; }
-    const { data: row, error } = await SP.sb
-      .from('sp_proposals').select('*').eq('share_token', SP.shareToken).maybeSingle();
+    let _spq = SP.sb.from('sp_proposals').select('*');
+    _spq = SP.slug ? _spq.eq('slug', SP.slug) : _spq.eq('share_token', SP.shareToken);
+    const { data: row, error } = await _spq.maybeSingle();
     if (error || !row){
       document.body.innerHTML = `<div style="color:#fff;background:#0b0b0d;min-height:100vh;display:flex;align-items:center;justify-content:center;font-family:Inter Tight,sans-serif;text-align:center;padding:24px"><div><h1 style="font-family:Fraunces,serif;font-weight:500;font-size:32px;margin-bottom:8px">Proposal not found</h1><p style="opacity:.6">This link is invalid or has been revoked.</p></div></div>`;
       return;
@@ -9150,6 +9163,7 @@ init = async function init(){
       location.replace('./dashboard.html'); return;
     }
     SP.shareToken = row.share_token || null;
+    SP.slug = row.slug || null;
     const payload = row.payload || {};
     // Merge DB scalar fields back into payload for the editor
     payload.pno = row.pno || payload.pno;
@@ -9272,24 +9286,48 @@ buildShareLink = function buildShareLink(){
 
 // Returns a promise-like string; we make it sync-ish by ensuring token already set before user can hit share.
 // To handle the async path, we expose an explicit ensureToken() before openShareModal calls buildShareLink.
+function spSlugify(str){
+  return (str||'').toString().toLowerCase().trim()
+    .replace(/&/g,' and ')
+    .replace(/[^a-z0-9]+/g,'-')
+    .replace(/^-+|-+$/g,'')
+    .slice(0,60) || 'proposal';
+}
+async function spUniqueSlug(base){
+  const want = spSlugify(base);
+  for (let i=0;i<10;i++){
+    const cand = i===0 ? want : want + '-' + Math.random().toString(36).slice(2,5);
+    let q = SP.sb.from('sp_proposals').select('id').eq('slug', cand);
+    if (SP.proposalId) q = q.neq('id', SP.proposalId);
+    const { data } = await q.maybeSingle();
+    if (!data) return cand;
+  }
+  return want + '-' + Date.now().toString(36).slice(-4);
+}
 async function spEnsureShareToken(){
-  if (SP.shareToken) return SP.shareToken;
+  if (SP.shareToken && SP.slug) return SP.shareToken;
   // Ensure proposal is saved
   if (SP.mode === 'db-new' || SP.dirty) await spSaveToDB(true);
-  const token = (crypto.randomUUID() || (Date.now().toString(36) + Math.random().toString(36).slice(2))).replace(/-/g,'').slice(0,16);
-  const { error } = await SP.sb.from('sp_proposals').update({
-    share_token: token,
-    status: 'sent',
-    sent_at: new Date().toISOString(),
-  }).eq('id', SP.proposalId);
+  const upd = { status: 'sent', sent_at: new Date().toISOString() };
+  if (!SP.shareToken){
+    const token = (crypto.randomUUID() || (Date.now().toString(36) + Math.random().toString(36).slice(2))).replace(/-/g,'').slice(0,16);
+    upd.share_token = token;
+    SP.shareToken = token;
+  }
+  if (!SP.slug){
+    const d = gatherData();
+    SP.slug = await spUniqueSlug(d.company || d.title || 'proposal');
+    upd.slug = SP.slug;
+  }
+  const { error } = await SP.sb.from('sp_proposals').update(upd).eq('id', SP.proposalId);
   if (error){ showToast('Could not create share link: '+error.message); return null; }
-  SP.shareToken = token;
   spSetStatus('sent');
-  return token;
+  return SP.shareToken;
 }
 
 function spBuildDBShareLink(){
-  // Sync access — if token missing, openShareModal will have prepared it
+  // Clean vanity path preferred: origin/proposal/<slug>
+  if (SP.slug) return location.origin + '/proposal/' + SP.slug;
   if (!SP.shareToken) return location.origin + location.pathname; // fallback
   return location.origin + location.pathname + '#t=' + SP.shareToken;
 }
@@ -9297,12 +9335,50 @@ function spBuildDBShareLink(){
 // Patch openShareModal to ensure token first
 const SP_origOpenShareModal = window.openShareModal;
 window.openShareModal = async function(){
-  if (SP.mode === 'db-editor' || SP.mode === 'db-new'){
+  const dbMode = (SP.mode === 'db-editor' || SP.mode === 'db-new');
+  if (dbMode){
     if (!SP.proposalId) await spSaveToDB(true);
     await spEnsureShareToken();
   }
   SP_origOpenShareModal();
+  const pref = document.getElementById('slugPrefix');
+  if (pref) pref.textContent = location.host + '/proposal/';
+  const slugInput = document.getElementById('shareSlug');
+  if (slugInput){
+    slugInput.value = SP.slug || '';
+    const fld = slugInput.closest('.field');
+    if (fld) fld.style.display = dbMode ? '' : 'none';
+  }
 };
+function spOnSlugInput(){
+  const v = spSlugify(document.getElementById('shareSlug').value);
+  const el = document.getElementById('shareLink');
+  if (el) el.value = location.origin + '/proposal/' + (v || 'proposal');
+}
+async function spSaveSlug(){
+  const raw = document.getElementById('shareSlug').value;
+  const v = spSlugify(raw);
+  if (!v){ showToast('Enter a link name'); return; }
+  if (!SP.proposalId){ await spSaveToDB(true); }
+  let chk = SP.sb.from('sp_proposals').select('id').eq('slug', v);
+  if (SP.proposalId) chk = chk.neq('id', SP.proposalId);
+  const { data: clash } = await chk.maybeSingle();
+  if (clash){ showToast('That link name is taken — try another'); return; }
+  const upd = { slug: v };
+  if (!SP.shareToken){
+    const t = (crypto.randomUUID() || (Date.now().toString(36)+Math.random().toString(36).slice(2))).replace(/-/g,'').slice(0,16);
+    upd.share_token = t; upd.status = 'sent'; upd.sent_at = new Date().toISOString();
+    SP.shareToken = t; spSetStatus('sent');
+  }
+  const { error } = await SP.sb.from('sp_proposals').update(upd).eq('id', SP.proposalId);
+  if (error){ showToast('Could not update link: '+error.message); return; }
+  SP.slug = v;
+  const si = document.getElementById('shareSlug'); if (si) si.value = v;
+  const link = location.origin + '/proposal/' + v;
+  const sl = document.getElementById('shareLink'); if (sl) sl.value = link;
+  const sm = document.getElementById('shareMsg'); if (sm) sm.value = buildMessage(gatherData(), link);
+  showToast('Link updated');
+}
 
 /* ============ openClientView override ============ */
 openClientView = function openClientView(){
