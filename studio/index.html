@@ -4504,6 +4504,18 @@
               </div>
             </div>
           </div>
+          <div class="field" style="margin-top:4px">
+            <label>Cover Showcase Images <span style="opacity:.55;font-weight:400">(optional — full-screen visuals on the right of the cover)</span></label>
+            <div class="lu-buttons" style="margin-bottom:8px">
+              <label class="lu-btn primary">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3h7v7M10 14L21 3M19 14v7H3V5h7"/></svg>
+                Upload Images
+                <input type="file" accept="image/*" multiple style="display:none" onchange="heroAddFiles(this)">
+              </label>
+            </div>
+            <div id="heroList" style="display:flex;flex-wrap:wrap;gap:8px"></div>
+            <div class="lu-help" style="margin-top:6px">Upload one or more images (room designs, product shots, mockups). They replace the default cover visuals and auto-cycle full-screen. Works for any category. Leave empty to use the theme's default.</div>
+          </div>
           <div class="row">
             <div class="field"><label>Industry / Sector</label><input type="text" id="f_industry" placeholder="Retail, FinTech, Healthcare..." oninput="render()"></div>
             <div class="field"><label>Website</label><input type="text" id="f_clientWeb" placeholder="acmeretail.in" oninput="render()"></div>
@@ -4975,7 +4987,7 @@ function makeDefaultSections(){
 }
 
 /* ===================== STATE ===================== */
-const state = { req:[], scope:[], sol:[], timeline:[], prices:[], color:'#d4a017', theme:'citrine', customColor:false, sections: makeDefaultSections() };
+const state = { req:[], scope:[], sol:[], timeline:[], prices:[], color:'#d4a017', theme:'citrine', customColor:false, heroImages:[], sections: makeDefaultSections() };
 
 /* ===================== SAMPLES (one per industry) ===================== */
 const COMMON = {
@@ -6130,6 +6142,7 @@ function loadFromObject(d){
   setVal('f_company',d.company); setVal('f_initial',d.initial||(d.company||'').charAt(0));
   setVal('f_logoUrl',d.logoUrl||'');
   updateLogoPreview();
+  state.heroImages = Array.isArray(d.heroImages)?d.heroImages.slice():[]; renderHeroList();
   setVal('f_terms',decodeHtml(d.terms||''));
   setVal('f_industry',decodeHtml(d.industry)); setVal('f_clientWeb',d.clientWeb);
   setVal('f_clientAbout',decodeHtml(d.clientAbout));
@@ -6280,12 +6293,53 @@ function addPrice(){ state.prices.push({d:'New item', a:0}); renderItemLists(); 
 function removePrice(i){ state.prices.splice(i,1); renderItemLists(); render(); }
 
 /* ===================== DATA / MATH ===================== */
+function renderHeroList(){
+  const box=document.getElementById('heroList'); if(!box) return;
+  const imgs=Array.isArray(state.heroImages)?state.heroImages:[];
+  box.innerHTML = imgs.length
+    ? imgs.map((u,i)=>`<div style="position:relative;width:76px;height:76px;border-radius:10px;overflow:hidden;border:1px solid rgba(255,255,255,.15);background:#111">
+         <img src="${esc(u)}" style="width:100%;height:100%;object-fit:cover" alt="">
+         <button type="button" title="Remove" onclick="heroRemove(${i})" style="position:absolute;top:3px;right:3px;width:19px;height:19px;border-radius:50%;border:none;background:rgba(0,0,0,.72);color:#fff;font-size:12px;line-height:1;cursor:pointer">\u00D7</button>
+         <span style="position:absolute;left:4px;bottom:3px;font-size:9px;color:#fff;background:rgba(0,0,0,.6);padding:1px 5px;border-radius:6px">${i+1}</span>
+       </div>`).join('')
+    : '<div class="lu-help" style="margin:0">No images yet — the theme\'s default cover visuals are used.</div>';
+}
+async function heroAddFiles(input){
+  const files=[...(input.files||[])]; if(!files.length) return;
+  state.heroImages = Array.isArray(state.heroImages)?state.heroImages:[];
+  if(typeof showToast==='function') showToast('Adding image'+(files.length>1?'s':'')+'\u2026');
+  for(const file of files){
+    if(!file.type.startsWith('image/')){ if(typeof showToast==='function') showToast('Skipped a non-image file'); continue; }
+    if(file.size > 6*1024*1024){ if(typeof showToast==='function') showToast('Each image must be under 6 MB'); continue; }
+    let url=null;
+    try{
+      if(window.SP && SP.sb){
+        const { data:{ session } } = await SP.sb.auth.getSession();
+        if(session){
+          const path=`studio-hero/${(window.SP&&SP.proposalId)||'draft'}/${Date.now()}_${file.name.replace(/[^\w.\-]/g,'_')}`;
+          const up=await SP.sb.storage.from('cr-logos').upload(path,file,{upsert:true,contentType:file.type});
+          if(!up.error){ url=SP.sb.storage.from('cr-logos').getPublicUrl(path).data.publicUrl; }
+        }
+      }
+    }catch(e){ /* fall back to data URL */ }
+    if(!url){ url=await new Promise(res=>{ const r=new FileReader(); r.onload=e=>res(e.target.result); r.readAsDataURL(file); }); }
+    state.heroImages.push(url);
+  }
+  input.value=''; renderHeroList(); render();
+  if(typeof showToast==='function') showToast('Cover images updated');
+}
+function heroRemove(i){
+  if(!Array.isArray(state.heroImages)) return;
+  state.heroImages.splice(i,1); renderHeroList(); render();
+}
+try{ window.addEventListener('DOMContentLoaded', function(){ try{ renderHeroList(); }catch(_){}} ); }catch(_){}
 function gatherData(){
   return {
     pno:getVal('f_pno'), pdate:getVal('f_pdate'), pvalid:getVal('f_pvalid'),
     category:getVal('f_category'),
     company:getVal('f_company'), initial:getVal('f_initial')||(getVal('f_company')||'').charAt(0).toUpperCase(),
     logoUrl:getVal('f_logoUrl'),
+    heroImages: Array.isArray(state.heroImages)?state.heroImages:[],
     terms:getVal('f_terms'),
     industry:getVal('f_industry'), clientWeb:getVal('f_clientWeb'),
     clientAbout:getVal('f_clientAbout'),
@@ -7602,7 +7656,10 @@ function renderSite(){
         <div class="hero-image-pane">
           <div class="pane-glow"></div>
           ${(()=>{
-            const trip = getIndustryTriptych(state.theme||'citrine');
+            const custom = (Array.isArray(d.heroImages) && d.heroImages.length) ? d.heroImages : null;
+            const trip = custom
+              ? custom.map((u)=>({ l:'', s:`<img class="vector-photo" src="${esc(u)}" alt="" loading="lazy">` }))
+              : getIndustryTriptych(state.theme||'citrine');
             const slides = trip.map((it,i)=>`
               <div class="vector-slide ${i===0?'active':''}" data-idx="${i}" data-label="${esc(it.l)}">${it.s}</div>
             `).join('');
