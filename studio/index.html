@@ -5285,7 +5285,7 @@
         <div class="acc-body">
           <div data-section-mount="work"></div>
           <div class="info-strip" style="margin:6px 0 10px;font-size:11px;background:#fafaf6;border-left-color:#e5e7ec">
-            Your uploaded media library. <strong>Click a thumbnail to add or remove it from this proposal</strong>; upload more any time. The section appears on the proposal only when at least one item is selected.
+            Your media library. <strong>Everything you upload stays in every proposal</strong> until you click its thumbnail to take it out of this proposal, or delete it from the library with the red ✕.
           </div>
           <div id="workEditor"></div>
         </div>
@@ -5904,10 +5904,21 @@ const SW_DEMO = {
   posters:[['poster1','Modern Living, Naturally'],['poster2','Spaces for Meaningful Gatherings'],['poster3','Design Meets Function'],['poster4','A Refined Retreat'],['poster5','Everyday Luxury at Home']].map(function(x){ return {url:'assets/work/'+x[0]+'.jpg', title:x[1], demo:true}; })
 };
 function swNorm(w){ w=w||{}; var f=function(a){ return (Array.isArray(a)?a:[]).filter(function(x){return x&&(x.url||x.thumb);}).map(function(x){ return {url:x.url||'', thumb:x.thumb||'', title:x.title||'', link:x.link||'', demo:!!x.demo}; }); };
-  return {reelsTitle:w.reelsTitle||'Instagram Reels', postersTitle:w.postersTitle||'Posters', reels:f(w.reels), posters:f(w.posters)}; }
+  return {reelsTitle:w.reelsTitle||'Instagram Reels', postersTitle:w.postersTitle||'Posters', reels:f(w.reels), posters:f(w.posters), removed:(Array.isArray(w.removed)?w.removed.filter(Boolean):[])}; }
 function swState(){ if(!state.work) state.work=swNorm({}); return state.work; }
 function swTouch(){ renderWorkEditor(); render(true); try{ if((SP.mode==='db-editor'||SP.mode==='db-new') && typeof spMarkDirty==='function') spMarkDirty(); }catch(_){} }
 function swKey(x){ return x.url||x.thumb; }
+/* Everything in the media library stays in every proposal until the user removes it here or deletes it. */
+function swAutoInclude(){
+  if(!SW.loaded) return false;
+  var w=swState(), changed=false; if(!Array.isArray(w.removed)) w.removed=[];
+  SW.lib.slice().reverse().forEach(function(it){
+    var k=it.url||it.thumb; if(!k || w.removed.indexOf(k)>=0) return;
+    var arr=it.kind==='reel'?w.reels:w.posters;
+    if(arr.map(swKey).indexOf(k)<0){ arr.push({url:it.url||'', thumb:it.thumb||'', title:it.title||'', link:it.link||'', demo:false}); changed=true; }
+  });
+  return changed;
+}
 function swOpen(kind,i){
   var w=swState(), it=(kind==='reel'?w.reels:w.posters)[i]; if(!it) return;
   var m=document.getElementById('swModal');
@@ -5930,13 +5941,15 @@ function renderWorkEditor(){
   var box=document.getElementById('workEditor'); if(!box) return;
   var w=swState();
   if(swCanLib() && !SW.loaded && !SW.loading) swLoadLib();
+  if(swAutoInclude()) setTimeout(function(){ try{ render(true); }catch(_){} },0);
   if(swCanLib()) swIgAccounts();
   var block=function(kind){
     var sel = kind==='reel'?w.reels:w.posters, selKeys=sel.map(swKey);
     var lib = SW.lib.filter(function(x){return x.kind===kind;}).map(function(x){ return {id:x.id, url:x.url||'', thumb:x.thumb||'', title:x.title||'', path:x.path||'', link:x.link||''}; });
     var libKeys = lib.map(swKey);
     var extra = sel.filter(function(x){ return libKeys.indexOf(swKey(x))<0; }).map(function(x){ return {id:'', url:x.url, thumb:x.thumb, title:x.title, demo:x.demo}; });
-    var all = lib.concat(extra);
+    var demoPool = (kind==='reel'?SW_DEMO.reels:SW_DEMO.posters).filter(function(x){ return selKeys.indexOf(swKey(x))<0; }).map(function(x){ return {id:'', url:x.url, thumb:x.thumb, title:x.title, demo:true}; });
+    var all = lib.concat(extra).concat(demoPool);
     var tiles = selKeys.map(function(k){ return all.filter(function(t){ return swKey(t)===k; })[0]; }).filter(Boolean)
       .concat(all.filter(function(t){ return selKeys.indexOf(swKey(t))<0; }));
     var label = kind==='reel'?'Reels (videos)':'Posters (images)';
@@ -5967,7 +5980,10 @@ function swFind(kind,key){ var k=decodeURIComponent(key); var t=SW.lib.filter(fu
 function swToggle(kind,key){
   var w=swState(), arr=kind==='reel'?w.reels:w.posters, f=swFind(kind,key);
   var i=arr.map(swKey).indexOf(f.k);
-  if(i>=0) arr.splice(i,1); else if(f.lib) arr.push({url:f.lib.url||'', thumb:f.lib.thumb||'', title:f.lib.title||'', link:f.lib.link||'', demo:false});
+  if(!Array.isArray(w.removed)) w.removed=[];
+  if(i>=0){ arr.splice(i,1); if(w.removed.indexOf(f.k)<0) w.removed.push(f.k); }
+  else if(f.lib){ w.removed=w.removed.filter(function(x){ return x!==f.k; }); arr.push({url:f.lib.url||'', thumb:f.lib.thumb||'', title:f.lib.title||'', link:f.lib.link||'', demo:false}); }
+  else { var dm=(kind==='reel'?SW_DEMO.reels:SW_DEMO.posters).filter(function(x){ return swKey(x)===f.k; })[0]; if(dm) arr.push(JSON.parse(JSON.stringify(dm))); }
   swTouch();
 }
 function swMove(kind,key,dir){
@@ -6017,7 +6033,7 @@ async function swDelete(id){
     var paths=[it.path].concat((it.thumb&&it.path)?[it.path.replace(/\.[^.]+$/,'-thumb.jpg')]:[]).filter(Boolean); if(paths.length) await SP.sb.storage.from('cr-logos').remove(paths);
   }catch(e){ showToast('Delete failed: '+(e.message||e)); return; }
   SW.lib=SW.lib.filter(function(x){return x.id!==id;});
-  var w=swState(); ['reels','posters'].forEach(function(k){ w[k]=w[k].filter(function(x){ return swKey(x)!==(it.url||it.thumb); }); });
+  var w=swState(); ['reels','posters'].forEach(function(k){ w[k]=w[k].filter(function(x){ return swKey(x)!==(it.url||it.thumb); }); }); w.removed=(w.removed||[]).filter(function(x){ return x!==(it.url||it.thumb); });
   swTouch();
 }
 function swVideoThumb(file){ return new Promise(function(res){
