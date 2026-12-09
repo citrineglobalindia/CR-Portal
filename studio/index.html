@@ -5104,6 +5104,22 @@
   .site .req-card:hover{transform:none !important}
 }
 @media (max-width:330px){ .site .req-grid{grid-template-columns:1fr !important} }
+
+/* ===== Mobile: deliverables matrix two per row (reference layout) ===== */
+@media (max-width:760px){
+  .site .deliverables-sec{padding-left:12px !important;padding-right:12px !important}
+  .site .deliverables-sec .sec-inner > .reveal:nth-child(1), .site .deliverables-sec .sec-inner > .reveal:nth-child(2){display:none !important}
+  .site .deliverables-sec .h-1{font-size:clamp(26px,7.6vw,36px) !important;line-height:1.1 !important}
+  .site .deliverables-sec .lede{font-size:clamp(13px,3.7vw,16px) !important;margin-top:10px !important}
+  .site .deliver-matrix{margin-top:22px !important;gap:22px !important}
+  .site .dlv-cat{font-size:clamp(19px,5.4vw,24px) !important;margin-bottom:10px !important}
+  .site .dlv-grid{grid-template-columns:1fr 1fr !important;gap:8px !important}
+  .site .dlv-item{padding:10px 10px !important;gap:9px !important;min-height:70px !important;border-radius:14px !important;border-width:1.5px !important}
+  .site .dlv-ico{width:40px !important;height:40px !important;font-size:30px !important}
+  .site .dlv-nm{font-size:clamp(12.5px,3.5vw,15px) !important;line-height:1.22 !important}
+  .site .dlv-item:hover{transform:none !important}
+}
+@media (max-width:320px){ .site .dlv-grid{grid-template-columns:1fr !important} }
 </style>
 </head>
 <body>
@@ -9130,7 +9146,7 @@ function renderSite(){
           <div class="reveal"><span class="sec-num">03</span></div>
           <div class="reveal"><span class="eyebrow">${esc(getSection('deliverables').eyebrow||'What We Deliver')}</span></div>
           <h2 class="h-1 reveal reveal-d-1">${renderSectionHeading(getSection('deliverables'))}</h2>
-          <p class="lede reveal reveal-d-2" style="margin-top:18px;max-width:780px">${esc(d.solIntro||'A precise, fully-scoped breakdown of every workstream included in this engagement — with clear deliverables you can hold us to.')}</p>
+          <p class="lede reveal reveal-d-2" style="margin-top:18px;max-width:780px">${esc(d.solIntro||('Digital marketing deliverables for '+(d.company||'your business')+'.'))}</p>
 
           <div class="deliver-matrix reveal reveal-d-3">
             ${(state.deliverables&&state.deliverables.length?state.deliverables:DELIVERABLES).map((g,gi)=>`
