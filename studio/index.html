@@ -4476,6 +4476,18 @@
   #previewPane .site section[id] a, #previewPane .site section[id] button, #previewPane .site section[id] input, #previewPane .site section[id] label{cursor:auto}
   details.acc.acc-flash{box-shadow:0 0 0 2px var(--gold,#c9962c), 0 10px 26px rgba(201,150,44,.28) !important;border-radius:12px;transition:box-shadow .3s ease}
   .item-card.item-flash{box-shadow:0 0 0 2px var(--gold,#c9962c), 0 8px 20px rgba(201,150,44,.25) !important;background:#fffdf4 !important;transition:box-shadow .3s ease, background .3s ease}
+  /* ===== Simple footer ===== */
+  .site .footer-cols{display:none !important}
+  .site .footer-simple{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;padding:30px 40px 10px}
+  .site .footer-simple .fs-brand{display:flex;align-items:center;gap:14px}
+  .site .footer-simple .fs-brand .lg{width:40px;height:40px;border-radius:11px;background:linear-gradient(135deg,var(--acc),var(--t-accent-light));display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:17px;font-family:var(--t-font-display)}
+  .site .footer-simple .fs-brand .nm{font-family:var(--t-font-display);color:#fff;font-size:16px;font-weight:600;line-height:1.1}
+  .site .footer-simple .fs-brand .sb{font-size:10.5px;letter-spacing:.14em;color:rgba(255,255,255,.5);text-transform:uppercase;margin-top:3px}
+  .site .footer-simple .fs-contact{display:flex;align-items:center;gap:10px;font-size:13.5px}
+  .site .footer-simple .fs-contact a{color:rgba(255,255,255,.82);text-decoration:none}
+  .site .footer-simple .fs-contact a:hover{color:#fff}
+  .site .footer-simple .fs-contact .sep{color:rgba(255,255,255,.3)}
+  @media (max-width:600px){ .site .footer-simple{padding:24px 22px 8px;justify-content:flex-start} }
 </style>
 </head>
 <body>
@@ -8095,55 +8107,22 @@ function renderSite(){
           <div class="footer-floor-line"></div>
         </div>
         <div class="footer-divider"></div>
-        <div class="footer-cols">
-          <div class="footer-col">
-            <div class="brand-row">
-              <div class="lg">C</div>
-              <div>
-                <div class="nm">Stepstones</div>
-                <div class="sb">Software · Web · Marketing</div>
-              </div>
+        <div class="footer-simple">
+          <div class="fs-brand">
+            <div class="lg">C</div>
+            <div>
+              <div class="nm">Stepstones</div>
+              <div class="sb">Software &middot; Web &middot; Marketing</div>
             </div>
-            <div class="blurb">A bespoke design, engineering, and growth partner crafting digital experiences that earn back what they cost — every time.</div>
-            <div class="contact-line muted">Prepared by</div>
-            <div class="contact-line"><b style="color:#fff">${esc(d.sender||'Sadhan')}</b>${d.role?` · ${esc(d.role)}`:''}</div>
-            <div class="contact-line">${esc(d.semail||'hello@stepstones.in')}</div>
-            ${d.sphone?`<div class="contact-line">${esc(d.sphone)}</div>`:''}
           </div>
-          <div class="footer-col">
-            <div class="h">Capabilities</div>
-            <ul>
-              <li><a href="#requirements">Strategy</a></li>
-              <li><a href="#deliverables">Brand &amp; Design</a></li>
-              <li><a href="#deliverables">Engineering</a></li>
-              <li><a href="#deliverables">Marketing &amp; Growth</a></li>
-              <li><a href="#deliverables">Content &amp; Editorial</a></li>
-            </ul>
-          </div>
-          <div class="footer-col">
-            <div class="h">This Proposal</div>
-            <ul>
-              <li><a href="#hero">Overview</a></li>
-              <li><a href="#discover">Discover</a></li>
-              <li><a href="#requirements">Requirements</a></li>
-              <li><a href="#deliverables">What We Deliver</a></li>
-              <li><a href="#timeline">Timeline</a></li>
-              <li><a href="#pricing">Investment</a></li>
-              <li><a href="#terms">Terms</a></li>
-            </ul>
-          </div>
-          <div class="footer-col">
-            <div class="h">Get in Touch</div>
-            <div class="contact-line muted">Email</div>
-            <div class="contact-line"><a href="mailto:${esc(d.semail||'hello@stepstones.in')}" style="color:#fff;text-decoration:none">${esc(d.semail||'hello@stepstones.in')}</a></div>
-            ${d.sphone?`<div class="contact-line muted" style="margin-top:14px">Phone</div><div class="contact-line"><a href="tel:${esc((d.sphone||'').replace(/[^0-9+]/g,''))}" style="color:#fff;text-decoration:none">${esc(d.sphone)}</a></div>`:''}
-            <div class="contact-line muted" style="margin-top:14px">WhatsApp</div>
-            ${d.sphone?`<div class="contact-line"><a href="https://wa.me/${esc((d.sphone||'').replace(/[^0-9]/g,''))}" target="_blank" style="color:#fff;text-decoration:none">${esc(d.sphone)}</a></div>`:''}
+          <div class="fs-contact">
+            <a href="mailto:${esc(d.semail||'hello@stepstones.in')}">${esc(d.semail||'hello@stepstones.in')}</a>
+            ${d.sphone?`<span class="sep">&middot;</span><a href="tel:${esc((d.sphone||'').replace(/[^0-9+]/g,''))}">${esc(d.sphone)}</a>`:''}
           </div>
         </div>
         <div class="footer-bottom">
-          <div class="copy">© <b>Stepstones</b> 2026 · All rights reserved</div>
-          <div class="stamp"><span class="dot"></span> Crafted in India · For ${esc(d.company||'a remarkable partner')}</div>
+          <div class="copy">&copy; <b>Stepstones</b> 2026 &middot; All rights reserved</div>
+          <div class="stamp"><span class="dot"></span> Crafted in India</div>
         </div>
       </footer>
     </div>`;
