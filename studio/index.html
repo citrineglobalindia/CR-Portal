@@ -2533,10 +2533,8 @@
   .site .footer-hero .footer-bg{
     position:absolute;inset:0;z-index:0;
     background-image:
-      radial-gradient(80% 55% at 50% 60%, rgba(252,166,154,0.45) 0%, rgba(214,76,82,0.46) 27%, rgba(61,36,47,0.38) 47%, rgba(39,38,67,0.45) 60%, rgba(8,8,12,0.92) 78%, rgba(0,0,0,1) 88%),
-      radial-gradient(85% 60% at 14% 6%, rgba(255,193,171,0.55) 0%, rgba(233,109,99,0.48) 30%, rgba(48,24,28,0) 64%),
-      radial-gradient(70% 50% at 86% 22%, rgba(88,112,255,0.40) 0%, rgba(16,18,28,0) 55%),
-      linear-gradient(to bottom, rgba(0,0,0,0.25), rgba(0,0,0,0) 40%);
+      radial-gradient(70% 60% at 50% 48%, rgba(120,140,180,0.14) 0%, rgba(40,46,66,0.10) 40%, rgba(0,0,0,0) 70%),
+      linear-gradient(to bottom, #050507 0%, #080810 45%, #050507 100%);
     background-color:#000;
   }
   /* Vignette */
@@ -2546,7 +2544,7 @@
   }
   /* Grid overlay (vertical lines + curved arcs) */
   .site .footer-hero .footer-grid{
-    position:absolute;inset:0;z-index:2;mix-blend-mode:screen;opacity:0.32;
+    position:absolute;inset:0;z-index:2;mix-blend-mode:screen;opacity:0.10;
     pointer-events:none;
     background-image:
       repeating-linear-gradient(90deg, rgba(255,255,255,0.09) 0 1px, transparent 1px 96px),
@@ -2561,9 +2559,7 @@
     50%{ opacity:1; transform:translateX(-50%) scale(1.06) }
   }
   /* Stepped pillar silhouette at bottom — animated wave */
-  .site .footer-hero .footer-pillars-wrap{
-    position:absolute;left:0;right:0;bottom:0;height:54%;z-index:4;pointer-events:none;
-  }
+  .site .footer-hero .footer-pillars-wrap{ display:none !important; }
   .site .footer-hero .footer-pillars-wrap::before{
     content:"";position:absolute;inset:0;
     background:linear-gradient(to top, #000 0%, rgba(0,0,0,0.92) 60%, transparent 100%);
@@ -2579,10 +2575,7 @@
     /* triggered by JS adding .is-animated when in view */
   }
   /* Ground line accent */
-  .site .footer-hero .footer-floor-line{
-    position:absolute;left:0;right:0;bottom:0;height:1px;z-index:5;
-    background:linear-gradient(90deg, transparent, rgba(255,170,170,0.4), transparent);
-  }
+  .site .footer-hero .footer-floor-line{ display:none !important; }
 
   /* Centred cosmic-credit text overlay */
   .site .footer-hero .footer-credit{
