@@ -4989,6 +4989,8 @@
 .sw-ig-row button{flex-shrink:0;background:#c8672b;color:#fff;border:none;border-radius:8px;font-weight:700;font-size:12px;padding:0 14px;cursor:pointer}
 .sw-ig-row button:disabled{opacity:.5;cursor:default}
 .sw-ig-help{font-size:11px;color:#7a6a5f;margin-top:7px;line-height:1.45}
+
+.sw-modal .sw-igframe{width:min(92vw,400px);height:min(84vh,720px);border:0;border-radius:14px;background:#fff;box-shadow:0 30px 80px rgba(0,0,0,.6)}
 </style>
 </head>
 <body>
@@ -5865,12 +5867,13 @@ const COMMON = {
 
 /* ===== Selected Work — media library (reels + posters) ===== */
 const SW = { lib:[], loaded:false, loading:false, busy:'' };
+const SW_MAX_MB = 150;
 const SW_DEMO = {
   reelsTitle:'Instagram Reels', postersTitle:'Posters',
   reels:[['reel1','Living Space Reel'],['reel2','Kitchen Design Reel'],['reel3','Bedroom Retreat Reel'],['reel4','Bathroom Design Reel'],['reel5','Dining Space Reel']].map(function(x){ return {url:'', thumb:'assets/work/'+x[0]+'.jpg', title:x[1], demo:true}; }),
   posters:[['poster1','Modern Living, Naturally'],['poster2','Spaces for Meaningful Gatherings'],['poster3','Design Meets Function'],['poster4','A Refined Retreat'],['poster5','Everyday Luxury at Home']].map(function(x){ return {url:'assets/work/'+x[0]+'.jpg', title:x[1], demo:true}; })
 };
-function swNorm(w){ w=w||{}; var f=function(a){ return (Array.isArray(a)?a:[]).filter(function(x){return x&&(x.url||x.thumb);}).map(function(x){ return {url:x.url||'', thumb:x.thumb||'', title:x.title||'', demo:!!x.demo}; }); };
+function swNorm(w){ w=w||{}; var f=function(a){ return (Array.isArray(a)?a:[]).filter(function(x){return x&&(x.url||x.thumb);}).map(function(x){ return {url:x.url||'', thumb:x.thumb||'', title:x.title||'', link:x.link||'', demo:!!x.demo}; }); };
   return {reelsTitle:w.reelsTitle||'Instagram Reels', postersTitle:w.postersTitle||'Posters', reels:f(w.reels), posters:f(w.posters)}; }
 function swState(){ if(!state.work) state.work=swNorm({}); return state.work; }
 function swTouch(){ renderWorkEditor(); render(true); try{ if((SP.mode==='db-editor'||SP.mode==='db-new') && typeof spMarkDirty==='function') spMarkDirty(); }catch(_){} }
@@ -5879,7 +5882,8 @@ function swOpen(kind,i){
   var w=swState(), it=(kind==='reel'?w.reels:w.posters)[i]; if(!it) return;
   var m=document.getElementById('swModal');
   if(!m){ m=document.createElement('div'); m.id='swModal'; m.className='sw-modal'; m.addEventListener('click',function(e){ if(e.target===m) swClose(); }); document.body.appendChild(m); }
-  var media = (kind==='reel' && it.url) ? '<video src="'+esc(it.url)+'" controls autoplay playsinline'+(it.thumb?' poster="'+esc(it.thumb)+'"':'')+'></video>' : '<img src="'+esc(kind==='reel'?(it.thumb||it.url):it.url)+'" alt="">';
+  var igEmbed = (kind==='reel' && !it.url && it.link) ? String(it.link).split('?')[0].replace(/\/+$/,'')+'/embed/' : '';
+  var media = igEmbed ? '<iframe class="sw-igframe" src="'+esc(igEmbed)+'" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen scrolling="no" frameborder="0"></iframe>' : (kind==='reel' && it.url) ? '<video src="'+esc(it.url)+'" controls autoplay playsinline'+(it.thumb?' poster="'+esc(it.thumb)+'"':'')+'></video>' : '<img src="'+esc(kind==='reel'?(it.thumb||it.url):it.url)+'" alt="">';
   m.innerHTML='<div class="sw-box"><button class="sw-x" onclick="swClose()" aria-label="Close">&times;</button>'+media+(it.title?'<div class="sw-mcap">'+esc(it.title)+'</div>':'')+'</div>';
   m.classList.add('show');
 }
@@ -5899,7 +5903,7 @@ function renderWorkEditor(){
   if(swCanLib()) swIgAccounts();
   var block=function(kind){
     var sel = kind==='reel'?w.reels:w.posters, selKeys=sel.map(swKey);
-    var lib = SW.lib.filter(function(x){return x.kind===kind;}).map(function(x){ return {id:x.id, url:x.url, thumb:x.thumb||'', title:x.title||'', path:x.path||''}; });
+    var lib = SW.lib.filter(function(x){return x.kind===kind;}).map(function(x){ return {id:x.id, url:x.url||'', thumb:x.thumb||'', title:x.title||'', path:x.path||'', link:x.link||''}; });
     var libKeys = lib.map(swKey);
     var extra = sel.filter(function(x){ return libKeys.indexOf(swKey(x))<0; }).map(function(x){ return {id:'', url:x.url, thumb:x.thumb, title:x.title, demo:x.demo}; });
     var tiles = lib.concat(extra);
@@ -5924,11 +5928,11 @@ function renderWorkEditor(){
     + '<div class="field"><label>Posters row title</label><input type="text" value="'+esc(w.postersTitle)+'" oninput="swState().postersTitle=this.value;render(true)"></div></div>'
     + block('reel') + block('poster');
 }
-function swFind(kind,key){ var k=decodeURIComponent(key); var t=SW.lib.filter(function(x){return x.kind===kind && (x.url===k);})[0]; return {k:k, lib:t}; }
+function swFind(kind,key){ var k=decodeURIComponent(key); var t=SW.lib.filter(function(x){return x.kind===kind && ((x.url||x.thumb)===k);})[0]; return {k:k, lib:t}; }
 function swToggle(kind,key){
   var w=swState(), arr=kind==='reel'?w.reels:w.posters, f=swFind(kind,key);
   var i=arr.map(swKey).indexOf(f.k);
-  if(i>=0) arr.splice(i,1); else if(f.lib) arr.push({url:f.lib.url, thumb:f.lib.thumb||'', title:f.lib.title||'', demo:false});
+  if(i>=0) arr.splice(i,1); else if(f.lib) arr.push({url:f.lib.url||'', thumb:f.lib.thumb||'', title:f.lib.title||'', link:f.lib.link||'', demo:false});
   swTouch();
 }
 function swTitle(kind,key,v){
@@ -5960,10 +5964,10 @@ async function swIgImport(){
   (j.items||[]).forEach(function(it){
     if(!SW.lib.some(function(x){return x.id===it.id;})) SW.lib.unshift(it);
     var arr=it.kind==='reel'?w.reels:w.posters;
-    if(arr.map(swKey).indexOf(it.url)<0){ arr.push({url:it.url, thumb:it.thumb||'', title:it.title||'', demo:false}); added++; }
+    if(arr.map(swKey).indexOf(it.url||it.thumb)<0){ arr.push({url:it.url||'', thumb:it.thumb||'', title:it.title||'', link:it.link||'', demo:false}); added++; }
   });
   SW.igUrl=''; swTouch();
-  showToast((j.reused?'Already in your library \u2014 ':'Imported ')+(j.items||[]).length+' item'+((j.items||[]).length===1?'':'s')+(j.account?(' from '+j.account):'')+(added?' and added to this proposal':'')+((j.errors&&j.errors.length)?(' ('+j.errors.length+' skipped)'):''));
+  showToast((j.reused?'Already in your library \u2014 ':'Imported ')+(j.items||[]).length+' item'+((j.items||[]).length===1?'':'s')+(j.account?(' from '+j.account):'')+(added?' and added to this proposal':'')+((j.errors&&j.errors.length)?(' ('+j.errors.length+' skipped)'):'')+(j.linkOnly?'. Instagram did not release '+(j.linkOnly===1?'this video file':j.linkOnly+' video files')+' (licensed music), so '+(j.linkOnly===1?'it plays':'they play')+' from Instagram instead':''));
 }
 async function swDelete(id){
   var it=SW.lib.filter(function(x){return x.id===id;})[0]; if(!it) return;
@@ -5973,7 +5977,7 @@ async function swDelete(id){
     var paths=[it.path].concat((it.thumb&&it.path)?[it.path.replace(/\.[^.]+$/,'-thumb.jpg')]:[]).filter(Boolean); if(paths.length) await SP.sb.storage.from('cr-logos').remove(paths);
   }catch(e){ showToast('Delete failed: '+(e.message||e)); return; }
   SW.lib=SW.lib.filter(function(x){return x.id!==id;});
-  var w=swState(); ['reels','posters'].forEach(function(k){ w[k]=w[k].filter(function(x){ return x.url!==it.url; }); });
+  var w=swState(); ['reels','posters'].forEach(function(k){ w[k]=w[k].filter(function(x){ return swKey(x)!==(it.url||it.thumb); }); });
   swTouch();
 }
 function swVideoThumb(file){ return new Promise(function(res){
@@ -5992,11 +5996,11 @@ async function swUpload(kind,input){
     var file=files[n];
     SW.busy='Uploading '+(n+1)+' of '+files.length+': '+file.name; renderWorkEditor();
     try{
-      if(file.size>50*1024*1024) throw new Error('over 50 MB');
+      if(file.size>SW_MAX_MB*1024*1024) throw new Error('over '+SW_MAX_MB+' MB');
       var ext=(file.name.split('.').pop()||'bin').toLowerCase().replace(/[^a-z0-9]/g,''), base='work/'+kind+'/'+Date.now()+'-'+Math.random().toString(36).slice(2,8);
       var path=base+'.'+ext;
       var up=await SP.sb.storage.from('cr-logos').upload(path,file,{contentType:file.type||undefined, cacheControl:'31536000', upsert:false});
-      if(up.error) throw up.error;
+      if(up.error){ if(/maximum allowed size|too large|413/i.test(String(up.error.message||up.error.statusCode||''))) throw new Error('storage plan limit is 50 MB per file'); throw up.error; }
       var url=SP.sb.storage.from('cr-logos').getPublicUrl(path).data.publicUrl, thumb='';
       if(kind==='reel'){
         var blob=await swVideoThumb(file);
