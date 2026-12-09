@@ -4991,6 +4991,25 @@
 .sw-ig-help{font-size:11px;color:#7a6a5f;margin-top:7px;line-height:1.45}
 
 .sw-modal .sw-igframe{width:min(92vw,400px);height:min(84vh,720px);border:0;border-radius:14px;background:#fff;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+
+.sw-drop{border:2px dashed #e3c3ad;background:#fffaf6;border-radius:12px;padding:16px 12px;text-align:center;cursor:pointer;margin-bottom:10px;transition:background .15s,border-color .15s}
+.sw-drop:hover,.sw-drop.drag{background:#fff1e6;border-color:#c8672b}
+.sw-drop b{display:block;font-size:13px;color:#8a3f14}
+.sw-drop span{display:block;font-size:11px;color:#8a7a70;margin-top:3px}
+.sw-q{border:1px solid #ececf1;border-radius:10px;padding:10px;margin-bottom:10px;background:#fff}
+.sw-q-row{margin-bottom:9px}
+.sw-q-top{display:flex;justify-content:space-between;gap:10px;font-size:11.5px;margin-bottom:4px}
+.sw-q-name{font-weight:700;color:#2a2a30;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.sw-q-meta{color:#8a8a92;white-space:nowrap;flex-shrink:0}
+.sw-q-bar{height:6px;border-radius:99px;background:#f0f0f4;overflow:hidden}
+.sw-q-bar i{display:block;height:100%;border-radius:99px;background:#c8672b;transition:width .15s linear}
+.sw-q-row.done .sw-q-bar i{background:#16a34a}.sw-q-row.done .sw-q-meta{color:#16a34a}
+.sw-q-row.error .sw-q-bar i{background:#dc2626;width:100% !important}.sw-q-row.error .sw-q-meta{color:#dc2626}
+.sw-q-row.cancel .sw-q-meta{color:#8a8a92}
+.sw-q-row.thumb .sw-q-bar i{animation:swPulse 1s ease-in-out infinite alternate}
+@keyframes swPulse{from{opacity:.55}to{opacity:1}}
+.sw-q-cancel{border:1px solid #e2e2e8;background:#fff;border-radius:7px;font-size:11px;padding:5px 10px;cursor:pointer;color:#555}
+.sw-q-cancel:hover{background:#f6f6f9}
 </style>
 </head>
 <body>
@@ -5918,12 +5937,14 @@ function renderWorkEditor(){
             +'</div>'; }).join('')+'</div>'
         : '<div class="sw-ed-empty">Nothing uploaded yet.</div>')
       + (swCanLib()
-          ? '<label class="add-btn sw-ed-up">+ Upload '+(kind==='reel'?'videos':'images')+'<input type="file" multiple accept="'+(kind==='reel'?'video/*':'image/*')+'" style="display:none" onchange="swUpload(\''+kind+'\',this)"></label>'
+          ? '<label class="add-btn sw-ed-up">+ Upload '+(kind==='reel'?'videos':'images')+'<input type="file" multiple accept="'+(kind==='reel'?'video/*':'image/*')+'" style="display:none" onchange="swPick(this)"></label>'
           : '<div class="sw-ed-empty">Sign in to the portal to upload and use your media library.</div>');
   };
   box.innerHTML = (SW.busy?'<div class="sw-ed-busy">'+esc(SW.busy)+'</div>':'')
     + (swCanLib() ? '<div class="sw-ig"><label>Import from Instagram</label><div class="sw-ig-row"><input type="url" id="swIgUrl" placeholder="Paste a post or reel link (instagram.com/reel/\u2026)" value="'+esc(SW.igUrl||'')+'" oninput="SW.igUrl=this.value" onkeydown="if(event.key===\'Enter\'){event.preventDefault();swIgImport();}"><button type="button" onclick="swIgImport()"'+(SW.busy?' disabled':'')+'>Import</button></div>'
         + '<div class="sw-ig-help">Works for posts from Instagram accounts connected in the portal'+(SW.igAccounts&&SW.igAccounts.length?': <b>'+SW.igAccounts.map(esc).join('</b>, <b>')+'</b>':'')+'. Videos go to Reels, images to Posters. For anything else, download the file and use Upload below.</div></div>' : '')
+    + (swCanLib() ? '<div class="sw-drop" ondragover="event.preventDefault();this.classList.add(\'drag\')" ondragleave="this.classList.remove(\'drag\')" ondrop="swDrop(event)" onclick="this.querySelector(\'input\').click()"><b>Drop videos or images here</b><span>or click to choose \u00b7 videos go to Reels, images to Posters</span><input type="file" multiple accept="video/*,image/*" style="display:none" onclick="event.stopPropagation()" onchange="swPick(this)"></div>' : '')
+    + '<div id="swProg">'+swProgHtml()+'</div>'
     + '<div class="row"><div class="field"><label>Reels row title</label><input type="text" value="'+esc(w.reelsTitle)+'" oninput="swState().reelsTitle=this.value;render(true)"></div>'
     + '<div class="field"><label>Posters row title</label><input type="text" value="'+esc(w.postersTitle)+'" oninput="swState().postersTitle=this.value;render(true)"></div></div>'
     + block('reel') + block('poster');
@@ -5988,34 +6009,88 @@ function swVideoThumb(file){ return new Promise(function(res){
   v.onseeked=function(){ try{ var c=document.createElement('canvas'), k=Math.min(1,720/(v.videoWidth||720)); c.width=Math.round((v.videoWidth||720)*k); c.height=Math.round((v.videoHeight||1280)*k); c.getContext('2d').drawImage(v,0,0,c.width,c.height); c.toBlob(function(b){ fin(b); },'image/jpeg',0.82); }catch(e){ fin(null); } };
   v.onerror=function(){ fin(null); }; setTimeout(function(){ fin(null); },9000);
 }); }
-async function swUpload(kind,input){
-  var files=Array.prototype.slice.call(input.files||[]); input.value=''; if(!files.length) return;
+/* ---- upload queue: progress, drag & drop, cancel ---- */
+SW.queue=[]; SW.uploading=false; SW.xhr=null;
+function swFmtSize(n){ return n>=1048576 ? (n/1048576).toFixed(n>=10485760?0:1)+' MB' : Math.max(1,Math.round(n/1024))+' KB'; }
+function swProgHtml(){
+  if(!SW.queue.length) return '';
+  var active=SW.queue.some(function(q){ return q.status==='wait'||q.status==='up'||q.status==='thumb'; });
+  return '<div class="sw-q">'+SW.queue.map(function(q){
+    var label = q.status==='wait'?'Waiting':q.status==='up'?(q.pct+'%'):q.status==='thumb'?'Finishing\u2026':q.status==='done'?'Done':q.status==='cancel'?'Cancelled':(q.msg||'Failed');
+    return '<div class="sw-q-row '+q.status+'"><div class="sw-q-top"><span class="sw-q-name">'+esc(q.name)+'</span><span class="sw-q-meta">'+swFmtSize(q.size)+' \u00b7 '+esc(label)+'</span></div>'
+      +'<div class="sw-q-bar"><i style="width:'+(q.status==='done'||q.status==='thumb'?100:q.pct)+'%"></i></div></div>';
+  }).join('')+(active?'<button type="button" class="sw-q-cancel" onclick="swCancelUploads()">Cancel uploads</button>':'<button type="button" class="sw-q-cancel" onclick="SW.queue=[];swProgRender()">Clear list</button>')+'</div>';
+}
+function swProgRender(){ var el=document.getElementById('swProg'); if(el) el.innerHTML=swProgHtml(); }
+function swPick(input){ var f=Array.prototype.slice.call(input.files||[]); input.value=''; swEnqueue(f); }
+function swDrop(e){ e.preventDefault(); e.currentTarget.classList.remove('drag'); swEnqueue(Array.prototype.slice.call((e.dataTransfer&&e.dataTransfer.files)||[])); }
+function swEnqueue(files){
+  if(!files.length) return;
   if(!swCanLib()){ showToast('Sign in to upload'); return; }
-  var w=swState(), ok=0, fail=[];
-  for(var n=0;n<files.length;n++){
-    var file=files[n];
-    SW.busy='Uploading '+(n+1)+' of '+files.length+': '+file.name; renderWorkEditor();
+  files.forEach(function(f){
+    var kind=/^video\//.test(f.type)?'reel':/^image\//.test(f.type)?'poster':'';
+    var bad = !kind ? 'Not a video or image' : (f.size>SW_MAX_MB*1048576 ? ('Over '+SW_MAX_MB+' MB') : '');
+    SW.queue.push({file:f, name:f.name, size:f.size, kind:kind, pct:0, status:bad?'error':'wait', msg:bad});
+  });
+  swProgRender();
+  if(!SW.uploading) swRunQueue();
+}
+function swCancelUploads(){ SW.queue.forEach(function(q){ if(q.status==='wait') q.status='cancel'; }); try{ if(SW.xhr) SW.xhr.abort(); }catch(_){} swProgRender(); }
+function swXhrUpload(path, blob, type, onProg){ return new Promise(function(res,rej){
+  SP.sb.auth.getSession().then(function(r){
+    var sess=r.data&&r.data.session; if(!sess){ rej(new Error('Please sign in again')); return; }
+    var x=new XMLHttpRequest(); SW.xhr=x;
+    x.open('POST', SP_CFG.URL+'/storage/v1/object/cr-logos/'+path);
+    x.setRequestHeader('Authorization','Bearer '+sess.access_token);
+    x.setRequestHeader('apikey', SP_CFG.KEY);
+    x.setRequestHeader('x-upsert','false');
+    x.setRequestHeader('cache-control','max-age=31536000');
+    if(type) x.setRequestHeader('Content-Type', type);
+    x.upload.onprogress=function(e){ if(e.lengthComputable && onProg) onProg(e.loaded/e.total); };
+    x.onload=function(){
+      if(x.status>=200 && x.status<300){ res(); return; }
+      var m=''; try{ var j=JSON.parse(x.responseText); m=j.message||j.error||''; }catch(_){}
+      rej(new Error((x.status===413||/maximum allowed size|too large/i.test(m)) ? 'Over the 50 MB storage plan limit' : (m||('Upload failed ('+x.status+')'))));
+    };
+    x.onerror=function(){ rej(new Error('Network error')); };
+    x.onabort=function(){ rej(new Error('cancelled')); };
+    x.send(blob);
+  }, rej);
+}); }
+async function swRunQueue(){
+  SW.uploading=true;
+  var w=swState(), ok=0, lastTick=0;
+  for(;;){
+    var q=SW.queue.filter(function(x){ return x.status==='wait'; })[0];
+    if(!q) break;
+    q.status='up'; q.pct=0; swProgRender();
     try{
-      if(file.size>SW_MAX_MB*1024*1024) throw new Error('over '+SW_MAX_MB+' MB');
-      var ext=(file.name.split('.').pop()||'bin').toLowerCase().replace(/[^a-z0-9]/g,''), base='work/'+kind+'/'+Date.now()+'-'+Math.random().toString(36).slice(2,8);
-      var path=base+'.'+ext;
-      var up=await SP.sb.storage.from('cr-logos').upload(path,file,{contentType:file.type||undefined, cacheControl:'31536000', upsert:false});
-      if(up.error){ if(/maximum allowed size|too large|413/i.test(String(up.error.message||up.error.statusCode||''))) throw new Error('storage plan limit is 50 MB per file'); throw up.error; }
+      var file=q.file, kind=q.kind;
+      var ext=(file.name.split('.').pop()||'bin').toLowerCase().replace(/[^a-z0-9]/g,''), base='work/'+kind+'/'+Date.now()+'-'+Math.random().toString(36).slice(2,8), path=base+'.'+ext;
+      await swXhrUpload(path, file, file.type, function(p){ q.pct=Math.min(99,Math.round(p*100)); var now=Date.now(); if(now-lastTick>120){ lastTick=now; swProgRender(); } });
+      q.status='thumb'; swProgRender();
       var url=SP.sb.storage.from('cr-logos').getPublicUrl(path).data.publicUrl, thumb='';
       if(kind==='reel'){
         var blob=await swVideoThumb(file);
-        if(blob){ var tp=base+'-thumb.jpg'; var tu=await SP.sb.storage.from('cr-logos').upload(tp,blob,{contentType:'image/jpeg', cacheControl:'31536000'}); if(!tu.error) thumb=SP.sb.storage.from('cr-logos').getPublicUrl(tp).data.publicUrl; }
+        if(blob){ try{ await swXhrUpload(base+'-thumb.jpg', blob, 'image/jpeg', null); thumb=SP.sb.storage.from('cr-logos').getPublicUrl(base+'-thumb.jpg').data.publicUrl; }catch(_){ thumb=''; } }
       }
       var title=file.name.replace(/\.[^.]+$/,'').replace(/[-_]+/g,' ').trim();
       var ins=await SP.sb.from('sp_media').insert({kind:kind, url:url, thumb:thumb||null, title:title, path:path, owner_id:SP.profile.id}).select().single();
       if(ins.error) throw ins.error;
       SW.lib.unshift(ins.data);
-      (kind==='reel'?w.reels:w.posters).push({url:url, thumb:thumb, title:title, demo:false});
-      ok++;
-    }catch(e){ fail.push(file.name+' ('+(e.message||e)+')'); }
+      (kind==='reel'?w.reels:w.posters).push({url:url, thumb:thumb, title:title, link:'', demo:false});
+      q.status='done'; q.pct=100; q.file=null; ok++;
+    }catch(e){
+      var msg=String((e&&e.message)||e);
+      q.status = msg==='cancelled' ? 'cancel' : 'error'; q.msg=msg; q.file=null;
+    }
+    swProgRender();
   }
-  SW.busy=''; swTouch();
-  showToast(fail.length ? ('Uploaded '+ok+', failed '+fail.length+': '+fail.join('; ')) : ('Uploaded '+ok+' file'+(ok===1?'':'s')+' and added to this proposal'));
+  SW.uploading=false; SW.xhr=null;
+  var failed=SW.queue.filter(function(x){ return x.status==='error'; }).length;
+  if(ok) swTouch(); else renderWorkEditor();
+  if(ok||failed) showToast((ok?('Uploaded '+ok+' file'+(ok===1?'':'s')+' and added to this proposal'):'')+(ok&&failed?' \u00b7 ':'')+(failed?(failed+' failed \u2014 see the list'):''));
+  if(!failed) setTimeout(function(){ if(!SW.uploading){ SW.queue=[]; swProgRender(); } }, 3500);
 }
 /* ===== Terms & Conditions — structured clauses ===== */
 const TERM_ICONS = {
@@ -8981,7 +9056,7 @@ function renderSite(){
       ${(()=>{
         const w = d.work||{}; const reels = w.reels||[], posters = w.posters||[];
         if(!reels.length && !posters.length) return '';
-        const loop = (arr)=>{ let o=[]; const idx=arr.map((_,i)=>i); while(o.length<8) o=o.concat(idx); return o.concat(o); };
+        const loop = (arr)=>{ if(!arr.length) return []; let o=[]; const idx=arr.map((_,i)=>i); while(o.length<8) o=o.concat(idx); return o.concat(o); };
         const reelHtml = loop(reels).map(i=>{ const r=reels[i]; return `
           <button type="button" class="sw-reel" onclick="swOpen('reel',${i})">
             <span class="sw-thumb"${r.thumb?` style="background-image:url('${esc(r.thumb)}')"`:''}>
