@@ -4648,8 +4648,8 @@
 .site .hero-marble .marble-svg{position:absolute;inset:0;width:100%;height:100%;display:block}
 .site .hero-marble .marble-veins{animation:veinBreath 7.5s ease-in-out infinite}
 @keyframes veinBreath{0%,100%{opacity:.7;filter:drop-shadow(0 0 1.5px rgba(224,179,57,.2))}50%{opacity:1;filter:drop-shadow(0 0 9px rgba(255,226,140,.55))}}
-.site .hero-marble .vein-spark{stroke-dashoffset:2246;animation:veinSpark 6.5s cubic-bezier(.55,.1,.4,.9) infinite}
-@keyframes veinSpark{0%{stroke-dashoffset:2246;opacity:0}8%{opacity:1}60%{opacity:1}72%{stroke-dashoffset:0;opacity:0}100%{stroke-dashoffset:0;opacity:0}}
+.site .hero-marble .vein-spark{stroke-dashoffset:470;animation:veinSpark 6.5s cubic-bezier(.55,.1,.4,.9) infinite}
+@keyframes veinSpark{0%{stroke-dashoffset:470;opacity:0}10%{opacity:1}58%{opacity:1}70%{stroke-dashoffset:0;opacity:0}100%{stroke-dashoffset:0;opacity:0}}
 @media (prefers-reduced-motion:reduce){
   .site .hero-marble .marble-veins{animation:none;opacity:.8}
   .site .hero-marble .vein-spark{display:none}
@@ -8006,39 +8006,48 @@ function renderSite(){
   const themeMeta = THEMES.find(x=>x.id===(state.theme||'citrine')) || THEMES[0];
   const heroImage = themeMeta.hero || '';
   const sideImage = themeMeta.side || themeMeta.hero || '';
-  const vMain = "M326 150 C356 196 408 214 452 240 C500 268 544 286 560 314 C568 348 548 392 522 444";
+  const vMain = "M331 166 C410 214 490 266 556 310 C575 338 558 380 540 404 C531 420 524 433 518 448";
+  const vMain2 = "M338 160 C416 208 496 260 560 304 C580 334 562 378 544 402";
+  const vMain3 = "M326 172 C406 220 486 272 552 316 C570 344 554 384 536 408";
   const heroMarbleSVG = `
     <svg class="marble-svg" viewBox="0 0 600 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
       <defs>
-        <linearGradient id="goldVein" x1="0.1" y1="0" x2="0.9" y2="1">
-          <stop offset="0" stop-color="#6e4f1b"/>
-          <stop offset="0.3" stop-color="#c79a40"/>
-          <stop offset="0.5" stop-color="#ffe9a8"/>
-          <stop offset="0.68" stop-color="#e3b457"/>
-          <stop offset="1" stop-color="#5f4517"/>
+        <linearGradient id="goldVein" x1="0.15" y1="0" x2="0.95" y2="0.9">
+          <stop offset="0" stop-color="#7a5a20"/>
+          <stop offset="0.28" stop-color="#d7a94c"/>
+          <stop offset="0.5" stop-color="#ffefb8"/>
+          <stop offset="0.72" stop-color="#e5b955"/>
+          <stop offset="1" stop-color="#6b4e1c"/>
         </linearGradient>
-        <filter id="veinGlow" x="-50%" y="-50%" width="200%" height="200%">
-          <feGaussianBlur stdDeviation="2" result="b"/>
+        <filter id="veinGlow" x="-60%" y="-60%" width="220%" height="220%">
+          <feGaussianBlur stdDeviation="1.3" result="b"/>
           <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
         </filter>
-        <filter id="sparkGlow" x="-120%" y="-120%" width="340%" height="340%">
-          <feGaussianBlur stdDeviation="4.5" result="b"/>
+        <filter id="sparkGlow" x="-150%" y="-150%" width="400%" height="400%">
+          <feGaussianBlur stdDeviation="3.6" result="b"/>
           <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
         </filter>
       </defs>
-      <!-- faint stone shimmer around the fracture -->
-      <path d="${vMain}" fill="none" stroke="#e8c877" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" opacity="0.08" filter="url(#sparkGlow)"/>
-      <g class="marble-veins" fill="none" stroke="url(#goldVein)" stroke-linecap="round" stroke-linejoin="round" filter="url(#veinGlow)">
-        <path class="vein-main" d="${vMain}" stroke-width="1.7"/>
-        <!-- fine hair branches forking off the sweep, kintsugi style -->
-        <path d="M452 240 C480 232 516 236 556 246" stroke-width="0.9" opacity="0.7"/>
-        <path d="M520 278 C540 294 560 298 586 300" stroke-width="0.8" opacity="0.62"/>
-        <path d="M408 216 C422 238 418 264 432 288" stroke-width="0.7" opacity="0.55"/>
-        <path d="M500 268 C512 250 536 244 560 248" stroke-width="0.6" opacity="0.5"/>
-        <path d="M522 444 C514 470 522 500 502 540" stroke-width="0.6" opacity="0.4"/>
-        <path d="M356 196 C372 184 396 182 416 190" stroke-width="0.6" opacity="0.42"/>
+      <!-- tight soft halo hugging the crack -->
+      <path d="${vMain}" fill="none" stroke="#e9c164" stroke-width="3.4" stroke-linecap="round" opacity="0.14" filter="url(#sparkGlow)"/>
+      <!-- marble texture: faint parallel vein strands -->
+      <g fill="none" stroke="url(#goldVein)" stroke-linecap="round" filter="url(#veinGlow)">
+        <path d="${vMain2}" stroke-width="0.6" opacity="0.4"/>
+        <path d="${vMain3}" stroke-width="0.5" opacity="0.32"/>
       </g>
-      <path class="vein-spark" d="${vMain}" fill="none" stroke="#fff6da" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="40 2400" filter="url(#sparkGlow)"/>
+      <g class="marble-veins" fill="none" stroke="url(#goldVein)" stroke-linecap="round" stroke-linejoin="round" filter="url(#veinGlow)">
+        <path class="vein-main" d="${vMain}" stroke-width="1.35"/>
+        <!-- fine kintsugi hair branches near the bright upper run -->
+        <path d="M428 230 C456 224 492 228 534 240" stroke-width="0.7" opacity="0.62"/>
+        <path d="M490 266 C508 250 532 246 558 250" stroke-width="0.55" opacity="0.5"/>
+        <path d="M400 212 C414 232 410 256 424 278" stroke-width="0.55" opacity="0.5"/>
+        <path d="M540 404 C534 426 540 452 524 486" stroke-width="0.5" opacity="0.34"/>
+        <path d="M366 190 C382 180 404 180 422 188" stroke-width="0.45" opacity="0.38"/>
+      </g>
+      <!-- white-hot core highlight -->
+      <path d="${vMain}" fill="none" stroke="#fff7df" stroke-width="0.5" stroke-linecap="round" opacity="0.55"/>
+      <!-- travelling shimmer -->
+      <path class="vein-spark" d="${vMain}" fill="none" stroke="#fff6da" stroke-width="1.7" stroke-linecap="round" stroke-dasharray="30 1400" filter="url(#sparkGlow)"/>
     </svg>`;
   const html = `
     <div class="site ${themeClass}" style="--cta-bg:url('${heroImage}')">
