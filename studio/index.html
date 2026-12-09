@@ -4749,7 +4749,16 @@
 .tl-img-ctl input{font-size:11.5px;padding:7px 9px;border:1px solid #e2e2e8;border-radius:7px}
 .tl-img-clr{align-self:flex-start;background:#fff0f0;color:#d33;border:1px solid #f0d6d6;border-radius:7px;padding:5px 10px;font-size:11px;cursor:pointer}
 .site .timeline-sec{padding-top:10px !important;padding-bottom:10px !important}
-</style>
+
+/* ===== Timeline roadmap: left-aligned header, no number, zero top/bottom gap (match reference) ===== */
+.site .timeline-sec{padding-top:4px !important;padding-bottom:6px !important}
+.site .timeline-sec .sec-inner{max-width:1280px !important;width:100% !important;text-align:left !important}
+.site .timeline-sec .sec-inner > .reveal:first-child{display:none !important}
+.site .timeline-sec .sec-num{display:none !important}
+.site .timeline-sec .eyebrow{margin:0 0 10px 0 !important;text-align:left !important;align-self:flex-start !important}
+.site .timeline-sec .h-1{text-align:left !important;margin:0 !important}
+.site .timeline-sec .lede{text-align:left !important;margin:10px 0 0 0 !important;max-width:720px}
+.site .road-wrap{margin-top:18px !important}</style>
 </head>
 <body>
 <div class="scroll-prog" id="scrollProg"></div>
@@ -5573,7 +5582,7 @@ const SECTION_DEFS = [
   { id:'requirements', name:'Requirements',        defNum:'01', eyebrow:'Services Required',  heading:'What [you need].',                            accent:'you need.',          desc:"From our conversations, we've distilled the core services this engagement requires. Each box below describes one focused outcome we'll deliver — together they form the brief for the work that follows." },
   { id:'discover',     name:'About Your Business', defNum:'02', eyebrow:'About Your Business', heading:'Understanding [your business]',                accent:'your business',      desc:"" },
   { id:'deliverables', name:'What We Deliver',     defNum:'03', eyebrow:'What We Deliver',     heading:'An exhaustive, considered [deliverable matrix].', accent:'deliverable matrix.', desc:"" },
-  { id:'timeline',     name:'Timeline',            defNum:'04', eyebrow:'Timeline',            heading:'From [kickoff to growth]',                     accent:'kickoff to growth',  desc:"A clear, predictable roadmap. Each phase has defined deliverables, sign-off gates, and a transparent timeline." },
+  { id:'timeline',     name:'Timeline',            defNum:'04', eyebrow:'90-Day Marketing Roadmap', heading:'From [kickoff to growth]',                     accent:'kickoff to growth',  desc:"Digital marketing for interior design companies." },
   { id:'pricing',      name:'Investment',          defNum:'05', eyebrow:'Investment',          heading:'A clear, honest [investment].',                accent:'investment.',        desc:"Transparent line-item pricing. No surprises, no hidden fees." },
   { id:'terms',        name:'Terms',               defNum:'06', eyebrow:'Terms & Conditions',  heading:'A clean, fair [working agreement].',           accent:'working agreement.', desc:"No fine print. Here's what we agree to, in plain language." },
   { id:'whyus',        name:'Why Us',              defNum:'07', eyebrow:'Why Citrine Global',  heading:'A team you can [build with].',                 accent:'build with.',        desc:"" },
