@@ -9032,7 +9032,7 @@ function spDetectMode(){
   if (hash.startsWith('#t=')) return { mode: 'db-client', token: hash.slice(3) };
   if (hash.startsWith('#p=')) return { mode: 'legacy-client' };
   if (params.get('id')) return { mode: 'db-editor', id: params.get('id') };
-  if (params.get('new')) return { mode: 'db-new' };
+  if (params.has('new')) return { mode: 'db-new' };
   return { mode: 'standalone' };
 }
 
@@ -9084,8 +9084,6 @@ function spProposalToRow(p, d){
     owner_id: SP.profile?.id || p?.owner_id,
     title: d.title || (d.company ? `Proposal for ${d.company}` : ''),
     pno: d.pno || null,
-    industry: d.industry || null,
-    category: d.category || null,
     client_company: d.company || null,
     client_name: d.contact || null,
     client_email: d.email || null,
