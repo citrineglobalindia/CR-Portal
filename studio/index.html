@@ -5020,6 +5020,28 @@
 .sw-ed-move button:disabled{opacity:.3;cursor:default}
 .sw-ed-move button:not(:disabled):hover{background:#fff1e6}
 .sw-q-row.comp .sw-q-bar i{background:#d99a2b}
+
+/* websites row */
+.site .sw-site{flex:0 0 auto;width:max(24cqw,230px);margin-right:max(1.6cqw,16px);background:#fff;border:1px solid rgba(205,111,46,.35);border-radius:max(1cqw,12px);padding:0;overflow:hidden;cursor:pointer;text-align:left;font-family:inherit;box-shadow:0 10px 26px -16px rgba(120,60,20,.4);transition:transform .25s ease, box-shadow .25s ease}
+.site .sw-site:hover{transform:translateY(-4px);box-shadow:0 18px 34px -14px rgba(120,60,20,.5)}
+.site .sw-site.nolink{cursor:default}
+.site .sw-site-cover{position:relative;display:block;width:100%;aspect-ratio:16/10;background:#eadfd6 center top/cover no-repeat}
+.site .sw-site-go{position:absolute;right:10px;bottom:10px;font-style:normal;font-family:'Manrope',sans-serif;font-size:12px;font-weight:700;color:#fff;background:rgba(42,18,12,.82);padding:6px 11px;border-radius:99px;opacity:0;transform:translateY(4px);transition:opacity .2s, transform .2s}
+.site .sw-site:not(.nolink):hover .sw-site-go{opacity:1;transform:none}
+.site .sw-site-bar{display:flex;flex-direction:column;gap:2px;padding:max(.8cqw,10px) max(1cqw,12px)}
+.site .sw-site-bar b{font-family:'Fraunces',Georgia,serif;font-weight:700;font-size:clamp(14px,1.45cqw,22px);color:#2a120c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.site .sw-site-bar em{font-style:normal;font-family:'Manrope',sans-serif;font-size:clamp(11px,1cqw,15px);color:#c8672b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* download deterrents */
+.site .sw-sec, .sw-modal{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.site .sw-sec img, .site .sw-sec video, .sw-modal img{-webkit-user-drag:none;pointer-events:none}
+.sw-modal .sw-shield{position:relative;display:inline-block;line-height:0;max-width:100%}
+.sw-modal .sw-shield::after{content:"";position:absolute;inset:0}
+.sw-modal video::-internal-media-controls-download-button{display:none}
+.sw-modal video::-webkit-media-controls-enclosure{overflow:hidden}
+/* editor */
+.sw-ed-grid.site{grid-template-columns:repeat(2,1fr)}
+.sw-ed-grid.site .sw-ed-pic{aspect-ratio:16/10;background-position:center top}
+.sw-ed-link.need{border-color:#e2a03f !important;background:#fff8ea}
 </style>
 </head>
 <body>
@@ -5281,7 +5303,7 @@
 
       <!-- Selected Work -->
       <details class="acc">
-        <summary><span style="display:flex;align-items:center"><span class="num">▶</span>Selected Work · Reels &amp; Posters</span></summary>
+        <summary><span style="display:flex;align-items:center"><span class="num">▶</span>Selected Work · Videos, Posters &amp; Websites</span></summary>
         <div class="acc-body">
           <div data-section-mount="work"></div>
           <div class="info-strip" style="margin:6px 0 10px;font-size:11px;background:#fafaf6;border-left-color:#e5e7ec">
@@ -5899,37 +5921,46 @@ const SW = { lib:[], loaded:false, loading:false, busy:'' };
 const SW_MAX_MB = 150;   /* largest file accepted */
 const SW_PLAN_MB = 50;   /* storage per-file cap; bigger videos are compressed in the browser first */
 const SW_DEMO = {
-  reelsTitle:'Instagram Reels', postersTitle:'Posters',
+  reelsTitle:'Video Content', postersTitle:'Posters', sitesTitle:'Websites', sites:[],
   reels:[['reel1','Living Space Reel'],['reel2','Kitchen Design Reel'],['reel3','Bedroom Retreat Reel'],['reel4','Bathroom Design Reel'],['reel5','Dining Space Reel']].map(function(x){ return {url:'', thumb:'assets/work/'+x[0]+'.jpg', title:x[1], demo:true}; }),
   posters:[['poster1','Modern Living, Naturally'],['poster2','Spaces for Meaningful Gatherings'],['poster3','Design Meets Function'],['poster4','A Refined Retreat'],['poster5','Everyday Luxury at Home']].map(function(x){ return {url:'assets/work/'+x[0]+'.jpg', title:x[1], demo:true}; })
 };
 function swNorm(w){ w=w||{}; var f=function(a){ return (Array.isArray(a)?a:[]).filter(function(x){return x&&(x.url||x.thumb);}).map(function(x){ return {url:x.url||'', thumb:x.thumb||'', title:x.title||'', link:x.link||'', demo:!!x.demo}; }); };
-  return {reelsTitle:w.reelsTitle||'Instagram Reels', postersTitle:w.postersTitle||'Posters', reels:f(w.reels), posters:f(w.posters), removed:(Array.isArray(w.removed)?w.removed.filter(Boolean):[])}; }
+  return {reelsTitle:(w.reelsTitle && w.reelsTitle!=='Instagram Reels')?w.reelsTitle:'Video Content', postersTitle:w.postersTitle||'Posters', sitesTitle:w.sitesTitle||'Websites', reels:f(w.reels), posters:f(w.posters), sites:f(w.sites), removed:(Array.isArray(w.removed)?w.removed.filter(Boolean):[])}; }
 function swState(){ if(!state.work) state.work=swNorm({}); return state.work; }
 function swTouch(){ renderWorkEditor(); render(true); try{ if((SP.mode==='db-editor'||SP.mode==='db-new') && typeof spMarkDirty==='function') spMarkDirty(); }catch(_){} }
 function swKey(x){ return x.url||x.thumb; }
+function swArr(w,kind){ if(kind==='site'){ if(!Array.isArray(w.sites)) w.sites=[]; return w.sites; } return kind==='reel'?w.reels:w.posters; }
+function swDemo(kind){ return kind==='reel'?SW_DEMO.reels:kind==='poster'?SW_DEMO.posters:[]; }
 /* Everything in the media library stays in every proposal until the user removes it here or deletes it. */
 function swAutoInclude(){
   if(!SW.loaded) return false;
   var w=swState(), changed=false; if(!Array.isArray(w.removed)) w.removed=[];
   SW.lib.slice().reverse().forEach(function(it){
     var k=it.url||it.thumb; if(!k || w.removed.indexOf(k)>=0) return;
-    var arr=it.kind==='reel'?w.reels:w.posters;
+    var arr=swArr(w,it.kind);
     if(arr.map(swKey).indexOf(k)<0){ arr.push({url:it.url||'', thumb:it.thumb||'', title:it.title||'', link:it.link||'', demo:false}); changed=true; }
   });
   return changed;
 }
 function swOpen(kind,i){
-  var w=swState(), it=(kind==='reel'?w.reels:w.posters)[i]; if(!it) return;
+  var w=swState(), it=swArr(w,kind)[i]; if(!it) return;
   var m=document.getElementById('swModal');
   if(!m){ m=document.createElement('div'); m.id='swModal'; m.className='sw-modal'; m.addEventListener('click',function(e){ if(e.target===m) swClose(); }); document.body.appendChild(m); }
   var igEmbed = (kind==='reel' && !it.url && it.link) ? String(it.link).split('?')[0].replace(/\/+$/,'')+'/embed/' : '';
-  var media = igEmbed ? '<iframe class="sw-igframe" src="'+esc(igEmbed)+'" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen scrolling="no" frameborder="0"></iframe>' : (kind==='reel' && it.url) ? '<video src="'+esc(it.url)+'" controls autoplay playsinline'+(it.thumb?' poster="'+esc(it.thumb)+'"':'')+'></video>' : '<img src="'+esc(kind==='reel'?(it.thumb||it.url):it.url)+'" alt="">';
+  var media = igEmbed ? '<iframe class="sw-igframe" src="'+esc(igEmbed)+'" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen scrolling="no" frameborder="0"></iframe>' : (kind==='reel' && it.url) ? '<video src="'+esc(it.url)+'" controls autoplay playsinline controlsList="nodownload noplaybackrate noremoteplayback" disablePictureInPicture disableRemotePlayback oncontextmenu="return false"'+(it.thumb?' poster="'+esc(it.thumb)+'"':'')+'></video>' : '<div class="sw-shield"><img src="'+esc(kind==='reel'?(it.thumb||it.url):it.url)+'" alt="" draggable="false"></div>';
   m.innerHTML='<div class="sw-box"><button class="sw-x" onclick="swClose()" aria-label="Close">&times;</button>'+media+(it.title?'<div class="sw-mcap">'+esc(it.title)+'</div>':'')+'</div>';
   m.classList.add('show');
 }
 function swClose(){ var m=document.getElementById('swModal'); if(m){ m.classList.remove('show'); m.innerHTML=''; } }
 document.addEventListener('keydown',function(e){ if(e.key==='Escape') swClose(); });
+/* Download deterrents for portfolio media: no right-click menu, no drag-out, no save shortcut while the viewer is open. */
+(function(){
+  var guarded=function(t){ return !!(t && t.closest && t.closest('.sw-sec, .sw-modal')); };
+  document.addEventListener('contextmenu',function(e){ if(guarded(e.target)) e.preventDefault(); });
+  document.addEventListener('dragstart',function(e){ if(guarded(e.target)) e.preventDefault(); });
+  document.addEventListener('keydown',function(e){ var m=document.getElementById('swModal'); if(m && m.classList.contains('show') && (e.ctrlKey||e.metaKey) && String(e.key).toLowerCase()==='s') e.preventDefault(); });
+})();
 function swCanLib(){ try{ return !!(SP && SP.sb && SP.profile); }catch(_){ return false; } }
 async function swLoadLib(force){
   if(!swCanLib() || SW.loading || (SW.loaded && !force)) return;
@@ -5944,55 +5975,70 @@ function renderWorkEditor(){
   if(swAutoInclude()) setTimeout(function(){ try{ render(true); }catch(_){} },0);
   if(swCanLib()) swIgAccounts();
   var block=function(kind){
-    var sel = kind==='reel'?w.reels:w.posters, selKeys=sel.map(swKey);
+    var sel = swArr(w,kind), selKeys=sel.map(swKey);
     var lib = SW.lib.filter(function(x){return x.kind===kind;}).map(function(x){ return {id:x.id, url:x.url||'', thumb:x.thumb||'', title:x.title||'', path:x.path||'', link:x.link||''}; });
     var libKeys = lib.map(swKey);
     var extra = sel.filter(function(x){ return libKeys.indexOf(swKey(x))<0; }).map(function(x){ return {id:'', url:x.url, thumb:x.thumb, title:x.title, demo:x.demo}; });
-    var demoPool = (kind==='reel'?SW_DEMO.reels:SW_DEMO.posters).filter(function(x){ return selKeys.indexOf(swKey(x))<0; }).map(function(x){ return {id:'', url:x.url, thumb:x.thumb, title:x.title, demo:true}; });
+    var demoPool = swDemo(kind).filter(function(x){ return selKeys.indexOf(swKey(x))<0; }).map(function(x){ return {id:'', url:x.url, thumb:x.thumb, title:x.title, demo:true}; });
     var all = lib.concat(extra).concat(demoPool);
     var tiles = selKeys.map(function(k){ return all.filter(function(t){ return swKey(t)===k; })[0]; }).filter(Boolean)
       .concat(all.filter(function(t){ return selKeys.indexOf(swKey(t))<0; }));
-    var label = kind==='reel'?'Reels (videos)':'Posters (images)';
+    var label = kind==='reel'?'Video Content (videos)':kind==='site'?'Websites (cover photo + link)':'Posters (images)';
     return '<div class="sw-ed-h"><b>'+label+'</b><span>'+sel.length+' selected</span></div>'
       + (tiles.length ? '<div class="sw-ed-grid '+kind+'">'+tiles.map(function(t){
           var k=swKey(t), on=selKeys.indexOf(k)>=0, img=(kind==='reel'?(t.thumb||''):t.url);
           return '<div class="sw-ed-tile'+(on?' on':'')+'">'
             +'<div class="sw-ed-pic" onclick="swToggle(\''+kind+'\',\''+encodeURIComponent(k)+'\')"'+(img?' style="background-image:url(\''+esc(img)+'\')"':'')+'>'+((!img&&t.url)?'<video src="'+esc(t.url)+'#t=0.5" muted preload="metadata"></video>':'')+'<i>'+(on?(selKeys.indexOf(k)+1):'')+'</i></div>'
-            +'<input type="text" value="'+esc(t.title)+'" placeholder="'+(kind==='reel'?'Caption':'Title')+'" oninput="swTitle(\''+kind+'\',\''+encodeURIComponent(k)+'\',this.value)">'
+            +'<input type="text" value="'+esc(t.title)+'" placeholder="'+(kind==='reel'?'Caption':kind==='site'?'Website name':'Title')+'" oninput="swTitle(\''+kind+'\',\''+encodeURIComponent(k)+'\',this.value)">'
+            +(kind==='site'?'<input type="url" class="sw-ed-link'+(t.link?'':' need')+'" value="'+esc(t.link||'')+'" placeholder="https://website.com" oninput="swLink(\''+encodeURIComponent(k)+'\',this.value);this.classList.toggle(\'need\',!this.value.trim())">':'')
             +((on && sel.length>1)?'<div class="sw-ed-move"><button type="button" title="Move earlier" '+(selKeys.indexOf(k)===0?'disabled':'')+' onclick="swMove(\''+kind+'\',\''+encodeURIComponent(k)+'\',-1)">&lsaquo;</button><span>Order</span><button type="button" title="Move later" '+(selKeys.indexOf(k)===sel.length-1?'disabled':'')+' onclick="swMove(\''+kind+'\',\''+encodeURIComponent(k)+'\',1)">&rsaquo;</button></div>':'')
             +(t.id?'<button type="button" class="sw-ed-del" title="Delete from library" onclick="swDelete(\''+t.id+'\')">✕</button>':'')
             +'</div>'; }).join('')+'</div>'
         : '<div class="sw-ed-empty">Nothing uploaded yet.</div>')
       + (swCanLib()
-          ? '<label class="add-btn sw-ed-up">+ Upload '+(kind==='reel'?'videos':'images')+'<input type="file" multiple accept="'+(kind==='reel'?'video/*':'image/*')+'" style="display:none" onchange="swPick(this)"></label>'
+          ? '<label class="add-btn sw-ed-up">'+(kind==='reel'?'+ Upload videos':kind==='site'?'+ Add website (choose its cover photo)':'+ Upload posters')+'<input type="file" multiple accept="'+(kind==='reel'?'video/*':'image/*')+'" style="display:none" onchange="'+(kind==='site'?'swPickSite(this)':'swPick(this)')+'"></label>'
           : '<div class="sw-ed-empty">Sign in to the portal to upload and use your media library.</div>');
   };
   box.innerHTML = (SW.busy?'<div class="sw-ed-busy">'+esc(SW.busy)+'</div>':'')
     + (swCanLib() ? '<div class="sw-ig"><label>Import from Instagram</label><div class="sw-ig-row"><input type="url" id="swIgUrl" placeholder="Paste a post or reel link (instagram.com/reel/\u2026)" value="'+esc(SW.igUrl||'')+'" oninput="SW.igUrl=this.value" onkeydown="if(event.key===\'Enter\'){event.preventDefault();swIgImport();}"><button type="button" onclick="swIgImport()"'+(SW.busy?' disabled':'')+'>Import</button></div>'
-        + '<div class="sw-ig-help">Works for posts from Instagram accounts connected in the portal'+(SW.igAccounts&&SW.igAccounts.length?': <b>'+SW.igAccounts.map(esc).join('</b>, <b>')+'</b>':'')+'. Videos go to Reels, images to Posters. For anything else, download the file and use Upload below.</div></div>' : '')
-    + (swCanLib() ? '<div class="sw-drop" ondragover="event.preventDefault();this.classList.add(\'drag\')" ondragleave="this.classList.remove(\'drag\')" ondrop="swDrop(event)" onclick="this.querySelector(\'input\').click()"><b>Drop videos or images here</b><span>or click to choose \u00b7 videos go to Reels, images to Posters \u00b7 videos up to '+SW_MAX_MB+' MB</span><input type="file" multiple accept="video/*,image/*" style="display:none" onclick="event.stopPropagation()" onchange="swPick(this)"></div>' : '')
+        + '<div class="sw-ig-help">Works for posts from Instagram accounts connected in the portal'+(SW.igAccounts&&SW.igAccounts.length?': <b>'+SW.igAccounts.map(esc).join('</b>, <b>')+'</b>':'')+'. Videos go to Video Content, images to Posters. For anything else, download the file and use Upload below.</div></div>' : '')
+    + (swCanLib() ? '<div class="sw-drop" ondragover="event.preventDefault();this.classList.add(\'drag\')" ondragleave="this.classList.remove(\'drag\')" ondrop="swDrop(event)" onclick="this.querySelector(\'input\').click()"><b>Drop videos or images here</b><span>or click to choose \u00b7 videos go to Video Content, images to Posters \u00b7 videos up to '+SW_MAX_MB+' MB</span><input type="file" multiple accept="video/*,image/*" style="display:none" onclick="event.stopPropagation()" onchange="swPick(this)"></div>' : '')
     + '<div id="swProg">'+swProgHtml()+'</div>'
-    + '<div class="row"><div class="field"><label>Reels row title</label><input type="text" value="'+esc(w.reelsTitle)+'" oninput="swState().reelsTitle=this.value;render(true)"></div>'
+    + '<div class="row"><div class="field"><label>Videos row title</label><input type="text" value="'+esc(w.reelsTitle)+'" oninput="swState().reelsTitle=this.value;render(true)"></div>'
     + '<div class="field"><label>Posters row title</label><input type="text" value="'+esc(w.postersTitle)+'" oninput="swState().postersTitle=this.value;render(true)"></div></div>'
-    + block('reel') + block('poster');
+    + '<div class="field"><label>Websites row title</label><input type="text" value="'+esc(w.sitesTitle||'Websites')+'" oninput="swState().sitesTitle=this.value;render(true)"></div>'
+    + block('reel') + block('poster') + block('site');
 }
 function swFind(kind,key){ var k=decodeURIComponent(key); var t=SW.lib.filter(function(x){return x.kind===kind && ((x.url||x.thumb)===k);})[0]; return {k:k, lib:t}; }
 function swToggle(kind,key){
-  var w=swState(), arr=kind==='reel'?w.reels:w.posters, f=swFind(kind,key);
+  var w=swState(), arr=swArr(w,kind), f=swFind(kind,key);
   var i=arr.map(swKey).indexOf(f.k);
   if(!Array.isArray(w.removed)) w.removed=[];
   if(i>=0){ arr.splice(i,1); if(w.removed.indexOf(f.k)<0) w.removed.push(f.k); }
   else if(f.lib){ w.removed=w.removed.filter(function(x){ return x!==f.k; }); arr.push({url:f.lib.url||'', thumb:f.lib.thumb||'', title:f.lib.title||'', link:f.lib.link||'', demo:false}); }
-  else { var dm=(kind==='reel'?SW_DEMO.reels:SW_DEMO.posters).filter(function(x){ return swKey(x)===f.k; })[0]; if(dm) arr.push(JSON.parse(JSON.stringify(dm))); }
+  else { var dm=swDemo(kind).filter(function(x){ return swKey(x)===f.k; })[0]; if(dm) arr.push(JSON.parse(JSON.stringify(dm))); }
   swTouch();
 }
 function swMove(kind,key,dir){
-  var w=swState(), arr=kind==='reel'?w.reels:w.posters, k=decodeURIComponent(key);
+  var w=swState(), arr=swArr(w,kind), k=decodeURIComponent(key);
   var i=arr.map(swKey).indexOf(k), n=i+dir; if(i<0||n<0||n>=arr.length) return;
   var x=arr[i]; arr[i]=arr[n]; arr[n]=x; swTouch();
 }
+function swLink(key,v){
+  var w=swState(), f=swFind('site',key);
+  swArr(w,'site').forEach(function(x){ if(swKey(x)===f.k) x.link=v; });
+  if(f.lib){ f.lib.link=v; clearTimeout(SW._tl); SW._tl=setTimeout(function(){ try{ SP.sb.from('sp_media').update({link:v}).eq('id',f.lib.id).then(function(){}); }catch(_){} },700); }
+  render(true);
+}
+function swSite(i){
+  var it=swArr(swState(),'site')[i]; if(!it) return;
+  var u=String(it.link||'').trim(); if(!u) return;
+  if(!/^https?:\/\//i.test(u)) u='https://'+u;
+  window.open(u,'_blank','noopener');
+}
+function swPickSite(input){ var f=Array.prototype.slice.call(input.files||[]); input.value=''; swEnqueue(f,'site'); }
 function swTitle(kind,key,v){
-  var w=swState(), arr=kind==='reel'?w.reels:w.posters, f=swFind(kind,key);
+  var w=swState(), arr=swArr(w,kind), f=swFind(kind,key);
   arr.forEach(function(x){ if(swKey(x)===f.k) x.title=v; });
   if(f.lib){ f.lib.title=v; clearTimeout(SW._tt); SW._tt=setTimeout(function(){ try{ SP.sb.from('sp_media').update({title:v}).eq('id',f.lib.id).then(function(){}); }catch(_){} },700); }
   render(true);
@@ -6019,7 +6065,7 @@ async function swIgImport(){
   var w=swState(), added=0;
   (j.items||[]).forEach(function(it){
     if(!SW.lib.some(function(x){return x.id===it.id;})) SW.lib.unshift(it);
-    var arr=it.kind==='reel'?w.reels:w.posters;
+    var arr=swArr(w,it.kind);
     if(arr.map(swKey).indexOf(it.url||it.thumb)<0){ arr.push({url:it.url||'', thumb:it.thumb||'', title:it.title||'', link:it.link||'', demo:false}); added++; }
   });
   SW.igUrl=''; swTouch();
@@ -6033,7 +6079,7 @@ async function swDelete(id){
     var paths=[it.path].concat((it.thumb&&it.path)?[it.path.replace(/\.[^.]+$/,'-thumb.jpg')]:[]).filter(Boolean); if(paths.length) await SP.sb.storage.from('cr-logos').remove(paths);
   }catch(e){ showToast('Delete failed: '+(e.message||e)); return; }
   SW.lib=SW.lib.filter(function(x){return x.id!==id;});
-  var w=swState(); ['reels','posters'].forEach(function(k){ w[k]=w[k].filter(function(x){ return swKey(x)!==(it.url||it.thumb); }); }); w.removed=(w.removed||[]).filter(function(x){ return x!==(it.url||it.thumb); });
+  var w=swState(); ['reels','posters','sites'].forEach(function(k){ w[k]=(w[k]||[]).filter(function(x){ return swKey(x)!==(it.url||it.thumb); }); }); w.removed=(w.removed||[]).filter(function(x){ return x!==(it.url||it.thumb); });
   swTouch();
 }
 function swVideoThumb(file){ return new Promise(function(res){
@@ -6059,12 +6105,13 @@ function swProgHtml(){
 function swProgRender(){ var el=document.getElementById('swProg'); if(el) el.innerHTML=swProgHtml(); }
 function swPick(input){ var f=Array.prototype.slice.call(input.files||[]); input.value=''; swEnqueue(f); }
 function swDrop(e){ e.preventDefault(); e.currentTarget.classList.remove('drag'); swEnqueue(Array.prototype.slice.call((e.dataTransfer&&e.dataTransfer.files)||[])); }
-function swEnqueue(files){
+function swEnqueue(files, forceKind){
   if(!files.length) return;
   if(!swCanLib()){ showToast('Sign in to upload'); return; }
   files.forEach(function(f){
     var kind=/^video\//.test(f.type)?'reel':/^image\//.test(f.type)?'poster':'';
-    var bad = !kind ? 'Not a video or image' : (f.size>SW_MAX_MB*1048576 ? ('Over '+SW_MAX_MB+' MB') : '');
+    if(forceKind==='site') kind = kind==='poster' ? 'site' : '';
+    var bad = !kind ? (forceKind==='site'?'Cover must be an image':'Not a video or image') : (f.size>SW_MAX_MB*1048576 ? ('Over '+SW_MAX_MB+' MB') : '');
     SW.queue.push({file:f, name:f.name, size:f.size, kind:kind, pct:0, status:bad?'error':'wait', msg:bad});
   });
   swProgRender();
@@ -6151,7 +6198,7 @@ async function swRunQueue(){
       var ins=await SP.sb.from('sp_media').insert({kind:kind, url:url, thumb:thumb||null, title:title, path:path, owner_id:SP.profile.id}).select().single();
       if(ins.error) throw ins.error;
       SW.lib.unshift(ins.data);
-      (kind==='reel'?w.reels:w.posters).push({url:url, thumb:thumb, title:title, link:'', demo:false});
+      swArr(w,kind).push({url:url, thumb:thumb, title:title, link:'', demo:false});
       q.status='done'; q.pct=100; q.file=null; ok++;
     }catch(e){
       var msg=String((e&&e.message)||e);
@@ -9127,21 +9174,27 @@ function renderSite(){
 
       <!-- SELECTED WORK -->
       ${(()=>{
-        const w = d.work||{}; const reels = w.reels||[], posters = w.posters||[];
-        if(!reels.length && !posters.length) return '';
+        const w = d.work||{}; const reels = w.reels||[], posters = w.posters||[], sites = w.sites||[];
+        if(!reels.length && !posters.length && !sites.length) return '';
         const SCROLL_MIN = 6; /* fewer than this: show each item once, no scrolling */
-        const loop = (arr)=>{ const idx=arr.map((_,i)=>i); return arr.length>=SCROLL_MIN ? idx.concat(idx) : idx; };
-        const rowCls = (arr)=> arr.length>=SCROLL_MIN ? '' : ' sw-still';
+        const loop = (arr,min)=>{ const idx=arr.map((_,i)=>i); return arr.length>=(min||SCROLL_MIN) ? idx.concat(idx) : idx; };
+        const rowCls = (arr,min)=> arr.length>=(min||SCROLL_MIN) ? '' : ' sw-still';
         const reelHtml = loop(reels).map(i=>{ const r=reels[i]; return `
           <button type="button" class="sw-reel" onclick="swOpen('reel',${i})">
             <span class="sw-thumb"${r.thumb?` style="background-image:url('${esc(r.thumb)}')"`:''}>
-              ${(!r.thumb && r.url)?`<video src="${esc(r.url)}#t=0.5" muted playsinline preload="metadata"></video>`:''}
+              ${(!r.thumb && r.url)?`<video src="${esc(r.url)}#t=0.5" muted playsinline preload="metadata" controlsList="nodownload" disablePictureInPicture></video>`:''}
               ${r.demo?'':'<i class="sw-play"></i>'}
             </span>
             <span class="sw-cap">${esc(r.title||'')}</span>
           </button>`; }).join('');
         const posterHtml = loop(posters).map(i=>{ const p=posters[i]; return `
           <button type="button" class="sw-poster" onclick="swOpen('poster',${i})" style="background-image:url('${esc(p.url)}')" title="${esc(p.title||'')}"></button>`; }).join('');
+        const host = u => { try{ return new URL(/^https?:\/\//i.test(u)?u:'https://'+u).hostname.replace(/^www\./,''); }catch(_){ return String(u||''); } };
+        const siteHtml = loop(sites,5).map(i=>{ const x=sites[i]; return `
+          <button type="button" class="sw-site${x.link?'':' nolink'}" onclick="swSite(${i})" title="${x.link?'Open '+esc(host(x.link)):''}">
+            <span class="sw-site-cover" style="background-image:url('${esc(x.url)}')"><i class="sw-site-go">Visit site &#8599;</i></span>
+            <span class="sw-site-bar"><b>${esc(x.title||host(x.link)||'Website')}</b>${x.link?`<em>${esc(host(x.link))}</em>`:''}</span>
+          </button>`; }).join('');
         const arrow = dir => `<svg class="sw-arrow" viewBox="0 0 44 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${dir==='l'?'<path d="M42 12H3M12 3L3 12l9 9"/>':'<path d="M2 12h39M32 3l9 9-9 9"/>'}</svg>`;
         return `
       <section class="sec sw-sec" id="work" style="${sectionBgStyle(getSection('work'))}">
@@ -9150,11 +9203,14 @@ function renderSite(){
           <h2 class="h-1 reveal reveal-d-1">${renderSectionHeading(getSection('work'))}</h2>
           ${getSection('work').desc?`<p class="lede reveal reveal-d-2">${esc(getSection('work').desc)}</p>`:''}
           ${reels.length?`
-          <div class="sw-rowhead"><span class="sw-rt">${esc(w.reelsTitle||'Instagram Reels')}</span>${arrow('l')}<i></i></div>
+          <div class="sw-rowhead"><span class="sw-rt">${esc((w.reelsTitle && w.reelsTitle!=='Instagram Reels')?w.reelsTitle:'Video Content')}</span>${arrow('l')}<i></i></div>
           <div class="sw-marquee${rowCls(reels)}"><div class="sw-track sw-rtl" style="animation-duration:${Math.max(26,reels.length*5)}s">${reelHtml}</div></div>`:''}
           ${posters.length?`
           <div class="sw-rowhead"><span class="sw-rt">${esc(w.postersTitle||'Posters')}</span>${arrow('r')}<i></i></div>
           <div class="sw-marquee${rowCls(posters)}"><div class="sw-track sw-ltr" style="animation-duration:${Math.max(28,posters.length*5.5)}s">${posterHtml}</div></div>`:''}
+          ${sites.length?`
+          <div class="sw-rowhead"><span class="sw-rt">${esc(w.sitesTitle||'Websites')}</span>${arrow('l')}<i></i></div>
+          <div class="sw-marquee${rowCls(sites,5)}"><div class="sw-track sw-rtl" style="animation-duration:${Math.max(30,sites.length*7)}s">${siteHtml}</div></div>`:''}
         </div>
       </section>`;
       })()}
