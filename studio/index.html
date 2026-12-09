@@ -9231,6 +9231,23 @@ function spProposalToRow(p, d){
   return row;
 }
 
+/* ============ Proposal number sequence ============ */
+async function spNextPno(){
+  const year = new Date().getFullYear();
+  const prefix = 'STS-' + year + '-PSL-';
+  let next = 110;
+  try {
+    if (SP.sb){
+      const { data } = await SP.sb.from('sp_proposals').select('pno').ilike('pno', prefix + '%');
+      if (Array.isArray(data) && data.length){
+        let max = 109;
+        data.forEach(r => { const m = (r.pno || '').match(/PSL-(\d+)\s*$/); if (m){ const n = parseInt(m[1], 10); if (!isNaN(n) && n > max) max = n; } });
+        next = max + 1;
+      }
+    }
+  } catch(e){ /* fall back to 110 */ }
+  return prefix + next;
+}
 /* ============ NEW init ============ */
 init = async function init(){
   // Run original init's prep work (theme picker etc.) — but skip its routing logic
@@ -9323,8 +9340,8 @@ init = async function init(){
   }
 
   if (SP.mode === 'db-new'){
-    // Generate a unique pno
-    const pno = 'CG-' + new Date().getFullYear() + '-' + Math.random().toString(36).slice(2,6).toUpperCase();
+    // Generate the next sequential proposal number: STS-<year>-PSL-<seq> (starts at 110)
+    const pno = await spNextPno();
     loadFromObject({ ...SAMPLE,
       pno, company:'', initial:'', industry:'', clientWeb:'', clientAbout:'',
       contact:'', contactRole:'', email:'', phone:'',
