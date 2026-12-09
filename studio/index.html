@@ -4435,7 +4435,7 @@
     width:66% !important;height:128% !important;background-image:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 300 300%27%3E%3Cg fill=%27none%27 stroke=%27%23ffffff%27 stroke-width=%270.8%27%3E%3Ccircle cx=%27300%27 cy=%270%27 r=%2796%27/%3E%3Ccircle cx=%27300%27 cy=%270%27 r=%27118%27/%3E%3Ccircle cx=%27300%27 cy=%270%27 r=%27140%27/%3E%3Ccircle cx=%27300%27 cy=%270%27 r=%27162%27/%3E%3Ccircle cx=%27300%27 cy=%270%27 r=%27184%27/%3E%3Ccircle cx=%27300%27 cy=%270%27 r=%27206%27/%3E%3Ccircle cx=%27300%27 cy=%270%27 r=%27228%27/%3E%3Ccircle cx=%27300%27 cy=%270%27 r=%27250%27/%3E%3Ccircle cx=%27300%27 cy=%270%27 r=%27272%27/%3E%3Ccircle cx=%27300%27 cy=%270%27 r=%27294%27/%3E%3Ccircle cx=%27300%27 cy=%270%27 r=%27316%27/%3E%3Ccircle cx=%27300%27 cy=%270%27 r=%27338%27/%3E%3C/g%3E%3C/svg%3E") !important;background-size:cover !important;background-repeat:no-repeat !important;
     opacity:.16 !important;mix-blend-mode:screen !important;pointer-events:none !important;font-size:0 !important;color:transparent !important;z-index:0 !important;
   }
-  .site .req-card:hover{transform:translateY(-6px) !important;box-shadow:0 32px 64px -16px color-mix(in srgb, var(--acc) 58%, transparent), 0 10px 20px rgba(0,0,0,.2) !important}
+  .site .req-card:hover{transform:translateY(-6px) !important;box-shadow:0 32px 64px -16px color-mix(in srgb, var(--acc) 58%, transparent), 0 10px 20px rgba(0,0,0,.2) !important;background:radial-gradient(90% 85% at 86% 4%, color-mix(in srgb, var(--t-accent-light) 60%, transparent) 0%, transparent 52%),linear-gradient(52deg, color-mix(in srgb, var(--acc) 46%, #0b0b15) 0%, var(--acc) 68%, color-mix(in srgb, var(--t-accent-light) 82%, var(--acc)) 100%) !important;border:none !important;color:#fff !important}
   .site .req-card > *{position:relative !important;z-index:2 !important}
   .site .req-card .req-num{display:none !important}
   .site .req-card .req-head{display:flex !important;align-items:center !important;gap:16px !important}
@@ -6473,7 +6473,7 @@ function renderItemLists(){
 }
 
 function addReq(){ state.req.push({ico:'i-target', t:'New requirement', d:'Describe what the client needs.', color:''}); renderItemLists(); render(); }
-const CARD_COLORS=['','#7c3aed','#0ea5a4','#d6246a','#2563eb','#c9962c','#16a34a','#e11d48','#0891b2','#db2777','#f97316','#64748b'];
+const CARD_COLORS=['','#7c3aed','#6d28d9','#2563eb','#1d4ed8','#0891b2','#0ea5a4','#059669','#16a34a','#65a30d','#ca8a04','#c9962c','#f59e0b','#f97316','#ea580c','#dc2626','#e11d48','#d6246a','#db2777','#be185d','#9333ea','#7c3aed','#475569','#0f172a'];
 function setReqColor(i,c){ if(state.req[i]){ state.req[i].color=c; renderItemLists(); render(); } }
 function removeReq(i){ state.req.splice(i,1); renderItemLists(); render(); }
 function addScope(){ state.scope.push({t:'New scope item', d:'Describe what we will deliver.', deliv:[]}); renderItemLists(); render(); }
