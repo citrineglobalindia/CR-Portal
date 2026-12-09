@@ -2615,11 +2615,16 @@
     color:#fff;max-width:1100px;margin:0 auto;
   }
   .site .footer-hero .footer-credit .credit-line i{
-    font-style:italic;font-family:var(--t-font-italic);
-    background:linear-gradient(135deg, #ffd9c8 0%, #ff9c8c 50%, #c97891 100%);
-    -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
-    font-weight:400;
+    font-style:italic;font-family:var(--t-font-italic);font-weight:400;
+    background:linear-gradient(110deg, #ffd9c8 0%, #ff9c8c 22%, #ffffff 46%, #fff3ec 52%, #ff9c8c 74%, #c97891 100%);
+    background-size:230% auto;
+    -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;
+    animation:ssShine 4.5s linear infinite;
+    filter:drop-shadow(0 2px 20px rgba(255,156,140,.28));
   }
+  @keyframes ssShine{ 0%{background-position:0% center} 100%{background-position:-230% center} }
+  .site .footer-hero .footer-credit .credit-line{animation:ssGlow 4.5s ease-in-out infinite}
+  @keyframes ssGlow{ 0%,100%{text-shadow:0 0 0 rgba(255,210,200,0)} 50%{text-shadow:0 0 30px rgba(255,180,160,.12)} }
   .site .footer-hero .footer-credit .credit-stamp{
     margin-top:18px;font-family:var(--t-font-mono);font-size:11px;letter-spacing:.32em;
     color:rgba(255,255,255,0.7);text-transform:uppercase;font-weight:500;
@@ -7889,8 +7894,8 @@ function renderSite(){
 
           <div class="footer-credit">
             <div class="credit-eyebrow"><span class="dot-pulse"></span> Crafted on the Web</div>
-            <div class="credit-line">Designed &amp; developed <i>by Stepstones.</i></div>
-            <div class="credit-stamp"><span class="stamp-dot"></span> Stepstones · A digital atelier · ${esc(d.pno||'SS-2026')}</div>
+            <div class="credit-line">Prepared by <i>Stepstones Solutions.</i></div>
+            <div class="credit-stamp"><span class="stamp-dot"></span> Stepstones Solutions · A digital atelier · ${esc(d.pno||'SS-2026')}</div>
           </div>
 
           <!-- Centre pulsing glow rectangle -->
