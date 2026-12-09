@@ -4697,6 +4697,46 @@
 @media (max-width:980px){ .site .hero-marble{opacity:.55;
   -webkit-mask-image:radial-gradient(150% 120% at 75% 0%, #000 0%, #000 45%, transparent 85%);
   mask-image:radial-gradient(150% 120% at 75% 0%, #000 0%, #000 45%, transparent 85%)} }
+
+/* ===== 90-Day Roadmap timeline (reference design) ===== */
+.site .road-wrap{position:relative;margin-top:40px}
+.site .road-waves{position:absolute;top:-150px;right:-40px;width:min(620px,60%);height:300px;pointer-events:none;z-index:0;opacity:.9}
+.site .road-cards{position:relative;z-index:1;display:grid;grid-template-columns:repeat(5,1fr);gap:16px;border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:14px;background:rgba(255,255,255,.015)}
+.site .road-card{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:10px;background:transparent;border:none;border-right:1px solid rgba(255,255,255,.08);border-radius:10px;padding:14px 16px 16px;cursor:pointer;text-align:left;transition:background .3s ease, transform .2s ease;font-family:inherit}
+.site .road-card:last-child{border-right:none}
+.site .road-card:hover{background:rgba(255,255,255,.04)}
+.site .road-card .rc-num{font-family:var(--t-font-mono),monospace;font-size:13px;color:var(--t-accent-light);font-weight:600;letter-spacing:.04em}
+.site .road-card .rc-name{font-family:var(--t-font-display),serif;font-size:21px;font-weight:600;color:#fff;line-height:1.12;letter-spacing:-.01em}
+.site .road-card .rc-days{font-size:12.5px;color:var(--t-accent-light);font-weight:600;border:1px solid color-mix(in srgb,var(--acc) 50%, transparent);border-radius:999px;padding:6px 14px;background:color-mix(in srgb,var(--acc) 8%, transparent)}
+.site .road-card.active{background:linear-gradient(150deg,#e2a86a 0%,#c8864a 45%,#a96f39 100%);box-shadow:0 18px 44px -14px color-mix(in srgb,var(--acc) 60%, transparent), inset 0 1px 0 rgba(255,255,255,.35);border-right-color:transparent;transform:translateY(-2px)}
+.site .road-card.active .rc-num{color:#3a240f}
+.site .road-card.active .rc-name{color:#20150a}
+.site .road-card.active .rc-days{color:#2a1a0b;border-color:rgba(40,24,8,.5);background:rgba(255,248,235,.3)}
+.site .road-detail{position:relative;z-index:1;margin-top:20px;border:1px solid color-mix(in srgb,var(--acc) 38%, rgba(255,255,255,.08));border-radius:16px;padding:30px 32px;background:linear-gradient(180deg, rgba(255,255,255,.02), rgba(255,255,255,0))}
+.site .road-panel{display:none;align-items:center;gap:30px}
+.site .road-panel.active{display:flex}
+@media (max-width:860px){ .site .road-panel.active{flex-direction:column;align-items:flex-start;gap:20px} }
+.site .road-panel .rp-left{flex:1;min-width:0;border-right:1px solid rgba(255,255,255,.1);padding-right:28px}
+@media (max-width:860px){ .site .road-panel .rp-left{border-right:none;padding-right:0} }
+.site .road-panel .rp-title{font-family:var(--t-font-display),serif;font-size:30px;font-weight:600;color:#fff;letter-spacing:-.01em;margin-bottom:12px;line-height:1.1}
+.site .road-panel .rp-desc{font-size:15px;color:#b8b8b8;line-height:1.6;font-weight:300;max-width:620px}
+.site .road-panel .rp-feats{display:flex;gap:14px;flex-shrink:0;flex-wrap:wrap}
+.site .road-panel .rp-chip{display:flex;align-items:center;gap:11px;border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:16px 18px;background:rgba(255,255,255,.025);min-width:150px}
+.site .road-panel .rp-ico{width:26px;height:26px;flex-shrink:0;color:var(--t-accent-light);display:flex;align-items:center;justify-content:center}
+.site .road-panel .rp-ico svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.7}
+.site .road-panel .rp-ctxt{font-size:14.5px;color:#f0f0f0;font-weight:600;font-family:var(--t-font-display),sans-serif}
+@media (max-width:980px){
+  .site .road-cards{grid-template-columns:repeat(2,1fr);gap:10px}
+  .site .road-card{border-right:none;border-bottom:1px solid rgba(255,255,255,.08)}
+  .site .road-waves{display:none}
+}
+/* editor: timeline feature chips */
+.tl-feats-ed{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+.tl-feat-row{display:flex;gap:6px;align-items:center}
+.tl-feat-row select{flex:0 0 96px;font-size:11px;padding:6px;border:1px solid #e2e2e8;border-radius:7px;background:#fff}
+.tl-feat-row input{flex:1;font-size:12px;padding:7px 9px;border:1px solid #e2e2e8;border-radius:7px}
+.tl-feat-x{width:28px;height:28px;border:1px solid #f0d6d6;background:#fff0f0;color:#d33;border-radius:7px;cursor:pointer;font-size:14px;flex-shrink:0}
+.tl-feat-x:hover{background:#ffe0e0}
 </style>
 </head>
 <body>
@@ -5637,11 +5677,11 @@ const SAMPLES = {
     ],
     stack:'Next.js, Sanity, Cloudinary, Matterport, Tailwind, Framer Motion',
     timeline:[
-      {n:'Discovery',d:'Brand audit, project archive review, photography brief',dur:'1 Week'},
-      {n:'Design',d:'Editorial system, key page mockups',dur:'3 Weeks'},
-      {n:'Build',d:'Site, portal, CMS, integrations',dur:'4 Weeks'},
-      {n:'Migration',d:'Project archive, journal entries, press',dur:'1 Week'},
-      {n:'Launch',d:'Soft launch &amp; client onboarding',dur:'1 Week'},
+      {n:'Audit & Strategy',dur:'Days 1\u20137',d:'Audit the website, social profiles, Google Business Profile, and past campaigns. Agree on priority services, target locations, budget, and what counts as a qualified enquiry.',feats:[{ico:'i-search',t:'Account Audit'},{ico:'i-target',t:'Goal Setting'}]},
+      {n:'Setup & Content',dur:'Days 8\u201321',d:'Set up conversion tracking, lead forms, and WhatsApp follow-up. Prepare the content calendar, project walkthroughs, posters, and launch creatives.',feats:[{ico:'i-chart',t:'Tracking Setup'},{ico:'i-design',t:'Content Calendar'}]},
+      {n:'Launch & Test',dur:'Days 22\u201335',d:'Launch Meta and Google Search campaigns for services such as full-home interiors and modular kitchens. Test creatives and offers, then review early enquiry quality with the sales team.',feats:[{ico:'i-megaphone',t:'Meta & Google Ads'},{ico:'i-spark',t:'Creative Testing'},{ico:'i-users',t:'Lead Quality Review'}]},
+      {n:'Optimise & Retarget',dur:'Days 36\u201360',d:'Refine targeting, search terms, and creatives based on qualified enquiries and booked consultations. Retarget portfolio visitors and engaged audiences.',feats:[{ico:'i-rocket',t:'Retargeting'},{ico:'i-chart',t:'Optimisation'}]},
+      {n:'Scale & Review',dur:'Days 61\u201390',d:'Increase spend on campaigns that consistently drive qualified enquiries and consultations. Review enquiries, site visits, and projects won, then agree on the next 90-day plan.',feats:[{ico:'i-trophy',t:'Scale Spend'},{ico:'i-handshake',t:'90-Day Review'}]},
     ],
     prices:[
       {d:'Brand &amp; Visual Audit',a:65000},
@@ -6805,7 +6845,7 @@ function loadFromObject(d){
   state.req = (d.req||[]).map(x=>({ico:x.ico||'i-target', t:decodeHtml(x.t), d:decodeHtml(x.d), color:x.color||''}));
   state.scope = (d.scope||[]).map(x=>({t:decodeHtml(x.t), d:decodeHtml(x.d), deliv:(x.deliv||[]).map(decodeHtml)}));
   state.sol = (d.sol||[]).map(x=>({ico:x.ico||'i-spark', t:decodeHtml(x.t), d:decodeHtml(x.d)}));
-  state.timeline = (d.timeline||[]).map(x=>({n:decodeHtml(x.n), d:decodeHtml(x.d), dur:decodeHtml(x.dur)}));
+  state.timeline = (d.timeline||[]).map(x=>({n:decodeHtml(x.n), d:decodeHtml(x.d), dur:decodeHtml(x.dur), feats:(x.feats||[]).map(ftr=>({ico:ftr.ico||'i-spark', t:decodeHtml(ftr.t)}))}));
   state.prices = (d.prices||[]).map(x=>({d:decodeHtml(x.d), a:x.a}));
   state.deliverables = (Array.isArray(d.deliverables)&&d.deliverables.length)
     ? d.deliverables.map(g=>({cat:decodeHtml(g.cat), color:g.color||'#d6246a', items:(g.items||[]).map(it=>({e:it.e||'\u2022', t:decodeHtml(it.t), d:decodeHtml(it.d)}))}))
@@ -6880,17 +6920,31 @@ function renderItemLists(){
   // Timeline
   const tl = document.getElementById('timelineList'); tl.innerHTML='';
   state.timeline.forEach((t,i)=>{
+    const feats = Array.isArray(t.feats)?t.feats:[];
+    const iconOpts = (sel)=>ICONS.map(ic=>`<option value="${ic}" ${ic===sel?'selected':''}>${ic.replace('i-','')}</option>`).join('');
     const div = document.createElement('div'); div.className='item-card';
     div.innerHTML = `
       <button class="remove-btn" onclick="removePhase(${i})">×</button>
       <div class="row">
-        <div class="field" style="margin-bottom:0"><label>Phase</label>
+        <div class="field" style="margin-bottom:0"><label>Phase name</label>
           <input type="text" value="${esc(t.n)}" oninput="state.timeline[${i}].n=this.value;render(true)"></div>
-        <div class="field" style="margin-bottom:0"><label>Duration</label>
+        <div class="field" style="margin-bottom:0"><label>Timeline (e.g. Days 1–7)</label>
           <input type="text" value="${esc(t.dur)}" oninput="state.timeline[${i}].dur=this.value;render(true)"></div>
       </div>
-      <div class="field" style="margin-bottom:0;margin-top:8px"><label>Description</label>
-        <input type="text" value="${esc(t.d)}" oninput="state.timeline[${i}].d=this.value;render(true)"></div>`;
+      <div class="field" style="margin-bottom:0;margin-top:8px"><label>What we deliver (description)</label>
+        <textarea rows="2" oninput="state.timeline[${i}].d=this.value;render(true)">${esc(t.d)}</textarea></div>
+      <div style="margin-top:10px">
+        <label style="font-size:10.5px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.06em">Feature chips (shown when this phase is selected · up to 3)</label>
+        <div class="tl-feats-ed">
+          ${feats.map((ftr,j)=>`
+            <div class="tl-feat-row">
+              <select onchange="tlSetFeat(${i},${j},'ico',this.value)" title="Icon">${iconOpts(ftr.ico||'i-spark')}</select>
+              <input type="text" value="${esc(ftr.t)}" placeholder="Feature label" oninput="tlSetFeat(${i},${j},'t',this.value)">
+              <button type="button" class="tl-feat-x" onclick="tlDelFeat(${i},${j})">×</button>
+            </div>`).join('')}
+        </div>
+        <button type="button" class="add-btn" style="margin-top:6px;padding:6px 10px;font-size:12px" onclick="tlAddFeat(${i})">+ Add feature chip</button>
+      </div>`;
     tl.appendChild(div);
   });
   // Prices
@@ -6918,7 +6972,15 @@ function addScope(){ state.scope.push({t:'New scope item', d:'Describe what we w
 function removeScope(i){ state.scope.splice(i,1); renderItemLists(); render(); }
 function addSol(){ state.sol.push({ico:'i-spark', t:'New feature', d:'Describe a key part of the solution.'}); renderItemLists(); render(); }
 function removeSol(i){ state.sol.splice(i,1); renderItemLists(); render(); }
-function addPhase(){ state.timeline.push({n:'New Phase', d:'Description', dur:'1 Week'}); renderItemLists(); render(); }
+function addPhase(){ state.timeline.push({n:'New Phase', dur:'Days 1\u20137', d:'Describe what happens in this phase.', feats:[]}); renderItemLists(); render(); }
+function tlSelect(i){
+  document.querySelectorAll('.road-card').forEach(c=>c.classList.toggle('active', (+c.getAttribute('data-tl'))===i));
+  document.querySelectorAll('.road-panel').forEach(p=>p.classList.toggle('active', (+p.getAttribute('data-tlp'))===i));
+}
+function tlEnsureFeats(i){ if(state.timeline[i] && !Array.isArray(state.timeline[i].feats)) state.timeline[i].feats=[]; return state.timeline[i]&&state.timeline[i].feats; }
+function tlAddFeat(i){ var f=tlEnsureFeats(i); if(f){ if(f.length>=3){ alert('Up to 3 feature chips per phase.'); return; } f.push({ico:'i-spark', t:'New feature'}); renderItemLists(); render(true); } }
+function tlDelFeat(i,j){ var f=tlEnsureFeats(i); if(f){ f.splice(j,1); renderItemLists(); render(true); } }
+function tlSetFeat(i,j,k,v){ var f=tlEnsureFeats(i); if(f && f[j]){ f[j][k]=v; render(true); } }
 function removePhase(i){ state.timeline.splice(i,1); renderItemLists(); render(); }
 function addPrice(){ state.prices.push({d:'New item', a:0}); renderItemLists(); render(); }
 function removePrice(i){ state.prices.splice(i,1); renderItemLists(); render(); }
@@ -8303,16 +8365,40 @@ function renderSite(){
           <div class="reveal"><span class="eyebrow">${esc(getSection('timeline').eyebrow||'Timeline')}</span></div>
           <h2 class="h-1 reveal reveal-d-1">${renderSectionHeading(getSection('timeline'))}</h2>
           ${getSection('timeline').desc?`<p class="lede reveal reveal-d-2" style="margin-top:18px">${esc(getSection('timeline').desc)}</p>`:''}
-          <div class="tl-wrap">
-            <div class="tl-grid">
+          <div class="road-wrap reveal reveal-d-2">
+            <svg class="road-waves" aria-hidden="true" viewBox="0 0 520 300" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+              <g fill="none" stroke="url(#roadWaveG)" stroke-linecap="round">
+                <path d="M40 70 C 180 10, 300 20, 520 150" stroke-width="2.4" opacity="0.95"/>
+                <path d="M30 110 C 180 50, 310 60, 520 190" stroke-width="1.6" opacity="0.7"/>
+                <path d="M20 150 C 180 95, 320 100, 520 230" stroke-width="1.2" opacity="0.5"/>
+                <path d="M10 195 C 180 140, 330 150, 520 268" stroke-width="0.9" opacity="0.35"/>
+                <path d="M60 36 C 200 -10, 320 -4, 520 118" stroke-width="1.2" opacity="0.55"/>
+              </g>
+              <defs><linearGradient id="roadWaveG" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="var(--t-accent-light)" stop-opacity="0"/>
+                <stop offset="0.45" stop-color="var(--t-accent-light)"/>
+                <stop offset="1" stop-color="var(--acc)" stop-opacity="0.2"/>
+              </linearGradient></defs>
+            </svg>
+            <div class="road-cards">
               ${d.timeline.map((t,i)=>`
-                <div class="tl-card reveal reveal-d-${Math.min(6,i+1)}">
-                  <div class="ph">Phase ${String(i+1).padStart(2,'0')}</div>
-                  <div class="t">${esc(t.n)}</div>
-                  <div class="d">${esc(t.d)}</div>
-                  <div class="dur">${esc(t.dur)}</div>
-                </div>
-              `).join('')}
+                <button type="button" class="road-card${i===0?' active':''}" data-tl="${i}" onclick="tlSelect(${i})">
+                  <span class="rc-num">${String(i+1).padStart(2,'0')}</span>
+                  <span class="rc-name">${esc(t.n)}</span>
+                  <span class="rc-days">${esc(t.dur||'')}</span>
+                </button>`).join('')}
+            </div>
+            <div class="road-detail">
+              ${d.timeline.map((t,i)=>`
+                <div class="road-panel${i===0?' active':''}" data-tlp="${i}">
+                  <div class="rp-left">
+                    <div class="rp-title">${esc(t.n)}</div>
+                    <div class="rp-desc">${esc(t.d)}</div>
+                  </div>
+                  ${(Array.isArray(t.feats)&&t.feats.length)?`<div class="rp-feats">
+                    ${t.feats.slice(0,3).map(ftr=>`<div class="rp-chip"><span class="rp-ico"><svg><use href="#${esc(ftr.ico||'i-spark')}"/></svg></span><span class="rp-ctxt">${esc(ftr.t)}</span></div>`).join('')}
+                  </div>`:''}
+                </div>`).join('')}
             </div>
           </div>
         </div>
