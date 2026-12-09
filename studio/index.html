@@ -4530,6 +4530,25 @@
   .site .est-card .est-v{font-family:var(--t-font-display);font-size:29px;font-weight:700;color:#0d0d0d;line-height:1.04;margin:10px 0 5px;letter-spacing:-.01em}
   .site .est-card .est-s{font-size:12px;color:#8a8a8a;line-height:1.3}
   .site .est-note{margin-top:22px;font-size:12.5px;color:#9a9a9a;font-style:italic}
+  .site .est-split{display:grid;grid-template-columns:1.25fr .9fr;gap:30px;margin-top:40px;align-items:stretch}
+  @media (max-width:880px){ .site .est-split{grid-template-columns:1fr;gap:22px} }
+  .site .est-funnel{display:flex;flex-direction:column;gap:6px}
+  .site .ef-row{display:flex;align-items:center;gap:16px}
+  .site .ef-info{flex-shrink:0;width:118px;text-align:right}
+  .site .ef-info b{font-family:var(--t-font-display);font-size:26px;color:#0d0d0d;font-weight:700;display:block;line-height:1}
+  .site .ef-info span{font-size:11px;color:#8a8a8a;letter-spacing:.04em}
+  .site .ef-track{flex:1;min-width:0}
+  .site .ef-fill{height:46px;border-radius:10px;display:flex;align-items:center;padding:0 16px;color:#fff;font-weight:600;font-size:13px;background:linear-gradient(90deg,var(--acc),var(--t-accent-light));box-shadow:0 8px 18px color-mix(in srgb,var(--acc) 22%,transparent);transition:width .5s cubic-bezier(.16,1,.3,1)}
+  .site .ef-fill.ef-win{background:linear-gradient(90deg,#16a34a,#22c55e);box-shadow:0 8px 18px rgba(22,163,74,.22)}
+  .site .ef-conv{font-size:12px;color:#8a8a8a;padding:4px 0 4px 134px;font-family:var(--t-font-mono);letter-spacing:.04em}
+  .site .ef-conv .ef-dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--acc);margin-right:8px;vertical-align:middle}
+  .site .est-highlight{background:linear-gradient(160deg,#0d0d12,#1a1320);border-radius:20px;padding:28px 26px;color:#fff;display:flex;flex-direction:column;justify-content:center;box-shadow:0 20px 44px rgba(0,0,0,.25)}
+  .site .est-highlight .eh-l{font-family:var(--t-font-mono);font-size:10.5px;letter-spacing:.24em;text-transform:uppercase;color:rgba(255,255,255,.55)}
+  .site .est-highlight .eh-v{font-family:var(--t-font-display);font-size:40px;font-weight:700;margin:8px 0 4px;background:linear-gradient(120deg,var(--acc),var(--t-accent-light));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
+  .site .est-highlight .eh-sub{font-size:12.5px;color:rgba(255,255,255,.6)}
+  .site .est-highlight .eh-bar{display:flex;gap:4px;margin-top:20px;height:30px;border-radius:8px;overflow:hidden}
+  .site .est-highlight .eh-bar-spend{background:rgba(255,255,255,.14);display:flex;align-items:center;padding:0 10px;font-size:10.5px;color:rgba(255,255,255,.75);white-space:nowrap;min-width:0;overflow:hidden}
+  .site .est-highlight .eh-bar-rev{background:linear-gradient(90deg,var(--acc),var(--t-accent-light));display:flex;align-items:center;padding:0 10px;font-size:10.5px;color:#fff;font-weight:600}
 </style>
 </head>
 <body>
@@ -4770,7 +4789,8 @@
       <details class="acc">
         <summary><span style="display:flex;align-items:center"><span class="num">4+</span>Projected Results (Lead-Gen)</span></summary>
         <div class="acc-body">
-          <div class="info-strip" style="margin:0 0 10px;font-size:11px">Shown in the proposal only when a lead-generation service (Lead Generation, Meta Ads, Google Search Ads, Lead Forms, Retargeting) is selected in Requirements.</div>
+          <div class="info-strip" style="margin:0 0 10px;font-size:11px">By default this section appears only when a lead-generation service is selected in Requirements. Use the control below to always show or hide it.</div>
+          <div class="field"><label>Show this section</label><select id="est_show" onchange="estSet('show',this.value)"><option value="auto">Auto &mdash; when a lead-gen service is selected</option><option value="on">Always show</option><option value="off">Hidden</option></select></div>
           <div class="row">
             <div class="field"><label>Monthly ad budget (&#8377;)</label><input type="number" id="est_budget" oninput="estSet('budget',this.value)"></div>
             <div class="field"><label>Cost per lead &mdash; CPL (&#8377;)</label><input type="number" id="est_cpl" oninput="estSet('cpl',this.value)"></div>
@@ -5124,8 +5144,8 @@ function jumpToItem(key, idx){
   }, 80);
   return true;
 }
-function estSet(k,v){ state.est=state.est||{}; state.est[k]=parseFloat(v); if(isNaN(state.est[k]))state.est[k]=0; render(); }
-function fillEst(){ var e=state.est||{}; ['budget','cpl','l2c','c2w','deal','months'].forEach(function(k){ var el=document.getElementById('est_'+k); if(el && e[k]!=null) el.value=e[k]; }); }
+function estSet(k,v){ state.est=state.est||{}; if(k==='show'){ state.est.show=v; } else { var n=parseFloat(v); state.est[k]=isNaN(n)?0:n; } render(); }
+function fillEst(){ var e=state.est||{}; ['budget','cpl','l2c','c2w','deal','months'].forEach(function(k){ var el=document.getElementById('est_'+k); if(el && e[k]!=null) el.value=e[k]; }); var sh=document.getElementById('est_show'); if(sh)sh.value=e.show||'auto'; }
 function openEditorFor(id){
   if(!id) return;
   var det=null;
@@ -5272,7 +5292,7 @@ function makeDefaultSections(){
 }
 
 /* ===================== STATE ===================== */
-const state = { req:[], scope:[], sol:[], timeline:[], prices:[], color:'#d4a017', theme:'citrine', customColor:false, heroImages:[], est:{budget:60000,cpl:300,l2c:35,c2w:25,deal:150000,months:3}, sections: makeDefaultSections() };
+const state = { req:[], scope:[], sol:[], timeline:[], prices:[], color:'#d4a017', theme:'citrine', customColor:false, heroImages:[], est:{budget:60000,cpl:300,l2c:35,c2w:25,deal:150000,months:3,show:'auto'}, sections: makeDefaultSections() };
 
 /* ===================== SAMPLES (one per industry) ===================== */
 const COMMON = {
@@ -6503,7 +6523,7 @@ function loadFromObject(d){
   setVal('f_logoUrl',d.logoUrl||'');
   updateLogoPreview();
   state.heroImages = Array.isArray(d.heroImages)?d.heroImages.slice():[]; renderHeroList();
-  state.est = Object.assign({budget:60000,cpl:300,l2c:35,c2w:25,deal:150000,months:3}, d.est||{}); try{ fillEst(); }catch(_){}
+  state.est = Object.assign({budget:60000,cpl:300,l2c:35,c2w:25,deal:150000,months:3,show:'auto'}, d.est||{}); try{ fillEst(); }catch(_){}
   setVal('f_terms',decodeHtml(d.terms||''));
   setVal('f_industry',decodeHtml(d.industry)); setVal('f_clientWeb',d.clientWeb);
   setVal('f_clientAbout',decodeHtml(d.clientAbout));
@@ -8016,8 +8036,9 @@ function renderSite(){
       ${(function(){
         var req=d.req||[];
         var hasLead=req.some(function(r){return /lead generation|lead form|lead qualif|meta ads|search ads|google ads|ads management|retargeting/i.test(r.t||'');});
-        if(!hasLead) return '';
-        var e=d.est||{};
+        var e=d.est||{}; var show=e.show||'auto';
+        var vis=(show==='on')||(show!=='off'&&hasLead);
+        if(!vis) return '';
         var budget=+e.budget||0, cpl=+e.cpl||0, l2c=+e.l2c||0, c2w=+e.c2w||0, deal=+e.deal||0, months=+e.months||1;
         var leads=cpl>0?Math.round(budget/cpl):0;
         var consults=Math.round(leads*l2c/100);
@@ -8025,22 +8046,32 @@ function renderSite(){
         var rev=won*deal;
         var roi=budget>0?Math.round(((rev-budget)/budget)*100):0;
         var fmt=function(n){return '₹'+Number(n||0).toLocaleString('en-IN');};
+        var pct=function(a,b){return b>0?Math.max(6,Math.round(a/b*100)):0;};
         var cards=[
           ['Monthly Ad Budget',fmt(budget),'what you invest / month'],
-          ['Estimated Leads',String(leads),'enquiries / month'],
           ['Cost per Lead',fmt(cpl),'target CPL'],
-          ['Consultations',String(consults),leads+' leads × '+l2c+'%'],
-          ['Projects Won',String(won),consults+' consults × '+c2w+'%'],
-          ['Est. Revenue',fmt(rev),'per month'],
-          ['Projected ROI',roi+'%','over '+months+' month'+(months>1?'s':'')],
-          ['Est. Leads (campaign)',String(leads*months),'across '+months+' month'+(months>1?'s':'')],
+          ['Est. Revenue / mo',fmt(rev),won+' projects × '+fmt(deal)],
+          ['Projected ROI',roi+'%','revenue vs spend'],
+          ['Leads (campaign)',String(leads*months),'over '+months+' month'+(months>1?'s':'')],
+          ['Revenue (campaign)',fmt(rev*months),'over '+months+' month'+(months>1?'s':'')],
         ];
+        var funnel='<div class="est-funnel reveal reveal-d-3">'
+          +'<div class="ef-row"><div class="ef-info"><b>'+leads+'</b><span>Estimated Leads</span></div><div class="ef-track"><div class="ef-fill" style="width:100%"><span>Leads / month</span></div></div></div>'
+          +'<div class="ef-conv"><span class="ef-dot"></span>'+l2c+'% qualify to consultation</div>'
+          +'<div class="ef-row"><div class="ef-info"><b>'+consults+'</b><span>Consultations</span></div><div class="ef-track"><div class="ef-fill" style="width:'+pct(consults,leads)+'%"><span>Consultations</span></div></div></div>'
+          +'<div class="ef-conv"><span class="ef-dot"></span>'+c2w+'% convert to project</div>'
+          +'<div class="ef-row"><div class="ef-info"><b>'+won+'</b><span>Projects Won</span></div><div class="ef-track"><div class="ef-fill ef-win" style="width:'+pct(won,leads)+'%"><span>Projects Won</span></div></div></div>'
+          +'</div>';
         return '<section class="sec est-sec" id="estimations" style="'+sectionBgStyle(getSection('estimations')||{})+'">'
           +'<div class="sec-inner">'
           +'<div class="reveal"><span class="eyebrow">Projected Results</span></div>'
           +'<h2 class="h-1 reveal reveal-d-1">What you can <i class="italic-display">expect.</i></h2>'
           +'<p class="lede reveal reveal-d-2" style="margin-top:18px;max-width:740px">A data-led estimate of lead volume, cost per lead, and pipeline from the lead-generation workstream — based on typical performance for your category. Figures are indicative, not guarantees.</p>'
-          +'<div class="est-grid reveal reveal-d-3">'
+          +'<div class="est-split">'
+          + funnel
+          +'<div class="est-highlight reveal reveal-d-3"><div class="eh-l">Estimated monthly revenue</div><div class="eh-v">'+fmt(rev)+'</div><div class="eh-sub">from '+won+' projects won &middot; ROI '+roi+'%</div><div class="eh-bar"><div class="eh-bar-spend" style="flex:'+Math.max(1,budget)+'">Spend '+fmt(budget)+'</div><div class="eh-bar-rev" style="flex:'+Math.max(1,rev)+'">Revenue</div></div></div>'
+          +'</div>'
+          +'<div class="est-grid reveal reveal-d-4">'
           + cards.map(function(c){return '<div class="est-card"><div class="est-l">'+c[0]+'</div><div class="est-v">'+c[1]+'</div><div class="est-s">'+c[2]+'</div></div>';}).join('')
           +'</div>'
           +'<div class="est-note reveal">Estimates assume consistent spend, approved creatives, and timely lead follow-up. Actuals vary with market, offer, and seasonality.</div>'
