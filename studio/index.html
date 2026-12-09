@@ -5936,6 +5936,8 @@ function swDemo(kind){ return kind==='reel'?SW_DEMO.reels:kind==='poster'?SW_DEM
 function swAutoInclude(){
   if(!SW.loaded) return false;
   var w=swState(), changed=false; if(!Array.isArray(w.removed)) w.removed=[];
+  var hid=SW.hidden||[];
+  if(hid.length) ['reels','posters'].forEach(function(k){ var n=(w[k]||[]).length; w[k]=(w[k]||[]).filter(function(x){ return !(x.demo && hid.indexOf(swKey(x))>=0); }); if(w[k].length!==n) changed=true; });
   SW.lib.slice().reverse().forEach(function(it){
     var k=it.url||it.thumb; if(!k || w.removed.indexOf(k)>=0) return;
     var arr=swArr(w,it.kind);
@@ -5965,7 +5967,7 @@ function swCanLib(){ try{ return !!(SP && SP.sb && SP.profile); }catch(_){ retur
 async function swLoadLib(force){
   if(!swCanLib() || SW.loading || (SW.loaded && !force)) return;
   SW.loading=true;
-  try{ var r=await SP.sb.from('sp_media').select('*').order('created_at',{ascending:false}); if(!r.error){ SW.lib=r.data||[]; SW.loaded=true; } }catch(_){}
+  try{ var r=await SP.sb.from('sp_media').select('*').order('created_at',{ascending:false}); if(!r.error){ var rows=r.data||[]; SW.hidden=rows.filter(function(x){return x.kind==='hide';}).map(function(x){return x.url;}); SW.lib=rows.filter(function(x){return x.kind!=='hide';}); SW.loaded=true; } }catch(_){}
   SW.loading=false; renderWorkEditor();
 }
 function renderWorkEditor(){
@@ -5979,7 +5981,7 @@ function renderWorkEditor(){
     var lib = SW.lib.filter(function(x){return x.kind===kind;}).map(function(x){ return {id:x.id, url:x.url||'', thumb:x.thumb||'', title:x.title||'', path:x.path||'', link:x.link||''}; });
     var libKeys = lib.map(swKey);
     var extra = sel.filter(function(x){ return libKeys.indexOf(swKey(x))<0; }).map(function(x){ return {id:'', url:x.url, thumb:x.thumb, title:x.title, demo:x.demo}; });
-    var demoPool = swDemo(kind).filter(function(x){ return selKeys.indexOf(swKey(x))<0; }).map(function(x){ return {id:'', url:x.url, thumb:x.thumb, title:x.title, demo:true}; });
+    var demoPool = swDemo(kind).filter(function(x){ return selKeys.indexOf(swKey(x))<0 && (SW.hidden||[]).indexOf(swKey(x))<0; }).map(function(x){ return {id:'', url:x.url, thumb:x.thumb, title:x.title, demo:true}; });
     var all = lib.concat(extra).concat(demoPool);
     var tiles = selKeys.map(function(k){ return all.filter(function(t){ return swKey(t)===k; })[0]; }).filter(Boolean)
       .concat(all.filter(function(t){ return selKeys.indexOf(swKey(t))<0; }));
@@ -5992,7 +5994,7 @@ function renderWorkEditor(){
             +'<input type="text" value="'+esc(t.title)+'" placeholder="'+(kind==='reel'?'Caption':kind==='site'?'Website name':'Title')+'" oninput="swTitle(\''+kind+'\',\''+encodeURIComponent(k)+'\',this.value)">'
             +(kind==='site'?'<input type="url" class="sw-ed-link'+(t.link?'':' need')+'" value="'+esc(t.link||'')+'" placeholder="https://website.com" oninput="swLink(\''+encodeURIComponent(k)+'\',this.value);this.classList.toggle(\'need\',!this.value.trim())">':'')
             +((on && sel.length>1)?'<div class="sw-ed-move"><button type="button" title="Move earlier" '+(selKeys.indexOf(k)===0?'disabled':'')+' onclick="swMove(\''+kind+'\',\''+encodeURIComponent(k)+'\',-1)">&lsaquo;</button><span>Order</span><button type="button" title="Move later" '+(selKeys.indexOf(k)===sel.length-1?'disabled':'')+' onclick="swMove(\''+kind+'\',\''+encodeURIComponent(k)+'\',1)">&rsaquo;</button></div>':'')
-            +(t.id?'<button type="button" class="sw-ed-del" title="Delete from library" onclick="swDelete(\''+t.id+'\')">✕</button>':'')
+            +(t.id?'<button type="button" class="sw-ed-del" title="Delete from library" onclick="swDelete(\''+t.id+'\')">✕</button>':((t.demo && swCanLib())?'<button type="button" class="sw-ed-del" title="Delete this sample" onclick="swHideDemo(\''+kind+'\',\''+encodeURIComponent(k)+'\')">✕</button>':''))
             +'</div>'; }).join('')+'</div>'
         : '<div class="sw-ed-empty">Nothing uploaded yet.</div>')
       + (swCanLib()
@@ -6070,6 +6072,15 @@ async function swIgImport(){
   });
   SW.igUrl=''; swTouch();
   showToast((j.reused?'Already in your library \u2014 ':'Imported ')+(j.items||[]).length+' item'+((j.items||[]).length===1?'':'s')+(j.account?(' from '+j.account):'')+(added?' and added to this proposal':'')+((j.errors&&j.errors.length)?(' ('+j.errors.length+' skipped)'):'')+(j.linkOnly?'. Instagram did not release '+(j.linkOnly===1?'this video file':j.linkOnly+' video files')+' (licensed music), so '+(j.linkOnly===1?'it plays':'they play')+' from Instagram instead':''));
+}
+async function swHideDemo(kind,key){
+  var k=decodeURIComponent(key);
+  if(!confirm('Delete this sample? It will no longer appear in any proposal or template.')) return;
+  try{ var r=await SP.sb.from('sp_media').insert({kind:'hide', url:k, title:'hidden sample', owner_id:SP.profile.id}); if(r.error) throw r.error; }
+  catch(e){ showToast('Could not delete sample: '+(e.message||e)); return; }
+  SW.hidden=(SW.hidden||[]).concat([k]);
+  var w=swState(); ['reels','posters'].forEach(function(n){ w[n]=(w[n]||[]).filter(function(x){ return swKey(x)!==k; }); });
+  swTouch();
 }
 async function swDelete(id){
   var it=SW.lib.filter(function(x){return x.id===id;})[0]; if(!it) return;
