@@ -4475,6 +4475,7 @@
   #previewPane .site .footer-hero{cursor:pointer}
   #previewPane .site section[id] a, #previewPane .site section[id] button, #previewPane .site section[id] input, #previewPane .site section[id] label{cursor:auto}
   details.acc.acc-flash{box-shadow:0 0 0 2px var(--gold,#c9962c), 0 10px 26px rgba(201,150,44,.28) !important;border-radius:12px;transition:box-shadow .3s ease}
+  .item-card.item-flash{box-shadow:0 0 0 2px var(--gold,#c9962c), 0 8px 20px rgba(201,150,44,.25) !important;background:#fffdf4 !important;transition:box-shadow .3s ease, background .3s ease}
 </style>
 </head>
 <body>
@@ -5036,6 +5037,19 @@ const DELIVERABLES = [
     { e:"🖥️", t:"Portfolio & Landing Page Updates", d:"Add project galleries, short case studies, and clear consultation or WhatsApp buttons." },
   ]},
 ];
+function jumpToItem(key, idx){
+  var map={req:'reqList',scope:'scopeList',sol:'solList',timeline:'timelineList',price:'priceList'};
+  var listId=map[key]; if(!listId) return false;
+  var list=document.getElementById(listId); if(!list) return false;
+  var det=list.closest('details.acc'); if(det){ try{ det.open=true; }catch(_){} }
+  var card=list.children[idx];
+  setTimeout(function(){
+    if(card){ try{ card.scrollIntoView({behavior:'smooth',block:'center'}); }catch(_){}
+      card.classList.add('item-flash'); setTimeout(function(){ card.classList.remove('item-flash'); },1600);
+    } else if(det){ try{ det.scrollIntoView({behavior:'smooth',block:'start'}); }catch(_){} }
+  }, 80);
+  return true;
+}
 function openEditorFor(id){
   if(!id) return;
   var det=null;
@@ -5057,6 +5071,8 @@ function bindEditJump(){
   if(!pp || window.__editJumpBound) return; window.__editJumpBound=1;
   pp.addEventListener('click', function(e){
     if(e.target.closest('input,textarea,select,button,label,[contenteditable="true"]')) return;
+    var itemEl=e.target.closest('[data-edit]');
+    if(itemEl){ var parts=(itemEl.getAttribute('data-edit')||'').split(':'); if(parts.length===2 && jumpToItem(parts[0], parseInt(parts[1],10))) return; }
     var sec=e.target.closest('section[id], .footer-hero');
     if(!sec) return;
     var id = sec.id || (sec.classList.contains('footer-hero')?'cta':'');
@@ -7795,7 +7811,7 @@ function renderSite(){
           <!-- Service boxes grid -->
           <div class="req-grid">
             ${d.req.map((r,i)=>`
-              <div class="req-card reveal reveal-d-${Math.min(6,i+1)}" ${r.color?`style="--acc:${esc(r.color)};--t-accent-light:color-mix(in srgb, ${esc(r.color)} 58%, #ffffff)"`:''}>
+              <div class="req-card reveal reveal-d-${Math.min(6,i+1)}" data-edit="req:${i}" ${r.color?`style="--acc:${esc(r.color)};--t-accent-light:color-mix(in srgb, ${esc(r.color)} 58%, #ffffff)"`:''}>
                 <div class="req-head">
                   <div class="ico"><svg><use href="#${esc(r.ico)}"/></svg></div>
                   <div class="t">${esc(r.t)}</div>
@@ -7874,8 +7890,8 @@ function renderSite(){
             <div class="how-eyebrow">How We Deliver</div>
             <div class="how-title">A delivery system that pairs concrete output with <i>considered craft</i> — at every step.</div>
             <div class="how-grid">
-              ${d.sol.slice(0,4).map((s)=>`
-                <div class="how-card">
+              ${d.sol.slice(0,4).map((s,si)=>`
+                <div class="how-card" data-edit="sol:${si}">
                   <div class="ico"><svg><use href="#${esc(s.ico)}"/></svg></div>
                   <div class="t">${esc(s.t)}</div>
                   <div class="d">${esc(s.d)}</div>
