@@ -4963,6 +4963,11 @@
         </div>
         <div class="help">A clean, readable link like <strong>crm.stepstones.in/proposal/maison-noir</strong>. Edit the name, then hit Update.</div>
       </div>
+      <div class="field" style="display:none" id="shareSignInNoteWrap">
+        <div class="help" id="shareSignInNote" style="color:#b4740f;background:#fdf6e3;border:1px solid #f0e2b8;border-radius:10px;padding:10px 12px">
+          You're using the Studio without signing in, so this link embeds the proposal data directly (it's long, but works anywhere). To get a clean link like <strong>crm.stepstones.in/proposal/client-name</strong>, open the Studio from the portal while signed in.
+        </div>
+      </div>
       <div class="field">
         <label>Shareable Microsite Link</label>
         <input type="text" id="shareLink" readonly onclick="this.select()" style="font-size:11.5px">
@@ -9276,9 +9281,29 @@ saveProposal = function saveProposal(){
 };
 
 /* ============ share link override ============ */
+// Promote a standalone proposal to a saved DB record when the user is
+// signed in, so Share can produce a clean /proposal/<slug> link.
+async function spEnsureDBProposal(){
+  if (SP.proposalId && (SP.mode === 'db-editor' || SP.mode === 'db-new')) return true;
+  if (SP.mode === 'standalone'){
+    if (!SP.sb) return false;
+    if (!SP.profile){
+      try {
+        const { data: { session } } = await SP.sb.auth.getSession();
+        if (session) await spRequireAuth();  // only when a session exists (won't redirect)
+      } catch(e){}
+    }
+    if (!SP.profile) return false;  // not signed in — keep legacy #p= link
+    SP.mode = 'db-new';
+  }
+  if (SP.mode === 'db-new' || SP.mode === 'db-editor'){
+    if (!SP.proposalId) await spSaveToDB(true);
+    return !!SP.proposalId;
+  }
+  return false;
+}
 buildShareLink = function buildShareLink(){
   if ((SP.mode === 'db-editor' || SP.mode === 'db-new') && SP.proposalId){
-    // Make sure a share_token exists; also force save first
     return spBuildDBShareLink();
   }
   return SP_orig.buildShareLink();
@@ -9335,20 +9360,20 @@ function spBuildDBShareLink(){
 // Patch openShareModal to ensure token first
 const SP_origOpenShareModal = window.openShareModal;
 window.openShareModal = async function(){
-  const dbMode = (SP.mode === 'db-editor' || SP.mode === 'db-new');
-  if (dbMode){
-    if (!SP.proposalId) await spSaveToDB(true);
-    await spEnsureShareToken();
-  }
+  const ok = await spEnsureDBProposal();
+  if (ok) await spEnsureShareToken();
   SP_origOpenShareModal();
+  const dbReady = (SP.mode === 'db-editor' || SP.mode === 'db-new') && !!SP.proposalId;
   const pref = document.getElementById('slugPrefix');
   if (pref) pref.textContent = location.host + '/proposal/';
   const slugInput = document.getElementById('shareSlug');
   if (slugInput){
     slugInput.value = SP.slug || '';
     const fld = slugInput.closest('.field');
-    if (fld) fld.style.display = dbMode ? '' : 'none';
+    if (fld) fld.style.display = dbReady ? '' : 'none';
   }
+  const noteWrap = document.getElementById('shareSignInNoteWrap');
+  if (noteWrap) noteWrap.style.display = dbReady ? 'none' : '';
 };
 function spOnSlugInput(){
   const v = spSlugify(document.getElementById('shareSlug').value);
@@ -9382,15 +9407,15 @@ async function spSaveSlug(){
 
 /* ============ openClientView override ============ */
 openClientView = function openClientView(){
-  if (SP.mode === 'db-editor' || SP.mode === 'db-new'){
-    (async () => {
-      if (!SP.proposalId) await spSaveToDB(true);
+  (async () => {
+    const ok = await spEnsureDBProposal();
+    if (ok){
       await spEnsureShareToken();
       window.open(spBuildDBShareLink(), '_blank');
-    })();
-    return;
-  }
-  SP_orig.openClientView();
+    } else {
+      SP_orig.openClientView();
+    }
+  })();
 };
 
 /* ============ accept event tracking ============ */
