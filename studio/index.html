@@ -5317,18 +5317,6 @@
         </div>
       </details>
 
-      <!-- Selected Work -->
-      <details class="acc">
-        <summary><span style="display:flex;align-items:center"><span class="num">▶</span>Selected Work · Videos, Posters &amp; Websites</span></summary>
-        <div class="acc-body">
-          <div data-section-mount="work"></div>
-          <div class="info-strip" style="margin:6px 0 10px;font-size:11px;background:#fafaf6;border-left-color:#e5e7ec">
-            Your media library. <strong>Everything you upload stays in every proposal</strong> until you click its thumbnail to take it out of this proposal, or delete it from the library with the red ✕.
-          </div>
-          <div id="workEditor"></div>
-        </div>
-      </details>
-
       <!-- Section 05 · Investment -->
       <details class="acc">
         <summary><span style="display:flex;align-items:center"><span class="num">05</span>Section 05 · Investment</span></summary>
@@ -5377,8 +5365,20 @@
         </div>
       </details>
 
-      <!-- Section 07 · Why Citrine -->
+      <!-- Selected Work -->
       <details class="acc">
+        <summary><span style="display:flex;align-items:center"><span class="num">07</span>Section 07 · Selected Work · Videos, Posters &amp; Websites</span></summary>
+        <div class="acc-body">
+          <div data-section-mount="work"></div>
+          <div class="info-strip" style="margin:6px 0 10px;font-size:11px;background:#fafaf6;border-left-color:#e5e7ec">
+            Your media library. <strong>Everything you upload stays in every proposal</strong> until you click its thumbnail to take it out of this proposal, or delete it from the library with the red ✕.
+          </div>
+          <div id="workEditor"></div>
+        </div>
+      </details>
+
+      <!-- Section 07 · Why Citrine -->
+      <details class="acc" style="display:none">
         <summary><span style="display:flex;align-items:center"><span class="num">07</span>Section 07 · Why Citrine</span></summary>
         <div class="acc-body">
           <div data-section-mount="whyus"></div>
@@ -9199,49 +9199,6 @@ function renderSite(){
         +'</div></section>';
       })()}
 
-      <!-- SELECTED WORK -->
-      ${(()=>{
-        const w = d.work||{}; const reels = w.reels||[], posters = w.posters||[], sites = w.sites||[];
-        if(!reels.length && !posters.length && !sites.length) return '';
-        const SCROLL_MIN = 6; /* fewer than this: show each item once, no scrolling */
-        const loop = (arr,min)=>{ const idx=arr.map((_,i)=>i); return arr.length>=(min||SCROLL_MIN) ? idx.concat(idx) : idx; };
-        const rowCls = (arr,min)=> arr.length>=(min||SCROLL_MIN) ? '' : ' sw-still';
-        const reelHtml = loop(reels).map(i=>{ const r=reels[i]; return `
-          <button type="button" class="sw-reel" onclick="swOpen('reel',${i})">
-            <span class="sw-thumb"${r.thumb?` style="background-image:url('${esc(r.thumb)}')"`:''}>
-              ${(!r.thumb && r.url)?`<video src="${esc(r.url)}#t=0.5" muted playsinline preload="metadata" controlsList="nodownload" disablePictureInPicture></video>`:''}
-              ${r.demo?'':'<i class="sw-play"></i>'}
-            </span>
-            <span class="sw-cap">${esc(r.title||'')}</span>
-          </button>`; }).join('');
-        const posterHtml = loop(posters).map(i=>{ const p=posters[i]; return `
-          <button type="button" class="sw-poster" onclick="swOpen('poster',${i})" style="background-image:url('${esc(p.url)}')" title="${esc(p.title||'')}"></button>`; }).join('');
-        const host = u => { try{ return new URL(/^https?:\/\//i.test(u)?u:'https://'+u).hostname.replace(/^www\./,''); }catch(_){ return String(u||''); } };
-        const siteHtml = loop(sites,5).map(i=>{ const x=sites[i]; return `
-          <button type="button" class="sw-site${x.link?'':' nolink'}" onclick="swSite(${i})" title="${x.link?'Open '+esc(host(x.link)):''}">
-            <span class="sw-site-cover" style="background-image:url('${esc(x.url)}')"><i class="sw-site-go">Visit site &#8599;</i></span>
-            <span class="sw-site-bar"><b>${esc(x.title||host(x.link)||'Website')}</b>${x.link?`<em>${esc(host(x.link))}</em>`:''}</span>
-          </button>`; }).join('');
-        const arrow = dir => `<svg class="sw-arrow" viewBox="0 0 44 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${dir==='l'?'<path d="M42 12H3M12 3L3 12l9 9"/>':'<path d="M2 12h39M32 3l9 9-9 9"/>'}</svg>`;
-        return `
-      <section class="sec sw-sec" id="work" style="${sectionBgStyle(getSection('work'))}">
-        <div class="sec-inner">
-          <div class="sw-topline"></div>
-          <h2 class="h-1 reveal reveal-d-1">${renderSectionHeading(getSection('work'))}</h2>
-          ${getSection('work').desc?`<p class="lede reveal reveal-d-2">${esc(getSection('work').desc)}</p>`:''}
-          ${reels.length?`
-          <div class="sw-rowhead"><span class="sw-rt">${esc((w.reelsTitle && w.reelsTitle!=='Instagram Reels')?w.reelsTitle:'Video Content')}</span>${arrow('l')}<i></i></div>
-          <div class="sw-marquee${rowCls(reels)}"><div class="sw-track sw-rtl" style="animation-duration:${Math.max(26,reels.length*5)}s">${reelHtml}</div></div>`:''}
-          ${posters.length?`
-          <div class="sw-rowhead"><span class="sw-rt">${esc(w.postersTitle||'Posters')}</span>${arrow('r')}<i></i></div>
-          <div class="sw-marquee${rowCls(posters)}"><div class="sw-track sw-ltr" style="animation-duration:${Math.max(28,posters.length*5.5)}s">${posterHtml}</div></div>`:''}
-          ${sites.length?`
-          <div class="sw-rowhead"><span class="sw-rt">${esc(w.sitesTitle||'Websites')}</span>${arrow('l')}<i></i></div>
-          <div class="sw-marquee${rowCls(sites,5)}"><div class="sw-track sw-rtl" style="animation-duration:${Math.max(30,sites.length*7)}s">${siteHtml}</div></div>`:''}
-        </div>
-      </section>`;
-      })()}
-
       <!-- PRICING -->
       <section class="sec pricing inv-sec" id="pricing" style="${sectionBgStyle(getSection('pricing'))}">
         <div class="sec-inner">
@@ -9337,26 +9294,48 @@ function renderSite(){
         </div>
       </section>
 
-      <!-- WHY US -->
-      <section class="sec whyus" id="whyus" style="${sectionBgStyle(getSection('whyus'))}">
+      <!-- SELECTED WORK -->
+      ${(()=>{
+        const w = d.work||{}; const reels = w.reels||[], posters = w.posters||[], sites = w.sites||[];
+        if(!reels.length && !posters.length && !sites.length) return '';
+        const SCROLL_MIN = 6; /* fewer than this: show each item once, no scrolling */
+        const loop = (arr,min)=>{ const idx=arr.map((_,i)=>i); return arr.length>=(min||SCROLL_MIN) ? idx.concat(idx) : idx; };
+        const rowCls = (arr,min)=> arr.length>=(min||SCROLL_MIN) ? '' : ' sw-still';
+        const reelHtml = loop(reels).map(i=>{ const r=reels[i]; return `
+          <button type="button" class="sw-reel" onclick="swOpen('reel',${i})">
+            <span class="sw-thumb"${r.thumb?` style="background-image:url('${esc(r.thumb)}')"`:''}>
+              ${(!r.thumb && r.url)?`<video src="${esc(r.url)}#t=0.5" muted playsinline preload="metadata" controlsList="nodownload" disablePictureInPicture></video>`:''}
+              ${r.demo?'':'<i class="sw-play"></i>'}
+            </span>
+            <span class="sw-cap">${esc(r.title||'')}</span>
+          </button>`; }).join('');
+        const posterHtml = loop(posters).map(i=>{ const p=posters[i]; return `
+          <button type="button" class="sw-poster" onclick="swOpen('poster',${i})" style="background-image:url('${esc(p.url)}')" title="${esc(p.title||'')}"></button>`; }).join('');
+        const host = u => { try{ return new URL(/^https?:\/\//i.test(u)?u:'https://'+u).hostname.replace(/^www\./,''); }catch(_){ return String(u||''); } };
+        const siteHtml = loop(sites,5).map(i=>{ const x=sites[i]; return `
+          <button type="button" class="sw-site${x.link?'':' nolink'}" onclick="swSite(${i})" title="${x.link?'Open '+esc(host(x.link)):''}">
+            <span class="sw-site-cover" style="background-image:url('${esc(x.url)}')"><i class="sw-site-go">Visit site &#8599;</i></span>
+            <span class="sw-site-bar"><b>${esc(x.title||host(x.link)||'Website')}</b>${x.link?`<em>${esc(host(x.link))}</em>`:''}</span>
+          </button>`; }).join('');
+        const arrow = dir => `<svg class="sw-arrow" viewBox="0 0 44 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${dir==='l'?'<path d="M42 12H3M12 3L3 12l9 9"/>':'<path d="M2 12h39M32 3l9 9-9 9"/>'}</svg>`;
+        return `
+      <section class="sec sw-sec" id="work" style="${sectionBgStyle(getSection('work'))}">
         <div class="sec-inner">
-          <div class="reveal"><span class="sec-num">07</span></div>
-          <div class="reveal"><span class="eyebrow">${esc(getSection('whyus').eyebrow||'Why Stepstones')}</span></div>
-          <h2 class="h-1 reveal reveal-d-1">${renderSectionHeading(getSection('whyus'))}</h2>
-          ${getSection('whyus').desc?`<p class="lede reveal reveal-d-2" style="margin-top:18px">${esc(getSection('whyus').desc)}</p>`:''}
-          <div class="stats-grid">
-            <div class="stat-card reveal reveal-d-1"><div class="v">${esc(d.years||'8+')}</div><div class="l">Years in Business</div></div>
-            <div class="stat-card reveal reveal-d-2"><div class="v">${esc(d.projects||'240+')}</div><div class="l">Projects Shipped</div></div>
-            <div class="stat-card reveal reveal-d-3"><div class="v">${esc(d.clients||'120+')}</div><div class="l">Happy Clients</div></div>
-            <div class="stat-card reveal reveal-d-4"><div class="v">98%</div><div class="l">Retention Rate</div></div>
-          </div>
-          ${d.quote? `
-            <div class="testimonial reveal">
-              <div class="quote">${esc(d.quote)}</div>
-              <div class="who">${esc(d.quoteAuthor||'')}${d.quoteRole?` · ${esc(d.quoteRole)}`:''}</div>
-            </div>`:''}
+          <div class="sw-topline"></div>
+          <h2 class="h-1 reveal reveal-d-1">${renderSectionHeading(getSection('work'))}</h2>
+          ${getSection('work').desc?`<p class="lede reveal reveal-d-2">${esc(getSection('work').desc)}</p>`:''}
+          ${reels.length?`
+          <div class="sw-rowhead"><span class="sw-rt">${esc((w.reelsTitle && w.reelsTitle!=='Instagram Reels')?w.reelsTitle:'Video Content')}</span>${arrow('l')}<i></i></div>
+          <div class="sw-marquee${rowCls(reels)}"><div class="sw-track sw-rtl" style="animation-duration:${Math.max(26,reels.length*5)}s">${reelHtml}</div></div>`:''}
+          ${posters.length?`
+          <div class="sw-rowhead"><span class="sw-rt">${esc(w.postersTitle||'Posters')}</span>${arrow('r')}<i></i></div>
+          <div class="sw-marquee${rowCls(posters)}"><div class="sw-track sw-ltr" style="animation-duration:${Math.max(28,posters.length*5.5)}s">${posterHtml}</div></div>`:''}
+          ${sites.length?`
+          <div class="sw-rowhead"><span class="sw-rt">${esc(w.sitesTitle||'Websites')}</span>${arrow('l')}<i></i></div>
+          <div class="sw-marquee${rowCls(sites,5)}"><div class="sw-track sw-rtl" style="animation-duration:${Math.max(30,sites.length*7)}s">${siteHtml}</div></div>`:''}
         </div>
-      </section>
+      </section>`;
+      })()}
 
       <!-- CTA — DRAMATIC accept section with floating orbs + animated gradient -->
       <section class="sec cta-sec" id="cta" style="${sectionBgStyle(getSection('cta'))}">
