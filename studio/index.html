@@ -4549,6 +4549,48 @@
   .site .est-highlight .eh-bar{display:flex;gap:4px;margin-top:20px;height:30px;border-radius:8px;overflow:hidden}
   .site .est-highlight .eh-bar-spend{background:rgba(255,255,255,.14);display:flex;align-items:center;padding:0 10px;font-size:10.5px;color:rgba(255,255,255,.75);white-space:nowrap;min-width:0;overflow:hidden}
   .site .est-highlight .eh-bar-rev{background:linear-gradient(90deg,var(--acc),var(--t-accent-light));display:flex;align-items:center;padding:0 10px;font-size:10.5px;color:#fff;font-weight:600}
+  /* ===== Projected Results v2 (reference layout) ===== */
+  .site .est-sec{background:#ffffff !important}
+  .site .est-head{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;flex-wrap:wrap}
+  .site .est-badge{background:color-mix(in srgb,var(--acc) 12%,#fff);color:var(--acc);border:1px solid color-mix(in srgb,var(--acc) 26%,transparent);font-family:var(--t-font-mono);font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;font-weight:700;padding:8px 16px;border-radius:999px;white-space:nowrap;margin-top:8px}
+  .site .est-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:34px}
+  @media (max-width:980px){ .site .est-stats{grid-template-columns:repeat(2,1fr)} }
+  @media (max-width:560px){ .site .est-stats{grid-template-columns:1fr} }
+  .site .es-card{display:flex;align-items:center;gap:14px;background:#fff;border:1px solid #ededed;border-radius:14px;padding:16px 18px;box-shadow:0 2px 8px rgba(0,0,0,.03)}
+  .site .es-ico{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;font-weight:700}
+  .site .es-l{font-size:13px;color:#7a7a7a;line-height:1.2;margin-bottom:3px}
+  .site .es-v{font-family:var(--t-font-display);font-size:23px;font-weight:700;color:#0d0d0d;line-height:1}
+  .site .est-panels{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:22px}
+  @media (max-width:980px){ .site .est-panels{grid-template-columns:1fr} }
+  .site .ep{background:#fff;border:1px solid #ececec;border-radius:18px;padding:26px 26px 28px;box-shadow:0 2px 10px rgba(0,0,0,.03)}
+  .site .ep-top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:26px}
+  .site .ep-h{font-family:var(--t-font-display);font-size:22px;font-weight:700;color:#0d0d0d;line-height:1.1}
+  .site .ep-sub{font-size:13px;color:#8a8a8a;margin-top:5px}
+  .site .ep-right{text-align:right}
+  .site .ep-big{font-family:var(--t-font-display);font-size:30px;font-weight:700;color:var(--acc);line-height:1}
+  .site .ep-rs{font-size:11.5px;color:#9a9a9a;margin-top:3px}
+  .site .bar-chart{display:flex;gap:14px;height:230px}
+  .site .bc-axis{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-end;font-size:11px;color:#b0b0b0;padding-bottom:26px;width:34px;flex-shrink:0}
+  .site .bc-plot{flex:1;display:flex;align-items:flex-end;justify-content:space-around;gap:18px;border-left:1px solid #eee;border-bottom:1px solid #eee;padding:0 10px}
+  .site .bc-col{flex:1;max-width:120px;display:flex;flex-direction:column;align-items:center;height:100%;justify-content:flex-end}
+  .site .bc-barwrap{position:relative;width:100%;height:calc(100% - 26px);display:flex;align-items:flex-end;justify-content:center}
+  .site .bc-bar{width:72%;border-radius:12px 12px 4px 4px;background:linear-gradient(180deg,#b01655,#e8407e);box-shadow:0 10px 22px rgba(176,22,85,.18);transition:height .6s cubic-bezier(.16,1,.3,1)}
+  .site .bc-val{position:absolute;top:-22px;left:0;right:0;text-align:center;font-family:var(--t-font-display);font-weight:700;color:var(--acc);font-size:16px}
+  .site .bc-x{font-size:12.5px;color:#6a6a6a;margin-top:8px}
+  .site .fn2{display:flex;flex-direction:column;gap:26px;margin-top:8px}
+  .site .fn2-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
+  .site .fn2-k{font-family:var(--t-font-display);font-weight:700;font-size:15px;color:#0d0d0d}
+  .site .fn2-k em{font-style:normal;font-weight:400;font-size:12px;color:#9a9a9a;margin-left:10px}
+  .site .fn2-v{font-family:var(--t-font-display);font-weight:700;font-size:19px;color:#0d0d0d}
+  .site .fn2-track{height:10px;border-radius:999px;background:#eee;overflow:hidden}
+  .site .fn2-fill{height:100%;border-radius:999px;transition:width .6s cubic-bezier(.16,1,.3,1)}
+  .site .est-rev{display:grid;grid-template-columns:1fr 1fr 1.6fr;gap:28px;align-items:center;margin-top:24px;background:linear-gradient(120deg,#2a0f1e,#140a14);border-radius:18px;padding:26px 30px;color:#fff}
+  @media (max-width:860px){ .site .est-rev{grid-template-columns:1fr 1fr;gap:18px} .site .est-rev .er-note{grid-column:1/-1} }
+  @media (max-width:520px){ .site .est-rev{grid-template-columns:1fr} }
+  .site .est-rev .er-l{font-size:12px;color:rgba(255,255,255,.6);margin-bottom:6px}
+  .site .est-rev .er-v{font-family:var(--t-font-display);font-size:28px;font-weight:700;color:#fff;line-height:1}
+  .site .est-rev .er-note{font-size:13px;color:rgba(255,255,255,.72);line-height:1.6;border-left:1px solid rgba(255,255,255,.14);padding-left:26px}
+  .site .est-note{margin-top:20px;font-size:12.5px;color:#9a9a9a}
 </style>
 </head>
 <body>
@@ -8040,42 +8082,44 @@ function renderSite(){
         var vis=(show==='on')||(show!=='off'&&hasLead);
         if(!vis) return '';
         var budget=+e.budget||0, cpl=+e.cpl||0, l2c=+e.l2c||0, c2w=+e.c2w||0, deal=+e.deal||0, months=+e.months||1;
+        var days=months*30;
         var leads=cpl>0?Math.round(budget/cpl):0;
         var consults=Math.round(leads*l2c/100);
         var won=Math.round(consults*c2w/100);
         var rev=won*deal;
-        var roi=budget>0?Math.round(((rev-budget)/budget)*100):0;
+        var roas=budget>0?Math.round(rev/budget):0;
         var fmt=function(n){return '₹'+Number(n||0).toLocaleString('en-IN');};
-        var pct=function(a,b){return b>0?Math.max(6,Math.round(a/b*100)):0;};
-        var cards=[
-          ['Monthly Ad Budget',fmt(budget),'what you invest / month'],
-          ['Cost per Lead',fmt(cpl),'target CPL'],
-          ['Est. Revenue / mo',fmt(rev),won+' projects × '+fmt(deal)],
-          ['Projected ROI',roi+'%','revenue vs spend'],
-          ['Leads (campaign)',String(leads*months),'over '+months+' month'+(months>1?'s':'')],
-          ['Revenue (campaign)',fmt(rev*months),'over '+months+' month'+(months>1?'s':'')],
+        var scale=Math.max(100,Math.ceil(leads/100)*100);
+        var nMonths=Math.min(months,12);
+        var bars=''; for(var m=0;m<nMonths;m++){ bars+='<div class="bc-col"><div class="bc-barwrap"><div class="bc-val">'+leads+'</div><div class="bc-bar" style="height:'+(scale?Math.round(leads/scale*100):0)+'%"></div></div><div class="bc-x">Month '+(m+1)+'</div></div>'; }
+        var stats=[
+          ['₹','#d6246a','Monthly ad budget',fmt(budget)],
+          ['↗','#7c5cff','Estimated leads / month',String(leads)],
+          ['◎','#0ea5a4','Target cost per lead',fmt(cpl)],
+          ['◇','#e0a63a','Consultations / month',String(consults)]
         ];
-        var funnel='<div class="est-funnel reveal reveal-d-3">'
-          +'<div class="ef-row"><div class="ef-info"><b>'+leads+'</b><span>Estimated Leads</span></div><div class="ef-track"><div class="ef-fill" style="width:100%"><span>Leads / month</span></div></div></div>'
-          +'<div class="ef-conv"><span class="ef-dot"></span>'+l2c+'% qualify to consultation</div>'
-          +'<div class="ef-row"><div class="ef-info"><b>'+consults+'</b><span>Consultations</span></div><div class="ef-track"><div class="ef-fill" style="width:'+pct(consults,leads)+'%"><span>Consultations</span></div></div></div>'
-          +'<div class="ef-conv"><span class="ef-dot"></span>'+c2w+'% convert to project</div>'
-          +'<div class="ef-row"><div class="ef-info"><b>'+won+'</b><span>Projects Won</span></div><div class="ef-track"><div class="ef-fill ef-win" style="width:'+pct(won,leads)+'%"><span>Projects Won</span></div></div></div>'
-          +'</div>';
         return '<section class="sec est-sec" id="estimations" style="'+sectionBgStyle(getSection('estimations')||{})+'">'
-          +'<div class="sec-inner">'
-          +'<div class="reveal"><span class="eyebrow">Projected Results</span></div>'
-          +'<h2 class="h-1 reveal reveal-d-1">What you can <i class="italic-display">expect.</i></h2>'
-          +'<p class="lede reveal reveal-d-2" style="margin-top:18px;max-width:740px">A data-led estimate of lead volume, cost per lead, and pipeline from the lead-generation workstream — based on typical performance for your category. Figures are indicative, not guarantees.</p>'
-          +'<div class="est-split">'
-          + funnel
-          +'<div class="est-highlight reveal reveal-d-3"><div class="eh-l">Estimated monthly revenue</div><div class="eh-v">'+fmt(rev)+'</div><div class="eh-sub">from '+won+' projects won &middot; ROI '+roi+'%</div><div class="eh-bar"><div class="eh-bar-spend" style="flex:'+Math.max(1,budget)+'">Spend '+fmt(budget)+'</div><div class="eh-bar-rev" style="flex:'+Math.max(1,rev)+'">Revenue</div></div></div>'
-          +'</div>'
-          +'<div class="est-grid reveal reveal-d-4">'
-          + cards.map(function(c){return '<div class="est-card"><div class="est-l">'+c[0]+'</div><div class="est-v">'+c[1]+'</div><div class="est-s">'+c[2]+'</div></div>';}).join('')
-          +'</div>'
-          +'<div class="est-note reveal">Estimates assume consistent spend, approved creatives, and timely lead follow-up. Actuals vary with market, offer, and seasonality.</div>'
-          +'</div></section>';
+        +'<div class="sec-inner">'
+        +'<div class="est-head"><div><div class="reveal"><span class="eyebrow">Projected Results</span></div>'
+        +'<h2 class="h-1 reveal reveal-d-1">What you can <i class="italic-display">expect.</i></h2></div>'
+        +'<span class="est-badge reveal">'+days+'-Day Projection</span></div>'
+        +'<p class="lede reveal reveal-d-2" style="margin-top:14px;max-width:720px">A '+days+'-day lead generation forecast'+(d.industry?(' for '+esc(d.industry).toLowerCase()+' companies'):' for your business')+'.</p>'
+        +'<div class="est-stats reveal reveal-d-2">'
+        + stats.map(function(c){return '<div class="es-card"><div class="es-ico" style="background:color-mix(in srgb,'+c[1]+' 14%,#fff);color:'+c[1]+'">'+c[0]+'</div><div><div class="es-l">'+c[2]+'</div><div class="es-v">'+c[3]+'</div></div></div>';}).join('')
+        +'</div>'
+        +'<div class="est-panels reveal reveal-d-3">'
+          +'<div class="ep"><div class="ep-top"><div><div class="ep-h">Lead forecast</div><div class="ep-sub">Projected enquiries per month</div></div><div class="ep-right"><div class="ep-big">'+(leads*months)+'</div><div class="ep-rs">Total over '+days+' days</div></div></div>'
+            +'<div class="bar-chart"><div class="bc-axis"><span>'+scale+'</span><span>'+(scale/2)+'</span><span>0</span></div><div class="bc-plot">'+bars+'</div></div></div>'
+          +'<div class="ep"><div class="ep-top"><div><div class="ep-h">Monthly conversion funnel</div><div class="ep-sub">From enquiry to project won</div></div></div>'
+            +'<div class="fn2">'
+              +'<div class="fn2-row"><div class="fn2-top"><span class="fn2-k">Enquiries</span><span class="fn2-v">'+leads+'</span></div><div class="fn2-track"><div class="fn2-fill" style="width:100%;background:linear-gradient(90deg,#d6246a,#f0477f)"></div></div></div>'
+              +'<div class="fn2-row"><div class="fn2-top"><span class="fn2-k">Consultations <em>'+l2c+'% of enquiries</em></span><span class="fn2-v">'+consults+'</span></div><div class="fn2-track"><div class="fn2-fill" style="width:'+(leads?Math.max(4,Math.round(consults/leads*100)):0)+'%;background:linear-gradient(90deg,#7c5cff,#9d86ff)"></div></div></div>'
+              +'<div class="fn2-row"><div class="fn2-top"><span class="fn2-k">Projects won <em>'+c2w+'% of consultations</em></span><span class="fn2-v">≈'+won+'</span></div><div class="fn2-track"><div class="fn2-fill" style="width:'+(leads?Math.max(3,Math.round(won/leads*100)):0)+'%;background:linear-gradient(90deg,#0d9488,#22c55e)"></div></div></div>'
+            +'</div></div>'
+        +'</div>'
+        +'<div class="est-rev reveal"><div class="er-a"><div class="er-l">Estimated monthly revenue</div><div class="er-v">'+fmt(rev)+'</div></div><div class="er-a"><div class="er-l">Projected revenue / ad spend</div><div class="er-v">'+roas+'× ROAS</div></div><div class="er-note">Revenue assumes '+won+' rounded project wins at '+fmt(deal)+' per project. ROAS compares projected revenue with ad spend.</div></div>'
+        +'<div class="est-note reveal">Illustrative estimates assume steady spend, '+fmt(cpl)+' CPL, and timely lead follow-up. Actual results can vary.</div>'
+        +'</div></section>';
       })()}
 
       <!-- PRICING -->
