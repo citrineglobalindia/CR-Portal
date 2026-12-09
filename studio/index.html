@@ -5010,6 +5010,9 @@
 @keyframes swPulse{from{opacity:.55}to{opacity:1}}
 .sw-q-cancel{border:1px solid #e2e2e8;background:#fff;border-radius:7px;font-size:11px;padding:5px 10px;cursor:pointer;color:#555}
 .sw-q-cancel:hover{background:#f6f6f9}
+
+.site .sw-marquee.sw-still{overflow-x:auto;-webkit-mask-image:none;mask-image:none;scrollbar-width:thin;padding-bottom:4px}
+.site .sw-marquee.sw-still .sw-track{animation:none !important;transform:none !important}
 </style>
 </head>
 <body>
@@ -9056,7 +9059,9 @@ function renderSite(){
       ${(()=>{
         const w = d.work||{}; const reels = w.reels||[], posters = w.posters||[];
         if(!reels.length && !posters.length) return '';
-        const loop = (arr)=>{ if(!arr.length) return []; let o=[]; const idx=arr.map((_,i)=>i); while(o.length<8) o=o.concat(idx); return o.concat(o); };
+        const SCROLL_MIN = 6; /* fewer than this: show each item once, no scrolling */
+        const loop = (arr)=>{ const idx=arr.map((_,i)=>i); return arr.length>=SCROLL_MIN ? idx.concat(idx) : idx; };
+        const rowCls = (arr)=> arr.length>=SCROLL_MIN ? '' : ' sw-still';
         const reelHtml = loop(reels).map(i=>{ const r=reels[i]; return `
           <button type="button" class="sw-reel" onclick="swOpen('reel',${i})">
             <span class="sw-thumb"${r.thumb?` style="background-image:url('${esc(r.thumb)}')"`:''}>
@@ -9076,10 +9081,10 @@ function renderSite(){
           ${getSection('work').desc?`<p class="lede reveal reveal-d-2">${esc(getSection('work').desc)}</p>`:''}
           ${reels.length?`
           <div class="sw-rowhead"><span class="sw-rt">${esc(w.reelsTitle||'Instagram Reels')}</span>${arrow('l')}<i></i></div>
-          <div class="sw-marquee"><div class="sw-track sw-rtl" style="animation-duration:${Math.max(28,loop(reels).length*3.4)}s">${reelHtml}</div></div>`:''}
+          <div class="sw-marquee${rowCls(reels)}"><div class="sw-track sw-rtl" style="animation-duration:${Math.max(26,reels.length*5)}s">${reelHtml}</div></div>`:''}
           ${posters.length?`
           <div class="sw-rowhead"><span class="sw-rt">${esc(w.postersTitle||'Posters')}</span>${arrow('r')}<i></i></div>
-          <div class="sw-marquee"><div class="sw-track sw-ltr" style="animation-duration:${Math.max(30,loop(posters).length*3.8)}s">${posterHtml}</div></div>`:''}
+          <div class="sw-marquee${rowCls(posters)}"><div class="sw-track sw-ltr" style="animation-duration:${Math.max(28,posters.length*5.5)}s">${posterHtml}</div></div>`:''}
         </div>
       </section>`;
       })()}
