@@ -4879,6 +4879,12 @@
   .site .inv-ghost,.site .inv-nm{font-size:15px}
   .site .inv-card{padding:16px}
 }
+
+.site .inv-sec .h-1,.site .inv-sec .h-1 .word-reveal,.site .inv-sec .h-1 .word-reveal > span{overflow:visible !important}
+.site .inv-sec .h-1{padding-bottom:.08em}
+.site .inv-ghost{font-size:16px}
+.site .inv-nm{font-size:16px}
+@media (min-width:901px){ .site .inv-thead,.site .inv-row{grid-template-columns:minmax(0,1fr) 108px 100px 22px;gap:10px} .site .inv-add-grid{grid-template-columns:minmax(0,.82fr) minmax(0,1fr) 108px 100px 22px;gap:10px} }
 </style>
 </head>
 <body>
@@ -8678,7 +8684,7 @@ function renderSite(){
               </div>` : '';
             const payLines = esc(d.payment||'').split(/\n/).filter(x=>x.trim()).map(x=>`<div>${x}</div>`).join('');
             return `
-            <div class="inv-grid reveal reveal-d-3">
+            <div class="inv-grid">
               <div class="inv-card inv-lines">
                 <div class="inv-h">Line items</div>
                 <div class="inv-thead${ed?'':' is-view'}"><span>Item &amp; description</span><span>Billing</span><span>Cost (${esc(cur)})</span>${ed?'<span></span>':''}</div>
