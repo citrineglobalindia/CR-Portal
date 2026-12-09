@@ -4905,9 +4905,6 @@
           </div>
           <div class="item-list" id="solList"></div>
           <button class="add-btn" onclick="addSol()">+ Add Feature</button>
-          <div class="field" style="margin-top:14px"><label>Tech stack / tools (comma-separated)</label>
-            <input type="text" id="f_stack" placeholder="React, Next.js, Tailwind, Shopify, Razorpay" oninput="render()">
-          </div>
         </div>
       </details>
 
@@ -8279,13 +8276,6 @@ function renderSite(){
             </div>
           </div>
 
-          ${stackArr.length? `
-            <div class="reveal" style="margin-top:60px;padding-top:36px;border-top:1px solid var(--w-line)">
-              <div style="font-family:var(--t-font-mono);font-size:11px;letter-spacing:.32em;color:var(--acc);font-weight:500;margin-bottom:18px">Built With</div>
-              <div class="stack-row">
-                ${stackArr.map(s=>`<span class="stack-pill">${esc(s)}</span>`).join('')}
-              </div>
-            </div>`:''}
         </div>
       </section>
 
