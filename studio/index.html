@@ -4455,6 +4455,18 @@
   .site .req-card .req-foot .check::before{display:none !important}
   .site .req-card .req-foot .arrow{width:44px !important;height:44px !important;border-radius:50% !important;border:1.4px solid rgba(255,255,255,.5) !important;color:#fff !important;background:transparent !important;display:flex !important;align-items:center !important;justify-content:center !important;font-size:18px !important;transition:.3s ease !important}
   .site .req-card:hover .req-foot .arrow{background:#fff !important;color:#141414 !important;border-color:#fff !important;transform:translateX(3px) !important}
+  /* ===== What We Deliver — categorized matrix ===== */
+  .site .deliver-matrix{margin-top:42px;display:flex;flex-direction:column;gap:32px;text-align:left}
+  .site .dlv-cat{font-family:var(--t-font-display);font-weight:700;font-size:19px;color:#0d0d0d;display:flex;align-items:center;gap:12px;margin-bottom:16px}
+  .site .dlv-cat::before{content:"";width:24px;height:3px;border-radius:3px;background:var(--gc,var(--acc))}
+  .site .dlv-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+  @media (max-width:1100px){ .site .dlv-grid{grid-template-columns:repeat(3,1fr)} }
+  @media (max-width:760px){ .site .dlv-grid{grid-template-columns:repeat(2,1fr)} }
+  @media (max-width:440px){ .site .dlv-grid{grid-template-columns:1fr} }
+  .site .dlv-item{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid color-mix(in srgb,var(--gc) 22%, #ececec);border-radius:14px;padding:13px 14px;transition:transform .2s ease, box-shadow .2s ease, border-color .2s ease;cursor:default}
+  .site .dlv-item:hover{transform:translateY(-3px);box-shadow:0 14px 30px color-mix(in srgb,var(--gc) 20%, transparent);border-color:var(--gc)}
+  .site .dlv-ico{width:46px;height:46px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:23px;line-height:1;flex-shrink:0;background:color-mix(in srgb,var(--gc) 10%, #fff);border:1px solid color-mix(in srgb,var(--gc) 20%, transparent)}
+  .site .dlv-nm{font-family:var(--t-font-display);font-weight:600;font-size:13.5px;color:#1a1a1a;line-height:1.26}
 </style>
 </head>
 <body>
@@ -4985,6 +4997,36 @@ const SERVICE_PRESETS = [
   { ico:"i-shield",    t:"Review & Reputation Management", d:"Collect genuine reviews, respond to feedback, and feature testimonials across marketing channels." },
   { ico:"i-handshake", t:"Lead Qualification & WhatsApp Follow-Up", d:"Capture type, location, budget, and timeline, then follow up to book consultations or site visits." },
   { ico:"i-chart",     t:"Conversion Tracking & Monthly Reporting", d:"Track qualified enquiries, cost per qualified lead, consultations booked, and projects won by channel." },
+];
+const DELIVERABLES = [
+  { cat:"Social & Creative", color:"#d6246a", items:[
+    { e:"📱", t:"Social Media Management", d:"Manage Instagram and Facebook, schedule posts, and respond to comments and basic enquiries." },
+    { e:"📅", t:"Monthly Content Calendar", d:"A posting schedule with topics, formats, and dates for showcases, tips, and promotional content." },
+    { e:"🖼️", t:"Poster & Static Post Design", d:"Branded graphics for completed projects, service promotions, festive greetings, and offers." },
+    { e:"🗂️", t:"Carousel Design", d:"Swipe-through posts for before-and-after transformations, feature breakdowns, and comparisons." },
+    { e:"#️⃣", t:"Captions & Hashtag Research", d:"Write captions, calls to action, and relevant service and location hashtags." },
+  ]},
+  { cat:"Photo & Video", color:"#7c3aed", items:[
+    { e:"🎬", t:"Video Script Writing", d:"Hooks, dialogue, and shot directions for walkthroughs, owner-led videos, and promotional reels." },
+    { e:"📷", t:"Project Photography", d:"Edited photos of completed work, including wide shots, detail shots, and styling highlights." },
+    { e:"🎥", t:"On-Site Video Shoots", d:"Capture walkthroughs, interviews, client testimonials, and behind-the-scenes footage." },
+    { e:"🎞️", t:"Reel & Video Editing", d:"Edit footage with captions, music, branded titles, and platform-ready exports." },
+    { e:"📣", t:"Ad Creative & Copywriting", d:"Design static and video ads and write primary text, headlines, and calls to action." },
+  ]},
+  { cat:"Ads & Lead Capture", color:"#16a34a", items:[
+    { e:"♾️", t:"Meta Ads Management", d:"Set up and optimise Facebook and Instagram campaigns for leads, WhatsApp enquiries, and retargeting." },
+    { e:"🔍", t:"Google Search Ads Management", d:"Build location-focused Search campaigns with keyword research, ad copy, and ongoing optimisation." },
+    { e:"💬", t:"Lead Forms & WhatsApp Setup", d:"Create enquiry forms and message templates that capture type, location, budget, and timeline." },
+    { e:"📈", t:"Conversion Tracking", d:"Track enquiry form submissions, WhatsApp clicks, and consultation bookings where supported." },
+    { e:"📊", t:"Monthly Performance Report", d:"Summarise content, ad spend, enquiries, cost per lead, and improvements for the next month." },
+  ]},
+  { cat:"Online Presence", color:"#ea580c", items:[
+    { e:"👤", t:"Social Profile Optimisation", d:"Update bios, links, highlights, and pinned posts so visitors can find work and enquire easily." },
+    { e:"🏪", t:"Google Business Profile Management", d:"Update services and business info, upload project photos, and publish profile updates." },
+    { e:"⭐", t:"Review & Testimonial Management", d:"Draft review requests, respond to reviews, and turn feedback into testimonial creatives." },
+    { e:"📍", t:"Local SEO", d:"Optimise titles, descriptions, and service pages for relevant searches in your target areas." },
+    { e:"🖥️", t:"Portfolio & Landing Page Updates", d:"Add project galleries, short case studies, and clear consultation or WhatsApp buttons." },
+  ]},
 ];
 function renderServiceChecklist(){
   const box=document.getElementById('svcChecklist'); if(!box) return;
@@ -7777,37 +7819,19 @@ function renderSite(){
           <h2 class="h-1 reveal reveal-d-1">${renderSectionHeading(getSection('deliverables'))}</h2>
           <p class="lede reveal reveal-d-2" style="margin-top:18px;max-width:780px">${esc(d.solIntro||'A precise, fully-scoped breakdown of every workstream included in this engagement — with clear deliverables you can hold us to.')}</p>
 
-          <div class="deliv-stage reveal reveal-d-3">
-            <div class="deliv-tabs">
-              ${d.scope.map((s,i)=>`
-                <button class="deliv-tab ${i===0?'active':''}" data-idx="${i}" type="button">
-                  <span class="num">${String(i+1).padStart(2,'0')}</span>
-                  <span class="t">${esc(s.t)}</span>
-                  <span class="arrow">→</span>
-                </button>
-              `).join('')}
-            </div>
-            <div class="deliv-panels">
-              ${d.scope.map((s,i)=>`
-                <div class="deliv-panel ${i===0?'active':''}" data-idx="${i}">
-                  <div class="num-big">Module ${String(i+1).padStart(2,'0')}</div>
-                  <h3>${esc(s.t)}</h3>
-                  <p>${esc(s.d)}</p>
-                  ${(s.deliv||[]).length?`
-                    <div class="deliv-list-title">What's included</div>
-                    <div class="deliv-list">
-                      ${s.deliv.map(x=>`
-                        <div class="deliv-card">
-                          <div class="check">✓</div>
-                          <div class="t">${esc(x)}</div>
-                        </div>
-                      `).join('')}
-                    </div>`:''}
+          <div class="deliver-matrix reveal reveal-d-3">
+            ${DELIVERABLES.map(g=>`
+              <div class="dlv-group" style="--gc:${g.color}">
+                <div class="dlv-cat">${esc(g.cat)}</div>
+                <div class="dlv-grid">
+                  ${g.items.map(it=>`
+                    <div class="dlv-item" title="${esc(it.d)}">
+                      <span class="dlv-ico">${it.e}</span>
+                      <span class="dlv-nm">${esc(it.t)}</span>
+                    </div>`).join('')}
                 </div>
-              `).join('')}
-            </div>
+              </div>`).join('')}
           </div>
-
           <!-- HOW WE DELIVER (philosophy + features) -->
           <div class="how-row reveal">
             <div class="how-eyebrow">How We Deliver</div>
