@@ -4931,6 +4931,8 @@ const THEMES = [
     hero:'https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?w=2000&q=85&auto=format', side:'https://images.unsplash.com/photo-1585435557343-3b092031a831?w=1200&q=85&auto=format' },
   { id:'fashion',     label:'Fashion / D2C',     desc:'Bold · Magenta · Modern', swatchBg:'linear-gradient(135deg,#1a1a1a,#3a3a3a)', swatchAcc:'#d4276a', accent:'#b8235a', accentLight:'#ff2d87', mark:'FAS',
     hero:'https://images.unsplash.com/photo-1539109136881-3be0616acf4b?w=2000&q=85&auto=format', side:'https://images.unsplash.com/photo-1483985988355-763728e1935b?w=1200&q=85&auto=format' },
+  { id:'ecommerce',   label:'E-Commerce / D2C',  desc:'Gold · Luxe · Retail', swatchBg:'linear-gradient(135deg,#120d04,#3a2a0c)', swatchAcc:'#e6b23c', accent:'#c9962c', accentLight:'#f0c45a', mark:'COM',
+    hero:'https://images.unsplash.com/photo-1472851294608-062f824d29cc?w=2000&q=85&auto=format', side:'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=1200&q=85&auto=format' },
 ];
 
 /* Section editor preset backgrounds — solids + gradients, grouped */
@@ -5474,6 +5476,25 @@ const SAMPLES = {
 };
 
 // Backwards compatibility — first sample shown by default
+// E-Commerce / D2C sample — derived from the fashion D2C template, generalised for any online store
+try {
+  SAMPLES.ecommerce = JSON.parse(JSON.stringify(SAMPLES.fashion));
+  Object.assign(SAMPLES.ecommerce, {
+    theme:'ecommerce',
+    pno:'CG-2026-110',
+    category:'E-Commerce / D2C',
+    company:'Luxe & Co.',
+    initial:'L',
+    industry:'D2C E-Commerce',
+    clientWeb:'luxeandco.in',
+    clientAbout:'Luxe &amp; Co. is a modern D2C brand building a premium online store experience across fashion, skincare, home and lifestyle — focused on conversion, retention and a storefront that feels as considered as the products.',
+    contact:'Ms. Naina Rao', contactRole:'Founder &amp; CEO',
+    email:'naina@luxeandco.in', phone:'+919900220044',
+    title:'A High-Converting D2C Storefront &amp; Growth Engine',
+    titleAcc:'High-Converting Storefront',
+    tagline:'A premium online store that turns browsers into buyers — fast, beautiful, and built to scale across every category.',
+  });
+} catch(e){ /* ignore */ }
 const SAMPLE = SAMPLES.fashion;
 
 /* ===================== INIT ===================== */
@@ -6896,6 +6917,12 @@ function getIndustryTriptych(theme){
         <text x="60" y="316" font-family="Inter Tight" font-size="10" fill="currentColor" opacity=".7" letter-spacing="2">VOGUE INDIA · MAR '26</text>
         <text x="340" y="324" text-anchor="end" font-family="Inter Tight" font-size="11" fill="currentColor" font-weight="700">★★★★★</text>
       </svg>` },
+    ],
+    ecommerce:[
+      { l:'01 · Storefront', s:`<img class="vector-photo" src="assets/ecommerce/ec1-fashion.jpg" alt="Fashion storefront" loading="lazy">` },
+      { l:'02 · Skincare', s:`<img class="vector-photo" src="assets/ecommerce/ec2-skincare.jpg" alt="Skincare store" loading="lazy">` },
+      { l:'03 · Furniture', s:`<img class="vector-photo" src="assets/ecommerce/ec3-furniture.jpg" alt="Furniture store" loading="lazy">` },
+      { l:'04 · Electronics', s:`<img class="vector-photo" src="assets/ecommerce/ec4-electronics.jpg" alt="Electronics store" loading="lazy">` },
     ],
   };
   return triptychs[theme] || triptychs.citrine;
