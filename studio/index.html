@@ -2555,13 +2555,7 @@
     background-blend-mode:screen;
   }
   /* Centre pulsing glow rectangle */
-  .site .footer-hero .footer-glow{
-    position:absolute;left:50%;bottom:90px;z-index:3;
-    width:88px;height:108px;transform:translateX(-50%);
-    background:linear-gradient(to bottom, rgba(255,255,255,0.78) 0%, rgba(255,196,196,0.55) 50%, rgba(0,0,0,0) 100%);
-    border-radius:6px;pointer-events:none;
-    animation:fxSubtlePulse 6s ease-in-out infinite;
-  }
+  .site .footer-hero .footer-glow{ display:none !important; }
   @keyframes fxSubtlePulse{
     0%,100%{ opacity:0.78; transform:translateX(-50%) scale(1) }
     50%{ opacity:1; transform:translateX(-50%) scale(1.06) }
