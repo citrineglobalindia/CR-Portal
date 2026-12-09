@@ -4417,6 +4417,44 @@
   .svc-item:hover{background:#fff;border-color:#eee}
   .svc-item.on{background:#fff7ec;border-color:#f0dcae;font-weight:600;color:#1a1a1a}
   .svc-item input{width:15px;height:15px;accent-color:#c9962c;flex-shrink:0;cursor:pointer}
+  /* ===== Service cards — dark gradient style (ref match) ===== */
+  .site .req-grid{grid-template-columns:repeat(auto-fit,minmax(300px,1fr)) !important;max-width:1140px !important;margin:18px auto 0 !important;gap:22px !important}
+  @media (max-width:760px){ .site .req-grid{grid-template-columns:1fr !important} }
+  .site .req-card{
+    position:relative !important;overflow:hidden !important;border:none !important;border-radius:22px !important;
+    padding:26px 26px 22px !important;min-height:0 !important;height:auto !important;display:flex !important;flex-direction:column !important;gap:14px !important;color:#fff !important;
+    background:
+      radial-gradient(90% 85% at 86% 4%, color-mix(in srgb, var(--t-accent-light) 60%, transparent) 0%, transparent 52%),
+      linear-gradient(52deg, color-mix(in srgb, var(--acc) 46%, #0b0b15) 0%, var(--acc) 68%, color-mix(in srgb, var(--t-accent-light) 82%, var(--acc)) 100%) !important;
+    box-shadow:0 20px 44px -14px color-mix(in srgb, var(--acc) 48%, transparent), 0 4px 10px rgba(0,0,0,.14) !important;
+    transition:transform .35s cubic-bezier(.16,1,.3,1), box-shadow .35s ease !important;counter-increment:none !important;
+  }
+  .site .req-card::before{display:none !important}
+  .site .req-card::after{
+    content:"" !important;counter-increment:none !important;position:absolute !important;top:-14% !important;right:-8% !important;
+    width:66% !important;height:128% !important;background-image:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 300 300%27%3E%3Cg fill=%27none%27 stroke=%27%23ffffff%27 stroke-width=%270.8%27%3E%3Ccircle cx=%27300%27 cy=%270%27 r=%2796%27/%3E%3Ccircle cx=%27300%27 cy=%270%27 r=%27118%27/%3E%3Ccircle cx=%27300%27 cy=%270%27 r=%27140%27/%3E%3Ccircle cx=%27300%27 cy=%270%27 r=%27162%27/%3E%3Ccircle cx=%27300%27 cy=%270%27 r=%27184%27/%3E%3Ccircle cx=%27300%27 cy=%270%27 r=%27206%27/%3E%3Ccircle cx=%27300%27 cy=%270%27 r=%27228%27/%3E%3Ccircle cx=%27300%27 cy=%270%27 r=%27250%27/%3E%3Ccircle cx=%27300%27 cy=%270%27 r=%27272%27/%3E%3Ccircle cx=%27300%27 cy=%270%27 r=%27294%27/%3E%3Ccircle cx=%27300%27 cy=%270%27 r=%27316%27/%3E%3Ccircle cx=%27300%27 cy=%270%27 r=%27338%27/%3E%3C/g%3E%3C/svg%3E") !important;background-size:cover !important;background-repeat:no-repeat !important;
+    opacity:.16 !important;mix-blend-mode:screen !important;pointer-events:none !important;font-size:0 !important;color:transparent !important;z-index:0 !important;
+  }
+  .site .req-card:hover{transform:translateY(-6px) !important;box-shadow:0 32px 64px -16px color-mix(in srgb, var(--acc) 58%, transparent), 0 10px 20px rgba(0,0,0,.2) !important}
+  .site .req-card > *{position:relative !important;z-index:2 !important}
+  .site .req-card .req-num{display:none !important}
+  .site .req-card .req-head{display:flex !important;align-items:center !important;gap:16px !important}
+  .site .req-card .ico{
+    width:56px !important;height:56px !important;border-radius:15px !important;flex-shrink:0 !important;margin:0 !important;
+    background:rgba(255,255,255,.14) !important;border:1px solid rgba(255,255,255,.24) !important;color:#fff !important;
+    -webkit-backdrop-filter:blur(6px) !important;backdrop-filter:blur(6px) !important;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.25), 0 6px 14px rgba(0,0,0,.2) !important;
+    display:flex !important;align-items:center !important;justify-content:center !important;
+  }
+  .site .req-card:hover .ico{transform:none !important;background:rgba(255,255,255,.2) !important}
+  .site .req-card .ico svg{width:24px !important;height:24px !important;color:#fff !important}
+  .site .req-card .t{color:#fff !important;font-size:21px !important;font-weight:700 !important;line-height:1.14 !important;letter-spacing:-.01em !important;margin:0 !important}
+  .site .req-card .d{color:rgba(255,255,255,.84) !important;font-size:14.5px !important;line-height:1.55 !important;-webkit-line-clamp:3 !important;margin:0 !important;flex:1 !important}
+  .site .req-card .req-foot{margin-top:auto !important;padding-top:6px !important;border:none !important;display:flex !important;align-items:center !important;justify-content:space-between !important;width:100% !important}
+  .site .req-card .req-foot .check{color:#fff !important;font-weight:600 !important;font-size:13px !important;border:1.4px solid rgba(255,255,255,.5) !important;border-radius:999px !important;padding:7px 17px !important;letter-spacing:.01em !important;background:transparent !important}
+  .site .req-card .req-foot .check::before{display:none !important}
+  .site .req-card .req-foot .arrow{width:44px !important;height:44px !important;border-radius:50% !important;border:1.4px solid rgba(255,255,255,.5) !important;color:#fff !important;background:transparent !important;display:flex !important;align-items:center !important;justify-content:center !important;font-size:18px !important;transition:.3s ease !important}
+  .site .req-card:hover .req-foot .arrow{background:#fff !important;color:#141414 !important;border-color:#fff !important;transform:translateX(3px) !important}
 </style>
 </head>
 <body>
@@ -7674,9 +7712,10 @@ function renderSite(){
           <div class="req-grid">
             ${d.req.map((r,i)=>`
               <div class="req-card reveal reveal-d-${Math.min(6,i+1)}">
-                <div class="ico"><svg><use href="#${esc(r.ico)}"/></svg></div>
-                <div class="req-num">SERVICE ${String(i+1).padStart(2,'0')}</div>
-                <div class="t">${esc(r.t)}</div>
+                <div class="req-head">
+                  <div class="ico"><svg><use href="#${esc(r.ico)}"/></svg></div>
+                  <div class="t">${esc(r.t)}</div>
+                </div>
                 <div class="d">${esc(r.d)}</div>
                 <div class="req-foot">
                   <span class="check">Included</span>
