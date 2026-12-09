@@ -4635,6 +4635,9 @@
 .dlv-ed-addgroup:hover{background:#f6f6fb}
 .dlv-ed-reset{border:1px solid #e2e2e8;background:#fff;color:#777;border-radius:9px;padding:9px 12px;font-size:12px;font-weight:700;cursor:pointer}
 .dlv-ed-reset:hover{background:#faf8f4}
+
+.dlv-ed-item.dlv-flash,.dlv-ed-group.dlv-flash{animation:dlvFlash 1.7s ease}
+@keyframes dlvFlash{0%,100%{box-shadow:0 0 0 0 transparent;background:#fff}18%{box-shadow:0 0 0 3px color-mix(in srgb,var(--gc,#d6246a) 55%, transparent);background:color-mix(in srgb,var(--gc,#d6246a) 8%, #fff)}}
 </style>
 </head>
 <body>
@@ -5254,6 +5257,23 @@ function dlvInfo(gi,ii){
   m.classList.add('show');
 }
 function dlvClose(){ var m=document.getElementById('dlvModal'); if(m) m.classList.remove('show'); }
+function dlvCardClick(gi,ii){
+  // Client microsite -> show details popup. Editor preview -> jump to that card's fields on the left.
+  if(document.body.classList.contains('client-view')){ dlvInfo(gi,ii); return; }
+  dlvJumpToEditor(gi,ii);
+}
+function dlvJumpToEditor(gi,ii){
+  var box=document.getElementById('dlvEditor'); if(!box) return;
+  var det=box.closest('details.acc'); if(det){ try{ det.open=true; }catch(_){} }
+  var groups=box.querySelectorAll('.dlv-ed-group'); var g=groups[gi]; if(!g) return;
+  var items=g.querySelectorAll('.dlv-ed-item'); var it=items[ii];
+  var target=it||g;
+  setTimeout(function(){
+    try{ target.scrollIntoView({behavior:'smooth',block:'center'}); }catch(_){}
+    target.classList.add('dlv-flash'); setTimeout(function(){ target.classList.remove('dlv-flash'); },1700);
+    if(it){ var t=it.querySelector('.dlv-ed-t'); if(t){ try{ t.focus({preventScroll:true}); }catch(_){ try{t.focus();}catch(e){} } } }
+  },100);
+}
 document.addEventListener('keydown',function(e){ if(e.key==='Escape') dlvClose(); });
 function renderDeliverEditor(){
   var box=document.getElementById('dlvEditor'); if(!box) return;
@@ -8148,7 +8168,7 @@ function renderSite(){
                 <div class="dlv-cat">${esc(g.cat)}</div>
                 <div class="dlv-grid">
                   ${g.items.map((it,ii)=>`
-                    <div class="dlv-item" title="Click to view details" onclick="dlvInfo(${gi},${ii});if(event.stopPropagation)event.stopPropagation();">
+                    <div class="dlv-item" title="Click to view details" onclick="dlvCardClick(${gi},${ii});if(event.stopPropagation)event.stopPropagation();">
                       <span class="dlv-ico">${it.e}</span>
                       <span class="dlv-nm">${esc(it.t)}</span>
                       <span class="dlv-more" aria-hidden="true">&#9432;</span>
