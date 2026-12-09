@@ -4393,6 +4393,24 @@
     .site .hero-image-pane:has(img.vector-photo){min-height:68vh !important;height:auto !important;padding:0 !important;order:1}
     .site .vector-cycle-wrap:has(img.vector-photo){max-width:none !important;height:auto !important;aspect-ratio:auto !important}
   }
+  /* ===== Requirements section polish ===== */
+  .site .requirements{background:linear-gradient(180deg,#ffffff 0%,#faf7f3 100%) !important}
+  .site .requirements .eyebrow{font-weight:700 !important;letter-spacing:.3em !important}
+  .site .requirements .h-1{font-size:clamp(36px,5.2vw,64px) !important;font-weight:700 !important;letter-spacing:-.03em !important;line-height:1.02 !important}
+  .site .italic-display{
+    background:linear-gradient(118deg, var(--acc) 0%, var(--t-accent-light) 55%, var(--acc) 100%);
+    background-size:100% auto;
+    -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;
+    font-style:italic;font-family:var(--t-font-italic);font-weight:500;
+    padding-right:.06em;filter:drop-shadow(0 1px 10px color-mix(in srgb,var(--acc) 22%, transparent));
+  }
+  .site .req-grid{
+    grid-template-columns:repeat(2, minmax(0,1fr)) !important;
+    max-width:1000px !important;margin:12px auto 0 !important;gap:18px !important;
+  }
+  @media (max-width:760px){ .site .req-grid{grid-template-columns:1fr !important} }
+  .site .req-card{min-height:208px !important;box-shadow:0 2px 10px rgba(0,0,0,.03) !important}
+  .site .req-card:hover{box-shadow:0 26px 52px rgba(0,0,0,.09), 0 8px 18px rgba(0,0,0,.05) !important}
 </style>
 </head>
 <body>
