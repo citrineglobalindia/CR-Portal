@@ -4758,7 +4758,57 @@
 .site .timeline-sec .eyebrow{margin:0 0 10px 0 !important;text-align:left !important;align-self:flex-start !important}
 .site .timeline-sec .h-1{text-align:left !important;margin:0 !important}
 .site .timeline-sec .lede{text-align:left !important;margin:10px 0 0 0 !important;max-width:720px}
-.site .road-wrap{margin-top:18px !important}</style>
+.site .road-wrap{margin-top:18px !important}
+/* ===== Roadmap — exact reference match (overrides) ===== */
+.site .timeline-sec{background:#0a0807 !important;padding:18px 18px 14px !important}
+.site .timeline-sec::before{background:url('assets/roadmap/waves.jpg') right top/auto 100% no-repeat !important;left:auto !important;right:0;top:0;bottom:auto !important;width:58%;height:auto !important;aspect-ratio:1446/386;mix-blend-mode:lighten;opacity:1;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 22%),linear-gradient(180deg,#000 70%,transparent 100%);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent 0%,#000 22%),linear-gradient(180deg,#000 70%,transparent 100%);mask-composite:intersect}
+.site .road-waves{display:none !important}
+.site .timeline-sec .sec-inner{max-width:none !important;container-type:inline-size}
+.site .timeline-sec .eyebrow{font-family:'Manrope','Inter Tight',sans-serif !important;font-size:clamp(11px,1.05cqw,21px) !important;font-weight:600 !important;letter-spacing:.3em !important;color:#e0a06a !important;background:none !important;border:none !important;padding:0 !important;box-shadow:none !important;margin:0 0 .5cqw 0 !important;text-transform:uppercase !important}
+.site .timeline-sec .h-1{font-family:'Manrope','Inter Tight',sans-serif !important;font-weight:800 !important;font-size:clamp(30px,4.3cqw,86px) !important;letter-spacing:-.025em !important;line-height:1.08 !important;color:#fff !important}
+.site .timeline-sec .h-1 .italic-display{font-family:'Manrope','Inter Tight',sans-serif !important;font-style:italic !important;font-weight:700 !important;letter-spacing:-.02em !important;padding-right:.12em;
+  background:linear-gradient(95deg,#c97f4d 0%,#eaa979 45%,#d99466 75%,#b87446 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent !important;font-feature-settings:"liga" 0}
+.site .timeline-sec .lede{font-family:'Manrope','Inter Tight',sans-serif !important;font-size:clamp(13px,1.5cqw,30px) !important;color:#d2d2d2 !important;font-weight:400 !important;margin:.35cqw 0 0 0 !important;max-width:none !important;line-height:1.35 !important}
+.site .road-wrap{margin-top:1.3cqw !important}
+.site .road-cards{gap:.3cqw !important}
+.site .road-card{border-radius:6px !important;border:1px solid rgba(255,255,255,.13) !important;background:#0d0b0a !important;transform:none !important;box-shadow:none !important}
+.site .road-card:hover{border-color:rgba(224,160,106,.5) !important}
+.site .road-card .rc-img{height:auto !important;aspect-ratio:509/324;border-bottom:none !important}
+.site .road-card .rc-body{padding:1.25cqw 1cqw 1.7cqw 13% !important;gap:.35cqw !important;flex:1}
+.site .road-card .rc-num{font-family:'Manrope',sans-serif !important;font-size:clamp(10px,1.05cqw,21px) !important;font-weight:600 !important;letter-spacing:.14em !important;color:#e0a06a !important}
+.site .road-card .rc-name{font-family:'Manrope','Inter Tight',sans-serif !important;font-size:clamp(13px,1.55cqw,31px) !important;font-weight:700 !important;letter-spacing:-.01em !important;line-height:1.15 !important;white-space:nowrap}
+.site .road-card .rc-days{font-family:'Manrope',sans-serif !important;align-self:center;margin:1cqw 13% 0 0;font-size:clamp(10px,1.05cqw,21px) !important;font-weight:600 !important;color:#f0b88a !important;background:transparent !important;border:1.5px solid #d6965f !important;padding:.45cqw 1.9cqw !important;border-radius:999px;white-space:nowrap}
+.site .road-card.active{border-color:#d6965f !important}
+.site .road-card.active .rc-body{background:linear-gradient(100deg,#b8774a 0%,#e3a577 42%,#d29162 72%,#bd7c4e 100%) !important}
+.site .road-card.active .rc-num,.site .road-card.active .rc-name{color:#1b110a !important}
+.site .road-card.active .rc-days{color:#1b110a !important;border-color:#1b110a !important;background:transparent !important}
+.site .road-detail{margin-top:1.2cqw !important;border:1.5px solid #c98552 !important;border-radius:10px !important;padding:1.6cqw 1.6cqw 1.6cqw 2.6cqw !important;background:linear-gradient(180deg,#120e0c,#0c0a09) !important}
+.site .road-panel{gap:1.8cqw !important}
+.site .road-panel .rp-left{flex:0 0 41% !important;border-right:1px solid rgba(255,255,255,.2) !important;padding-right:1.5cqw !important}
+.site .road-panel .rp-title{font-family:'Manrope','Inter Tight',sans-serif !important;font-size:clamp(20px,2.45cqw,50px) !important;font-weight:700 !important;letter-spacing:-.015em !important;margin-bottom:.4cqw !important}
+.site .road-panel .rp-desc{font-family:'Manrope',sans-serif !important;font-size:clamp(12px,1.3cqw,26px) !important;color:#d6d6d6 !important;font-weight:400 !important;max-width:none !important;line-height:1.45 !important}
+.site .road-panel .rp-feats{flex:1 !important;display:grid !important;grid-template-columns:repeat(3,1fr);gap:1.1cqw !important}
+.site .road-panel .rp-chip{min-width:0 !important;justify-content:center;gap:1cqw !important;padding:1.5cqw .8cqw !important;border:1px solid rgba(255,255,255,.16) !important;border-radius:8px !important;background:rgba(255,255,255,.035) !important}
+.site .road-panel .rp-ico{width:clamp(18px,2.1cqw,42px) !important;height:clamp(18px,2.1cqw,42px) !important;color:#e0a06a !important}
+.site .road-panel .rp-ico svg{width:100% !important;height:100% !important;stroke-width:1.5 !important}
+.site .road-panel .rp-ctxt{font-family:'Manrope',sans-serif !important;font-size:clamp(11px,1.3cqw,26px) !important;font-weight:600 !important;color:#f4f4f4 !important;white-space:nowrap}
+@media (max-width:980px){
+  .site .road-cards{grid-template-columns:repeat(2,1fr) !important;gap:8px !important}
+  .site .road-card .rc-body{padding:14px !important;gap:6px !important}
+  .site .road-card .rc-name{font-size:17px !important;white-space:normal}
+  .site .road-card .rc-num,.site .road-card .rc-days{font-size:12px !important}
+  .site .road-card .rc-days{align-self:flex-start;margin:6px 0 0;padding:5px 14px !important}
+  .site .road-detail{padding:18px !important}
+  .site .road-panel .rp-left{flex:none !important;border-right:none !important;padding-right:0 !important}
+  .site .road-panel .rp-title{font-size:24px !important}.site .road-panel .rp-desc{font-size:14px !important}
+  .site .road-panel .rp-feats{grid-template-columns:1fr !important;width:100%;gap:8px !important}
+  .site .road-panel .rp-chip{justify-content:flex-start;padding:12px 14px !important;gap:10px !important}
+  .site .road-panel .rp-ctxt{font-size:14px !important}.site .road-panel .rp-ico{width:22px !important;height:22px !important}
+  .site .timeline-sec .h-1{font-size:34px !important}.site .timeline-sec .lede{font-size:15px !important}.site .timeline-sec .eyebrow{font-size:11px !important}
+  .site .timeline-sec::before{width:100%;opacity:.5}
+}
+</style>
 </head>
 <body>
 <div class="scroll-prog" id="scrollProg"></div>
@@ -5301,6 +5351,7 @@
     <symbol id="i-design" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 19l7-7 3 3-7 7-3-3zM18 13l-1.5-7.5L2 2l3.5 14.5L13 18M2 2l7.586 7.586M11 11a2 2 0 11-2-2"/></symbol>
     <symbol id="i-globe" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 22a10 10 0 100-20 10 10 0 000 20zM2 12h20M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/></symbol>
     <symbol id="i-clock" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 22a10 10 0 100-20 10 10 0 000 20zM12 6v6l4 2"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 2l10 5-10 5L2 7l10-5zM2 12l10 5 10-5M2 17l10 5 10-5"/></symbol>
     <symbol id="i-spark" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 3l1.9 5.5L19 10l-5.1 1.5L12 17l-1.9-5.5L5 10l5.1-1.5L12 3zM5 3v4M3 5h4M19 17v4M17 19h4"/></symbol>
     <symbol id="i-cart" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M9 22a1 1 0 100-2 1 1 0 000 2zM20 22a1 1 0 100-2 1 1 0 000 2zM1 1h4l2.7 13.4a2 2 0 002 1.6h9.7a2 2 0 002-1.6L23 6H6"/></symbol>
   </defs>
@@ -5308,7 +5359,7 @@
 
 <script>
 /* ===================== CONSTANTS ===================== */
-const ICONS = ['i-target','i-rocket','i-bulb','i-chart','i-shield','i-users','i-code','i-mobile','i-search','i-megaphone','i-trophy','i-handshake','i-design','i-globe','i-clock','i-spark','i-cart'];
+const ICONS = ['i-target','i-rocket','i-bulb','i-chart','i-shield','i-users','i-code','i-mobile','i-search','i-megaphone','i-trophy','i-handshake','i-design','i-globe','i-clock','i-spark','i-cart','i-layers'];
 const SERVICE_PRESETS = [
   { ico:"i-target",    t:"Lead Generation", d:"Generate qualified enquiries for your priority services and offerings." },
   { ico:"i-megaphone", t:"Meta Ads Management", d:"Run Facebook and Instagram campaigns using walkthroughs, before-and-after creatives, and lead forms." },
@@ -5698,11 +5749,11 @@ const SAMPLES = {
     ],
     stack:'Next.js, Sanity, Cloudinary, Matterport, Tailwind, Framer Motion',
     timeline:[
-      {n:'Audit & Strategy',dur:'Days 1\u20137',img:'https://images.unsplash.com/photo-1503387762-592deb58ef4e?w=640&q=80&auto=format&fit=crop',d:'Audit the website, social profiles, Google Business Profile, and past campaigns. Agree on priority services, target locations, budget, and what counts as a qualified enquiry.',feats:[{ico:'i-search',t:'Account Audit'},{ico:'i-target',t:'Goal Setting'}]},
-      {n:'Setup & Content',dur:'Days 8\u201321',img:'https://images.unsplash.com/photo-1452587925148-ce544e77e70d?w=640&q=80&auto=format&fit=crop',d:'Set up conversion tracking, lead forms, and WhatsApp follow-up. Prepare the content calendar, project walkthroughs, posters, and launch creatives.',feats:[{ico:'i-chart',t:'Tracking Setup'},{ico:'i-design',t:'Content Calendar'}]},
-      {n:'Launch & Test',dur:'Days 22\u201335',img:'https://images.unsplash.com/photo-1531297484001-80022131f5a1?w=640&q=80&auto=format&fit=crop',d:'Launch Meta and Google Search campaigns for services such as full-home interiors and modular kitchens. Test creatives and offers, then review early enquiry quality with the sales team.',feats:[{ico:'i-megaphone',t:'Meta & Google Ads'},{ico:'i-spark',t:'Creative Testing'},{ico:'i-users',t:'Lead Quality Review'}]},
-      {n:'Optimise & Retarget',dur:'Days 36\u201360',img:'https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=640&q=80&auto=format&fit=crop',d:'Refine targeting, search terms, and creatives based on qualified enquiries and booked consultations. Retarget portfolio visitors and engaged audiences.',feats:[{ico:'i-rocket',t:'Retargeting'},{ico:'i-chart',t:'Optimisation'}]},
-      {n:'Scale & Review',dur:'Days 61\u201390',img:'https://images.unsplash.com/photo-1600880292089-90a7e086ee0c?w=640&q=80&auto=format&fit=crop',d:'Increase spend on campaigns that consistently drive qualified enquiries and consultations. Review enquiries, site visits, and projects won, then agree on the next 90-day plan.',feats:[{ico:'i-trophy',t:'Scale Spend'},{ico:'i-handshake',t:'90-Day Review'}]},
+      {n:'Audit & Strategy',dur:'Days 1\u20137',img:'assets/roadmap/rm1-audit.jpg',d:'Audit the website, social profiles, Google Business Profile, and past campaigns. Agree on priority services, target locations, budget, and what counts as a qualified enquiry.',feats:[{ico:'i-search',t:'Account Audit'},{ico:'i-target',t:'Goal Setting'}]},
+      {n:'Setup & Content',dur:'Days 8\u201321',img:'assets/roadmap/rm2-content.jpg',d:'Set up conversion tracking, lead forms, and WhatsApp follow-up. Prepare the content calendar, project walkthroughs, posters, and launch creatives.',feats:[{ico:'i-chart',t:'Tracking Setup'},{ico:'i-design',t:'Content Calendar'}]},
+      {n:'Launch & Test',dur:'Days 22\u201335',img:'assets/roadmap/rm3-launch.jpg',d:'Launch Meta and Google Search campaigns for services such as full-home interiors and modular kitchens. Test creatives and offers, then review early enquiry quality with the sales team.',feats:[{ico:'i-megaphone',t:'Meta & Google Ads'},{ico:'i-layers',t:'Creative Testing'},{ico:'i-users',t:'Lead Quality Review'}]},
+      {n:'Optimise & Retarget',dur:'Days 36\u201360',img:'assets/roadmap/rm4-optimise.jpg',d:'Refine targeting, search terms, and creatives based on qualified enquiries and booked consultations. Retarget portfolio visitors and engaged audiences.',feats:[{ico:'i-rocket',t:'Retargeting'},{ico:'i-chart',t:'Optimisation'}]},
+      {n:'Scale & Review',dur:'Days 61\u201390',img:'assets/roadmap/rm5-review.jpg',d:'Increase spend on campaigns that consistently drive qualified enquiries and consultations. Review enquiries, site visits, and projects won, then agree on the next 90-day plan.',feats:[{ico:'i-trophy',t:'Scale Spend'},{ico:'i-handshake',t:'90-Day Review'}]},
     ],
     prices:[
       {d:'Brand &amp; Visual Audit',a:65000},
@@ -7004,6 +7055,7 @@ function removeSol(i){ state.sol.splice(i,1); renderItemLists(); render(); }
 function addPhase(){ state.timeline.push({n:'New Phase', dur:'Days 1\u20137', d:'Describe what happens in this phase.', img:'', feats:[]}); renderItemLists(); render(); }
 function tlSetImg(i,v){ if(state.timeline[i]){ state.timeline[i].img=v; render(true); } }
 function tlImgFile(i,input){ var fl=input&&input.files&&input.files[0]; if(!fl) return; var rd=new FileReader(); rd.onload=function(){ if(state.timeline[i]){ state.timeline[i].img=rd.result; renderItemLists(); render(true); } }; rd.readAsDataURL(fl); }
+const ROAD_IMGS=['assets/roadmap/rm1-audit.jpg','assets/roadmap/rm2-content.jpg','assets/roadmap/rm3-launch.jpg','assets/roadmap/rm4-optimise.jpg','assets/roadmap/rm5-review.jpg'];
 function tlSelect(i){
   document.querySelectorAll('.road-card').forEach(c=>c.classList.toggle('active', (+c.getAttribute('data-tl'))===i));
   document.querySelectorAll('.road-panel').forEach(p=>p.classList.toggle('active', (+p.getAttribute('data-tlp'))===i));
@@ -8414,7 +8466,7 @@ function renderSite(){
             <div class="road-cards">
               ${d.timeline.map((t,i)=>`
                 <button type="button" class="road-card${i===0?' active':''}" data-tl="${i}" onclick="tlSelect(${i})">
-                  <span class="rc-img"${t.img?` style="background-image:url('${esc(t.img)}')"`:' data-empty="1"'}></span>
+                  <span class="rc-img" style="background-image:url('${esc(t.img||ROAD_IMGS[i%5])}')"></span>
                   <span class="rc-body">
                     <span class="rc-num">${String(i+1).padStart(2,'0')}</span>
                     <span class="rc-name">${esc(t.n)}</span>
