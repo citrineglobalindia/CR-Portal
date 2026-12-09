@@ -9044,18 +9044,22 @@ async function spRequireAuth(){
     location.replace('./login.html?next=' + next);
     return null;
   }
-  // Load profile
-  const { data: profile } = await SP.sb.from('sp_profiles').select('*').eq('id', session.user.id).maybeSingle();
-  if (!profile) {
-    // Auto-bootstrap
-    const ins = await SP.sb.from('sp_profiles').upsert({
-      id: session.user.id, email: session.user.email,
-      full_name: session.user.user_metadata?.full_name || session.user.email,
-    }, { onConflict: 'id' }).select().single();
-    SP.profile = ins.data;
-  } else {
-    SP.profile = profile;
-  }
+  const u = session.user;
+  // The id MUST equal auth.uid() so sp_proposals RLS (owner_id = auth.uid()) passes.
+  SP.profile = {
+    id: u.id,
+    email: u.email,
+    full_name: (u.user_metadata && u.user_metadata.full_name) || u.email,
+    role: 'staff',
+  };
+  // Enrich name/role from the portal's user table when a row exists.
+  try {
+    const { data: cp } = await SP.sb.from('cr_profiles').select('full_name, role').eq('id', u.id).maybeSingle();
+    if (cp) {
+      if (cp.full_name) SP.profile.full_name = cp.full_name;
+      if (cp.role) SP.profile.role = cp.role;
+    }
+  } catch(e) { /* non-fatal */ }
   return SP.profile;
 }
 
