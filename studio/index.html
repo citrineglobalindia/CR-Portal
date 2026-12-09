@@ -6728,69 +6728,9 @@ function getIndustryTriptych(theme){
       </svg>` },
     ],
     healthcare:[
-      // Doctor consultation scene
-      { l:'01 · Care', s:`<svg ${aw}>
-        <text x="200" y="50" text-anchor="middle" font-family="Inter Tight" font-size="11" fill="currentColor" opacity=".6" letter-spacing="3">PATIENT CONSULTATION</text>
-        <circle cx="120" cy="148" r="28" stroke-width="2"/>
-        <path d="M84 232 Q84 196 120 196 Q156 196 156 232" stroke-width="2"/>
-        <path d="M105 132 Q120 116 135 132" opacity=".5"/>
-        <rect x="95" y="220" width="50" height="20" fill="currentColor" opacity=".3"/>
-        <text x="120" y="262" text-anchor="middle" font-family="Inter Tight" font-size="9" fill="currentColor" opacity=".75" letter-spacing="2">DOCTOR</text>
-        <circle cx="280" cy="148" r="28" stroke-width="2"/>
-        <path d="M244 232 Q244 196 280 196 Q316 196 316 232" stroke-width="2"/>
-        <path d="M265 132 Q280 116 295 132" opacity=".5"/>
-        <text x="280" y="262" text-anchor="middle" font-family="Inter Tight" font-size="9" fill="currentColor" opacity=".75" letter-spacing="2">PATIENT</text>
-        <line x1="148" y1="170" x2="252" y2="170" stroke-dasharray="4 4" opacity=".5"/>
-        <rect x="170" y="158" width="60" height="24" rx="12" stroke-width="1.6"/>
-        <text x="200" y="174" text-anchor="middle" font-family="Inter Tight" font-size="9" fill="currentColor" font-weight="700">CONSULT</text>
-        <line x1="60" y1="290" x2="340" y2="290" opacity=".25"/>
-        <text x="60" y="318" font-family="Inter Tight" font-size="11" fill="currentColor" opacity=".7">Booking</text>
-        <text x="340" y="318" text-anchor="end" font-family="Inter Tight" font-size="11" fill="currentColor" font-weight="700">60 SECONDS</text>
-        <text x="60" y="340" font-family="Inter Tight" font-size="11" fill="currentColor" opacity=".7">Wait time</text>
-        <text x="340" y="340" text-anchor="end" font-family="Inter Tight" font-size="11" fill="currentColor" font-weight="700">&lt; 8 MIN</text>
-      </svg>` },
-      // Telemedicine app screen
-      { l:'02 · Telemedicine', s:`<svg ${aw}>
-        <text x="200" y="50" text-anchor="middle" font-family="Inter Tight" font-size="11" fill="currentColor" opacity=".6" letter-spacing="3">TELEMEDICINE</text>
-        <rect x="120" y="80" width="160" height="260" rx="22" stroke-width="2"/>
-        <rect x="135" y="98" width="130" height="160" rx="6" fill="currentColor" opacity=".15"/>
-        <circle cx="200" cy="170" r="36" stroke-width="2"/>
-        <path d="M168 200 Q168 178 200 178 Q232 178 232 200" stroke-width="2"/>
-        <path d="M186 154 Q200 140 214 154" opacity=".5"/>
-        <circle cx="156" cy="118" r="6" fill="currentColor" opacity=".5"/>
-        <text x="170" y="124" font-family="Inter Tight" font-size="8" fill="currentColor" opacity=".7" font-weight="700">LIVE · 02:14</text>
-        <rect x="135" y="240" width="130" height="22" rx="4" fill="currentColor" opacity=".22"/>
-        <text x="200" y="255" text-anchor="middle" font-family="Inter Tight" font-size="9" fill="currentColor" font-weight="600">Dr. Meera Sharma · Cardiology</text>
-        <rect x="148" y="272" width="44" height="44" rx="22" stroke-width="2"/>
-        <rect x="156" y="285" width="28" height="20" fill="currentColor" opacity=".5"/>
-        <rect x="208" y="272" width="44" height="44" rx="22" fill="#e74c3c"/>
-        <line x1="218" y1="285" x2="240" y2="305" stroke="#fff" stroke-width="2.6"/>
-        <line x1="240" y1="285" x2="218" y2="305" stroke="#fff" stroke-width="2.6"/>
-        <line x1="180" y1="298" x2="220" y2="298" stroke-width="3" opacity=".5"/>
-      </svg>` },
-      // Health metrics dashboard
-      { l:'03 · Wellness', s:`<svg ${aw}>
-        <text x="200" y="50" text-anchor="middle" font-family="Inter Tight" font-size="11" fill="currentColor" opacity=".6" letter-spacing="3">PATIENT DASHBOARD</text>
-        <rect x="60" y="80" width="280" height="60" rx="6" stroke-width="2"/>
-        <text x="74" y="102" font-family="Inter Tight" font-size="11" fill="currentColor" opacity=".7" font-weight="600">HEART RATE</text>
-        <polyline points="74,124 90,124 100,108 110,140 120,116 130,124 326,124" stroke-width="2.4"/>
-        <text x="326" y="102" text-anchor="end" font-family="Inter Tight" font-size="14" fill="currentColor" font-weight="700">72 bpm</text>
-        <rect x="60" y="160" width="135" height="80" rx="6" stroke-width="2"/>
-        <text x="74" y="180" font-family="Inter Tight" font-size="9" fill="currentColor" opacity=".7" font-weight="600">BLOOD PRESSURE</text>
-        <text x="74" y="218" font-family="Inter Tight" font-size="20" fill="currentColor" font-weight="700">120/80</text>
-        <text x="180" y="218" text-anchor="end" font-family="Inter Tight" font-size="9" fill="currentColor" opacity=".7">NORMAL</text>
-        <rect x="205" y="160" width="135" height="80" rx="6" stroke-width="2"/>
-        <text x="219" y="180" font-family="Inter Tight" font-size="9" fill="currentColor" opacity=".7" font-weight="600">SLEEP</text>
-        <text x="219" y="218" font-family="Inter Tight" font-size="20" fill="currentColor" font-weight="700">7.4 hrs</text>
-        <text x="325" y="218" text-anchor="end" font-family="Inter Tight" font-size="9" fill="currentColor" opacity=".7">GOOD</text>
-        <rect x="60" y="260" width="280" height="80" rx="6" stroke-width="2"/>
-        <text x="74" y="280" font-family="Inter Tight" font-size="9" fill="currentColor" opacity=".7" font-weight="600">UPCOMING APPOINTMENTS</text>
-        <line x1="74" y1="290" x2="320" y2="290" opacity=".25"/>
-        <text x="74" y="310" font-family="Inter Tight" font-size="11" fill="currentColor">Dr. Sharma · Cardiology</text>
-        <text x="326" y="310" text-anchor="end" font-family="Inter Tight" font-size="11" fill="currentColor" font-weight="700">Apr 28</text>
-        <text x="74" y="328" font-family="Inter Tight" font-size="11" fill="currentColor" opacity=".7">Annual checkup</text>
-        <text x="326" y="328" text-anchor="end" font-family="Inter Tight" font-size="11" fill="currentColor" opacity=".7">10:30 AM</text>
-      </svg>` },
+      { l:'01 · Consultation', s:`<img class="vector-photo" src="assets/healthcare/med1-consult.jpg" alt="Doctor consultation" loading="lazy">` },
+      { l:'02 · Hospital', s:`<img class="vector-photo" src="assets/healthcare/med2-hospital.jpg" alt="Hospital building" loading="lazy">` },
+      { l:'03 · Patient Care', s:`<img class="vector-photo" src="assets/healthcare/med3-room.jpg" alt="Patient care room" loading="lazy">` },
     ],
     fashion:[
       // Boutique storefront
