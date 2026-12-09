@@ -5919,7 +5919,7 @@ function renderWorkEditor(){
   };
   box.innerHTML = (SW.busy?'<div class="sw-ed-busy">'+esc(SW.busy)+'</div>':'')
     + (swCanLib() ? '<div class="sw-ig"><label>Import from Instagram</label><div class="sw-ig-row"><input type="url" id="swIgUrl" placeholder="Paste a post or reel link (instagram.com/reel/\u2026)" value="'+esc(SW.igUrl||'')+'" oninput="SW.igUrl=this.value" onkeydown="if(event.key===\'Enter\'){event.preventDefault();swIgImport();}"><button type="button" onclick="swIgImport()"'+(SW.busy?' disabled':'')+'>Import</button></div>'
-        + '<div class="sw-ig-help">Works for posts from Instagram accounts connected in the portal'+(SW.igAccounts&&SW.igAccounts.length?': <b>@'+SW.igAccounts.map(esc).join('</b>, <b>@')+'</b>':'')+'. Videos go to Reels, images to Posters. For anything else, download the file and use Upload below.</div></div>' : '')
+        + '<div class="sw-ig-help">Works for posts from Instagram accounts connected in the portal'+(SW.igAccounts&&SW.igAccounts.length?': <b>'+SW.igAccounts.map(esc).join('</b>, <b>')+'</b>':'')+'. Videos go to Reels, images to Posters. For anything else, download the file and use Upload below.</div></div>' : '')
     + '<div class="row"><div class="field"><label>Reels row title</label><input type="text" value="'+esc(w.reelsTitle)+'" oninput="swState().reelsTitle=this.value;render(true)"></div>'
     + '<div class="field"><label>Posters row title</label><input type="text" value="'+esc(w.postersTitle)+'" oninput="swState().postersTitle=this.value;render(true)"></div></div>'
     + block('reel') + block('poster');
@@ -5963,7 +5963,7 @@ async function swIgImport(){
     if(arr.map(swKey).indexOf(it.url)<0){ arr.push({url:it.url, thumb:it.thumb||'', title:it.title||'', demo:false}); added++; }
   });
   SW.igUrl=''; swTouch();
-  showToast((j.reused?'Already in your library \u2014 ':'Imported ')+(j.items||[]).length+' item'+((j.items||[]).length===1?'':'s')+(j.account?(' from @'+j.account):'')+(added?' and added to this proposal':'')+((j.errors&&j.errors.length)?(' ('+j.errors.length+' skipped)'):''));
+  showToast((j.reused?'Already in your library \u2014 ':'Imported ')+(j.items||[]).length+' item'+((j.items||[]).length===1?'':'s')+(j.account?(' from '+j.account):'')+(added?' and added to this proposal':'')+((j.errors&&j.errors.length)?(' ('+j.errors.length+' skipped)'):''));
 }
 async function swDelete(id){
   var it=SW.lib.filter(function(x){return x.id===id;})[0]; if(!it) return;
