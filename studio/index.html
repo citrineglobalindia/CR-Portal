@@ -8006,48 +8006,61 @@ function renderSite(){
   const themeMeta = THEMES.find(x=>x.id===(state.theme||'citrine')) || THEMES[0];
   const heroImage = themeMeta.hero || '';
   const sideImage = themeMeta.side || themeMeta.hero || '';
-  const vMain = "M331 166 C410 214 490 266 556 310 C575 338 558 380 540 404 C531 420 524 433 518 448";
+  const vMain  = "M331 166 C410 214 490 266 556 310 C575 338 558 380 540 404 C531 420 524 433 518 448";
   const vMain2 = "M338 160 C416 208 496 260 560 304 C580 334 562 378 544 402";
   const vMain3 = "M326 172 C406 220 486 272 552 316 C570 344 554 384 536 408";
   const heroMarbleSVG = `
     <svg class="marble-svg" viewBox="0 0 600 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
       <defs>
         <linearGradient id="goldVein" x1="0.15" y1="0" x2="0.95" y2="0.9">
-          <stop offset="0" stop-color="#7a5a20"/>
-          <stop offset="0.28" stop-color="#d7a94c"/>
+          <stop offset="0" stop-color="#6e4f1b"/>
+          <stop offset="0.26" stop-color="#cf9f44"/>
           <stop offset="0.5" stop-color="#ffefb8"/>
-          <stop offset="0.72" stop-color="#e5b955"/>
-          <stop offset="1" stop-color="#6b4e1c"/>
+          <stop offset="0.74" stop-color="#e0b150"/>
+          <stop offset="1" stop-color="#5f4517"/>
         </linearGradient>
-        <filter id="veinGlow" x="-60%" y="-60%" width="220%" height="220%">
-          <feGaussianBlur stdDeviation="1.3" result="b"/>
-          <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+        <!-- stone marble haze around the fracture -->
+        <filter id="marbleHaze" x="-20%" y="-20%" width="140%" height="140%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.009 0.014" numOctaves="4" seed="11" result="n">
+            <animate attributeName="seed" values="11;16;11" dur="26s" repeatCount="indefinite"/>
+          </feTurbulence>
+          <feColorMatrix in="n" type="matrix" values="0 0 0 0 0.62  0 0 0 0 0.47  0 0 0 0 0.20  0 0 0 0.6 0"/>
+        </filter>
+        <!-- roughen the vein edges into an organic crack + slow living motion -->
+        <filter id="veinRough" x="-40%" y="-40%" width="180%" height="180%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.022 0.032" numOctaves="3" seed="4" result="t">
+            <animate attributeName="seed" values="4;10;4" dur="20s" repeatCount="indefinite"/>
+          </feTurbulence>
+          <feDisplacementMap in="SourceGraphic" in2="t" scale="9" xChannelSelector="R" yChannelSelector="G" result="d"/>
+          <feGaussianBlur in="d" stdDeviation="0.5"/>
         </filter>
         <filter id="sparkGlow" x="-150%" y="-150%" width="400%" height="400%">
-          <feGaussianBlur stdDeviation="3.6" result="b"/>
+          <feGaussianBlur stdDeviation="3.4" result="b"/>
           <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
         </filter>
       </defs>
-      <!-- tight soft halo hugging the crack -->
-      <path d="${vMain}" fill="none" stroke="#e9c164" stroke-width="3.4" stroke-linecap="round" opacity="0.14" filter="url(#sparkGlow)"/>
-      <!-- marble texture: faint parallel vein strands -->
-      <g fill="none" stroke="url(#goldVein)" stroke-linecap="round" filter="url(#veinGlow)">
-        <path d="${vMain2}" stroke-width="0.6" opacity="0.4"/>
-        <path d="${vMain3}" stroke-width="0.5" opacity="0.32"/>
+      <!-- faint gold marble mottling hugging the crack -->
+      <g class="marble-haze">
+        <path d="${vMain}" fill="none" stroke="#000" stroke-width="150" filter="url(#marbleHaze)" opacity="0.5" stroke-linecap="round"/>
       </g>
-      <g class="marble-veins" fill="none" stroke="url(#goldVein)" stroke-linecap="round" stroke-linejoin="round" filter="url(#veinGlow)">
-        <path class="vein-main" d="${vMain}" stroke-width="1.35"/>
-        <!-- fine kintsugi hair branches near the bright upper run -->
-        <path d="M428 230 C456 224 492 228 534 240" stroke-width="0.7" opacity="0.62"/>
-        <path d="M490 266 C508 250 532 246 558 250" stroke-width="0.55" opacity="0.5"/>
-        <path d="M400 212 C414 232 410 256 424 278" stroke-width="0.55" opacity="0.5"/>
-        <path d="M540 404 C534 426 540 452 524 486" stroke-width="0.5" opacity="0.34"/>
-        <path d="M366 190 C382 180 404 180 422 188" stroke-width="0.45" opacity="0.38"/>
+      <!-- the fractured gold vein (displacement = cracked stone edges) -->
+      <g class="marble-veins" filter="url(#veinRough)">
+        <g fill="none" stroke="url(#goldVein)" stroke-linecap="round" stroke-linejoin="round">
+          <path d="${vMain2}" stroke-width="0.7" opacity="0.4"/>
+          <path d="${vMain3}" stroke-width="0.6" opacity="0.34"/>
+          <path class="vein-main" d="${vMain}" stroke-width="2.6"/>
+          <path d="M428 230 C456 224 492 228 534 240" stroke-width="1.1" opacity="0.66"/>
+          <path d="M490 266 C508 250 532 246 558 250" stroke-width="0.9" opacity="0.54"/>
+          <path d="M400 212 C414 232 410 256 424 278" stroke-width="0.9" opacity="0.54"/>
+          <path d="M540 404 C534 426 540 452 524 486" stroke-width="0.8" opacity="0.36"/>
+          <path d="M366 190 C382 180 404 180 422 188" stroke-width="0.7" opacity="0.4"/>
+        </g>
       </g>
-      <!-- white-hot core highlight -->
-      <path d="${vMain}" fill="none" stroke="#fff7df" stroke-width="0.5" stroke-linecap="round" opacity="0.55"/>
-      <!-- travelling shimmer -->
-      <path class="vein-spark" d="${vMain}" fill="none" stroke="#fff6da" stroke-width="1.7" stroke-linecap="round" stroke-dasharray="30 1400" filter="url(#sparkGlow)"/>
+      <!-- crisp white-hot core + travelling shimmer, same rough path -->
+      <g filter="url(#veinRough)">
+        <path d="${vMain}" fill="none" stroke="#fff7df" stroke-width="0.7" stroke-linecap="round" opacity="0.6"/>
+        <path class="vein-spark" d="${vMain}" fill="none" stroke="#fff6da" stroke-width="2" stroke-linecap="round" stroke-dasharray="30 1400" filter="url(#sparkGlow)"/>
+      </g>
     </svg>`;
   const html = `
     <div class="site ${themeClass}" style="--cta-bg:url('${heroImage}')">
