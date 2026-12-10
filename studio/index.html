@@ -5319,6 +5319,24 @@
 .sp-restore button{border:0;border-radius:9px;padding:9px 14px;font-size:12.5px;font-weight:700;cursor:pointer;background:#fbbf24;color:#1a1100;white-space:nowrap;font-family:inherit}
 .sp-restore button.ghost{background:transparent;color:#cfd3dc;border:1px solid rgba(255,255,255,.2)}
 body.client-view .sp-restore{display:none}
+
+/* ===== section text editing: click-to-edit affordance + tidy panel ===== */
+body:not(.client-view) #previewPane .site section .eyebrow,
+body:not(.client-view) #previewPane .site section .h-1,
+body:not(.client-view) #previewPane .site section .lede,
+body:not(.client-view) #previewPane .site .hero-eyebrow{cursor:pointer}
+body:not(.client-view) #previewPane .site section .eyebrow:hover,
+body:not(.client-view) #previewPane .site section .h-1:hover,
+body:not(.client-view) #previewPane .site section .lede:hover,
+body:not(.client-view) #previewPane .site .hero-eyebrow:hover{outline:1.5px dashed color-mix(in srgb,var(--acc,#c9962c) 75%,transparent);outline-offset:6px;border-radius:4px}
+.se-flash{animation:seFlash 1.7s ease;border-radius:8px}
+@keyframes seFlash{0%,100%{box-shadow:0 0 0 0 transparent;background:transparent}18%{box-shadow:0 0 0 3px rgba(201,150,44,.6);background:rgba(201,150,44,.1)}}
+.se-mount-block textarea{width:100%;box-sizing:border-box}
+.se-more{margin-top:12px;border-top:1px dashed var(--gold-light);padding-top:10px}
+.se-more>summary{cursor:pointer;font-size:11px;font-weight:700;color:var(--gold-deep);list-style:none;display:flex;align-items:center;gap:6px;letter-spacing:.04em}
+.se-more>summary::-webkit-details-marker{display:none}
+.se-more>summary::before{content:"\25B8"}
+.se-more[open]>summary::before{content:"\25BE"}
 </style>
 </head>
 <body>
@@ -5369,7 +5387,7 @@ body.client-view .sp-restore{display:none}
     <!-- =========== FORM PANE =========== -->
     <div class="form-pane">
       <div class="info-strip">
-        <strong>How it works:</strong> Fill the sections below — the right side updates in real time as a full animated microsite tailored to the client. Click <strong>Send Proposal</strong> to share via WhatsApp/Email.
+        <strong>How it works:</strong> Fill the sections below — the right side updates in real time as a full animated microsite tailored to the client. Click <strong>Send Proposal</strong> to share via WhatsApp/Email. <strong>To edit any label, heading or text, click it in the preview</strong> — its field opens here on the left, inside that section.
       </div>
 
       <!-- 1. Proposal Header -->
@@ -5518,7 +5536,7 @@ body.client-view .sp-restore{display:none}
         <div class="acc-body">
           <div data-section-mount="discover"></div>
           <div class="info-strip" style="margin:6px 0 0;font-size:11px;background:#fafaf6;border-left-color:#e5e7ec">
-            Tip: Use the description (rich text) to add an introductory <strong>bold opening line</strong>, then bullets or paragraphs about the engagement context. The client identity card on the left automatically uses the company name, logo, address, etc. from the <strong>Hero · Client Identity</strong> panel above.
+            Tip: Use the detailed write-up (rich text) to add an introductory <strong>bold opening line</strong>, then bullets or paragraphs about the engagement context. The client identity card on the left automatically uses the company name, logo, address, etc. from the <strong>Hero · Client Identity</strong> panel above.
           </div>
         </div>
       </details>
@@ -5537,8 +5555,8 @@ body.client-view .sp-restore{display:none}
           <div class="item-list" id="scopeList"></div>
           <button class="add-btn" onclick="addScope()">+ Add Deliverable Module</button>
 
-          <div style="font-size:11px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.06em;margin:18px 0 6px">Section intro</div>
-          <div class="field"><label>Approach narrative</label>
+          <div style="display:none">Section intro</div>
+          <div class="field" style="display:none"><label>Approach narrative</label>
             <textarea id="f_solIntro" placeholder="Explain the approach and what makes your solution effective." oninput="render()"></textarea>
           </div>
           <div class="item-list" id="solList" style="display:none"></div>
@@ -5562,6 +5580,13 @@ body.client-view .sp-restore{display:none}
         <summary><span style="display:flex;align-items:center"><span class="num">4+</span>Projected Results (Lead-Gen)</span></summary>
         <div class="acc-body">
           <div class="info-strip" style="margin:0 0 10px;font-size:11px">By default this section appears only when a lead-generation service is selected in Requirements. Use the control below to always show or hide it.</div>
+          <div class="se-mount-block">
+            <div class="se-mount-title">Section text · shown at the top of this section</div>
+            <div class="field"><label>Small label (above the heading)</label><input type="text" id="est_eyebrow" placeholder="Projected Results" oninput="estText('eyebrow',this.value)"></div>
+            <div class="field"><label>Heading</label><input type="text" id="est_heading" placeholder="What you can [expect.]" oninput="estText('heading',this.value)">
+              <div class="se-tip"><strong>Tip:</strong> wrap a phrase in <code>[brackets]</code> to make it <i style="color:var(--gold-deep)">italic + accent-coloured</i>.</div></div>
+            <div class="field" style="margin-top:10px"><label>Text under the heading</label><textarea id="est_lede" rows="2" placeholder="Leave empty for the automatic forecast line." oninput="estText('lede',this.value)"></textarea></div>
+          </div>
           <div class="field"><label>Show this section</label><select id="est_show" onchange="estSet('show',this.value)"><option value="auto">Auto &mdash; when a lead-gen service is selected</option><option value="on">Always show</option><option value="off">Hidden</option></select></div>
           <div class="row">
             <div class="field"><label>Monthly ad budget (&#8377;)</label><input type="number" id="est_budget" oninput="estSet('budget',this.value)"></div>
@@ -6093,7 +6118,8 @@ function jumpToItem(key, idx){
   return true;
 }
 function estSet(k,v){ state.est=state.est||{}; if(k==='show'){ state.est.show=v; } else { var n=parseFloat(v); state.est[k]=isNaN(n)?0:n; } render(); }
-function fillEst(){ var e=state.est||{}; ['budget','cpl','l2c','c2w','deal','months'].forEach(function(k){ var el=document.getElementById('est_'+k); if(el && e[k]!=null) el.value=e[k]; }); var sh=document.getElementById('est_show'); if(sh)sh.value=e.show||'auto'; }
+function estText(k,v){ state.est=state.est||{}; state.est[k]=v; render(); }
+function fillEst(){ var e=state.est||{}; ['eyebrow','heading','lede'].forEach(function(k){ var t=document.getElementById('est_'+k); if(t) t.value=e[k]||''; }); ['budget','cpl','l2c','c2w','deal','months'].forEach(function(k){ var el=document.getElementById('est_'+k); if(el && e[k]!=null) el.value=e[k]; }); var sh=document.getElementById('est_show'); if(sh)sh.value=e.show||'auto'; }
 function openEditorFor(id){
   if(!id) return;
   var det=null;
@@ -6113,6 +6139,23 @@ function openEditorFor(id){
   det.classList.add('acc-flash');
   setTimeout(function(){ det.classList.remove('acc-flash'); }, 1400);
 }
+function secJumpEl(el){
+  if(!el) return false;
+  var det=el.closest('details.acc'); if(det){ try{ det.open=true; }catch(_){} }
+  var more=el.closest('details.se-more'); if(more){ try{ more.open=true; }catch(_){} }
+  setTimeout(function(){
+    try{ el.scrollIntoView({behavior:'smooth',block:'center'}); }catch(_){}
+    var f=el.closest('.field')||el; f.classList.add('se-flash'); setTimeout(function(){ f.classList.remove('se-flash'); },1700);
+    try{ el.focus({preventScroll:true}); }catch(_){ try{ el.focus(); }catch(e){} }
+  },120);
+  return true;
+}
+function secJumpField(id, kind){
+  if(id==='hero') return kind==='greeting' ? secJumpEl(document.getElementById('f_greeting')) : false;
+  if(id==='estimations') return secJumpEl(document.getElementById({eyebrow:'est_eyebrow',heading:'est_heading',desc:'est_lede'}[kind]||'-'));
+  var m=document.querySelector('[data-section-mount="'+id+'"]');
+  return secJumpEl(m ? m.querySelector('[data-sec-field="'+kind+'"]') : null);
+}
 function bindEditJump(){
   var pp=document.getElementById('previewPane');
   if(!pp || window.__editJumpBound) return; window.__editJumpBound=1;
@@ -6124,6 +6167,9 @@ function bindEditJump(){
     if(!sec) return;
     var id = sec.id || (sec.classList.contains('footer-hero')?'cta':'');
     if(!id) return;
+    var t=e.target;
+    var kind = t.closest('.hero-eyebrow') ? 'greeting' : t.closest('.eyebrow') ? 'eyebrow' : t.closest('.h-1') ? 'heading' : t.closest('.lede') ? 'desc' : t.closest('.discover-rich') ? 'rich' : '';
+    if(kind && secJumpField(id, kind)) return;
     openEditorFor(id);
   });
 }
@@ -7621,34 +7667,37 @@ function renderBgPicker(idx, sectionId, s){
 }
 
 /* Returns the HTML for a single section's editor controls — used inside per-section accordions */
+// Sections whose "text under the heading" is stored in another field of the proposal
+const SEC_DESC_BIND = { deliverables:'f_solIntro', discover:'f_clientAbout' };
+const SEC_DESC_HINT = {
+  deliverables:'Leave empty to show “Digital marketing deliverables for <client>.”',
+  discover:'A short paragraph about the client. This is the same text as “About the Business” in Client Business.'
+};
+function secBoundSet(fid, v){ var e=document.getElementById(fid); if(e) e.value=v; render(); }
+function syncBoundDescs(){
+  Object.keys(SEC_DESC_BIND).forEach(function(id){
+    var m=document.querySelector('[data-section-mount="'+id+'"] [data-bound]'); if(!m || m===document.activeElement) return;
+    var v=getVal(SEC_DESC_BIND[id]); if(m.value!==v) m.value=v;
+  });
+}
 function renderSectionControlsHtml(sectionId){
   const idx = state.sections.findIndex(s => s.id === sectionId);
   if (idx < 0) return '';
   const s = state.sections[idx];
   const def = SECTION_DEFS.find(d => d.id === sectionId) || {};
-  return `
-    <div class="se-mount-block">
-      <div class="se-mount-title">Section header &amp; layout</div>
-      <div class="se-preview">
-        <div class="se-preview-label">Live preview</div>
-        <div class="se-preview-eb">${esc(s.eyebrow||'')}</div>
-        <div class="se-preview-h">${renderSectionHeading(s)}</div>
-      </div>
-      <div class="field"><label>Small label above heading</label>
-        <input type="text" value="${esc(s.eyebrow)}"
-          oninput="updateSection(${idx},'eyebrow',this.value);refreshSectionMount('${sectionId}')"
-          placeholder="${esc(def.eyebrow||'')}">
-      </div>
-      <div class="field"><label>Heading</label>
-        <input type="text" value="${esc(s.heading)}"
-          oninput="updateSection(${idx},'heading',this.value);refreshSectionMount('${sectionId}')"
-          placeholder="${esc(def.heading||'')}">
-        <div class="se-tip">
-          <strong>Tip:</strong> wrap a phrase in <code>[brackets]</code> to make it
-          <i style="color:var(--gold-deep)">italic + accent-coloured</i>.
-        </div>
-      </div>
-      <div class="field" style="margin-top:10px"><label>Description (optional)</label>
+  const bound = SEC_DESC_BIND[sectionId];
+  const descField = bound
+    ? `<div class="field" style="margin-top:10px"><label>Text under the heading</label>
+        <textarea rows="3" data-sec-field="desc" data-bound="${bound}" oninput="secBoundSet('${bound}',this.value)"
+          placeholder="The paragraph shown below the heading.">${esc(getVal(bound))}</textarea>
+        <div class="se-tip">${esc(SEC_DESC_HINT[sectionId]||'')}</div>
+      </div>`
+    : `<div class="field" style="margin-top:10px"><label>Text under the heading (optional)</label>
+        <textarea rows="3" data-sec-field="desc" oninput="updateSection(${idx},'desc',this.value)"
+          placeholder="Short supporting line shown below the heading.">${esc(s.desc)}</textarea>
+      </div>`;
+  const richField = sectionId==='discover'
+    ? `<div class="field" style="margin-top:10px"><label>Detailed write-up (right column)</label>
         <div class="rt-editor">
           <div class="rt-toolbar">
             <button type="button" onclick="applyRtFormat(this,'bold')" title="Bold"><b>B</b></button>
@@ -7657,14 +7706,37 @@ function renderSectionControlsHtml(sectionId){
             <button type="button" onclick="applyRtFormat(this,'bullet')" title="Bullet list">•</button>
             <button type="button" onclick="applyRtFormat(this,'ordered')" title="Numbered list">1.</button>
           </div>
-          <textarea rows="3" oninput="updateSection(${idx},'desc',this.value)"
-            placeholder="Optional supporting text below the heading.">${esc(s.desc)}</textarea>
+          <textarea rows="5" data-sec-field="rich" oninput="updateSection(${idx},'desc',this.value)"
+            placeholder="Leave empty to use the standard partnership write-up.">${esc(s.desc)}</textarea>
+        </div>
+      </div>`
+    : '';
+  return `
+    <div class="se-mount-block">
+      <div class="se-mount-title">Section text · shown at the top of this section</div>
+      <div class="field"><label>Small label (above the heading)</label>
+        <input type="text" data-sec-field="eyebrow" value="${esc(s.eyebrow)}"
+          oninput="updateSection(${idx},'eyebrow',this.value);refreshSectionMount('${sectionId}')"
+          placeholder="${esc(def.eyebrow||'')}">
+      </div>
+      <div class="field"><label>Heading</label>
+        <input type="text" data-sec-field="heading" value="${esc(s.heading)}"
+          oninput="updateSection(${idx},'heading',this.value);refreshSectionMount('${sectionId}')"
+          placeholder="${esc(def.heading||'')}">
+        <div class="se-tip">
+          <strong>Tip:</strong> wrap a phrase in <code>[brackets]</code> to make it
+          <i style="color:var(--gold-deep)">italic + accent-coloured</i>.
         </div>
       </div>
-      <div class="field" style="margin-top:10px"><label>Background</label>
-        ${renderBgPicker(idx, sectionId, s)}
-      </div>
-      <button type="button" class="se-reset" onclick="resetSection(${idx})">↺ Reset to defaults</button>
+      ${descField}
+      ${richField}
+      <details class="se-more">
+        <summary>Background colour</summary>
+        <div class="field" style="margin-top:10px"><label>Background</label>
+          ${renderBgPicker(idx, sectionId, s)}
+        </div>
+        <button type="button" class="se-reset" onclick="resetSection(${idx})">↺ Reset this section to defaults</button>
+      </details>
     </div>
   `;
 }
@@ -8168,6 +8240,7 @@ function invPay(id,v){ var e=document.getElementById(id); if(e) e.value=v; invTo
 
 /* ===================== RENDER ===================== */
 function render(skipItems){
+  try{ syncBoundDescs(); }catch(_){}
   if(!skipItems) renderItemLists();
   renderSite();
 }
@@ -9507,10 +9580,10 @@ function renderSite(){
         ];
         return '<section class="sec est-sec" id="estimations" style="'+sectionBgStyle(getSection('estimations')||{})+'">'
         +'<div class="sec-inner">'
-        +'<div class="est-head"><div><div class="reveal"><span class="eyebrow">Projected Results</span></div>'
-        +'<h2 class="h-1 reveal reveal-d-1">What you can <i class="italic-display">expect.</i></h2></div>'
+        +'<div class="est-head"><div><div class="reveal"><span class="eyebrow">'+esc((d.est||{}).eyebrow||'Projected Results')+'</span></div>'
+        +'<h2 class="h-1 reveal reveal-d-1">'+((d.est||{}).heading?renderSectionHeading({heading:(d.est||{}).heading}):'What you can <i class="italic-display">expect.</i>')+'</h2></div>'
         +'<span class="est-badge reveal">'+days+'-Day Projection</span></div>'
-        +'<p class="lede reveal reveal-d-2" style="margin-top:14px;max-width:720px">A '+days+'-day lead generation forecast'+(d.industry?(' for '+esc(d.industry).toLowerCase()+' companies'):' for your business')+'.</p>'
+        +'<p class="lede reveal reveal-d-2" style="margin-top:14px;max-width:720px">'+((d.est||{}).lede?esc((d.est||{}).lede):('A '+days+'-day lead generation forecast'+(d.industry?(' for '+esc(d.industry).toLowerCase()+' companies'):' for your business')+'.'))+'</p>'
         +'<div class="est-stats reveal reveal-d-2">'
         + stats.map(function(c){return '<div class="es-card"><div class="es-ico" style="background:color-mix(in srgb,'+c[1]+' 14%,#fff);color:'+c[1]+'">'+c[0]+'</div><div><div class="es-l">'+c[2]+'</div><div class="es-v">'+c[3]+'</div></div></div>';}).join('')
         +'</div>'
