@@ -9,5 +9,8 @@ module.exports = (req, res) => {
     city: dec(h['x-vercel-ip-city']),
     region: dec(h['x-vercel-ip-country-region']),
     country: (h['x-vercel-ip-country'] || '').toString().slice(0, 4),
+    postal: (h['x-vercel-ip-postal-code'] || '').toString().slice(0, 16),
+    lat: (h['x-vercel-ip-latitude'] || '').toString().slice(0, 12),
+    lon: (h['x-vercel-ip-longitude'] || '').toString().slice(0, 12),
   });
 };

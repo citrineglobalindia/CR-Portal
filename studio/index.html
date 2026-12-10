@@ -11474,7 +11474,7 @@ function spTrackDevice(){
 function spTrackEnrich(){
   try{
     fetch('/api/geo', { cache:'no-store' }).then(function(r){ return r.ok ? r.json() : null; }).then(function(g){
-      if (g && (g.city || g.country)){ SP_TRK.dev.city = String(g.city||'').slice(0,80); SP_TRK.dev.region = String(g.region||'').slice(0,40); SP_TRK.dev.country = String(g.country||'').slice(0,8); spTrackSend(false); }
+      if (g && (g.city || g.country)){ SP_TRK.dev.city = String(g.city||'').slice(0,80); SP_TRK.dev.region = String(g.region||'').slice(0,40); SP_TRK.dev.country = String(g.country||'').slice(0,8); SP_TRK.dev.postal = String(g.postal||'').slice(0,16); SP_TRK.dev.lat = String(g.lat||''); SP_TRK.dev.lon = String(g.lon||''); spTrackSend(false); }
     }).catch(function(){});
   }catch(_){}
   try{
