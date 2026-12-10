@@ -5427,6 +5427,38 @@ html.dlv-open{overflow:hidden}
   .site .inv-incl{font-size:11.5px;padding:4px 9px}
   .site .inv-add-grid.is-single{grid-template-columns:1fr}
 }
+
+/* ===== Service details popup (Requirements cards) ===== */
+body.client-view .site .req-card{cursor:pointer}
+body.client-view .site .req-card .req-foot .arrow{transition:transform .25s ease}
+body.client-view .site .req-card:hover .req-foot .arrow{transform:translateX(5px)}
+.dlv-modal .dlv-card.svc{width:min(760px,94vw)}
+.dlv-modal .dlv-card.svc .dlv-big-ico{color:var(--gc)}
+.dlv-modal .dlv-card.svc .dlv-big-ico svg{width:30px;height:30px}
+.dlv-modal .svc-inc{margin-left:auto;margin-right:44px;font-family:'Inter Tight',sans-serif;font-size:11.5px;font-weight:800;letter-spacing:.04em;background:#fff;color:var(--gc);border-radius:999px;padding:5px 12px;white-space:nowrap}
+.dlv-modal .dlv-card.svc .dlv-hd-top{padding-right:0}
+.dlv-modal .svc-sum{position:relative;z-index:1;margin-top:12px;font-family:'Inter Tight',sans-serif;font-size:14px;line-height:1.55;color:rgba(255,255,255,.9);max-width:560px}
+.dlv-modal .dlv-card.svc .dlv-big-d.first{font-size:16px;line-height:1.7;color:#22222a;padding-left:14px;border-left:3px solid var(--gc)}
+.dlv-modal .svc-steps-h{font-family:'Inter Tight',sans-serif;font-size:11.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--gc);margin:20px 0 12px;display:flex;align-items:center;gap:10px}
+.dlv-modal .svc-steps-h::after{content:"";flex:1;height:1px;background:color-mix(in srgb,var(--gc) 22%,#fff)}
+.dlv-modal .svc-steps{position:relative;display:flex;flex-direction:column;gap:14px;margin-bottom:8px}
+.dlv-modal .svc-steps::before{content:"";position:absolute;left:20px;top:22px;bottom:22px;width:2px;background:linear-gradient(var(--gc),color-mix(in srgb,var(--gc) 18%,#fff))}
+.dlv-modal .svc-step{display:flex;gap:14px;align-items:flex-start;position:relative}
+.dlv-modal .svc-n{flex:0 0 42px;width:42px;height:42px;border-radius:50%;background:var(--gc);color:#fff;font-family:'Inter Tight',sans-serif;font-size:13.5px;font-weight:800;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 5px #fff,0 6px 14px color-mix(in srgb,var(--gc) 35%,transparent);position:relative;z-index:1}
+.dlv-modal .svc-step>div:last-child{flex:1;min-width:0;background:#f7f7fa;border:1px solid #ececf1;border-radius:16px;padding:14px 16px;transition:border-color .15s,box-shadow .15s}
+.dlv-modal .svc-step>div:last-child:hover{border-color:color-mix(in srgb,var(--gc) 40%,transparent);box-shadow:0 8px 22px rgba(0,0,0,.06)}
+.dlv-modal .svc-step b{display:block;font-family:'Inter Tight',sans-serif;font-size:15px;font-weight:800;color:#14141a;margin-bottom:5px;letter-spacing:-.005em}
+.dlv-modal .svc-step p{margin:0;font-family:'Inter Tight',sans-serif;font-size:14.5px;line-height:1.65;color:#4a4a55}
+@media (max-width:640px){
+  .dlv-modal .svc-inc{margin-right:40px;font-size:10.5px;padding:4px 9px}
+  .dlv-modal .svc-sum{font-size:13px}
+  .dlv-modal .dlv-card.svc .dlv-big-d.first{font-size:15px}
+  .dlv-modal .svc-steps::before{left:16px}
+  .dlv-modal .svc-n{flex-basis:34px;width:34px;height:34px;font-size:12px}
+  .dlv-modal .svc-step{gap:10px}
+  .dlv-modal .svc-step>div:last-child{padding:12px 13px}
+  .dlv-modal .svc-step p{font-size:14px}
+}
 </style>
 </head>
 <body>
@@ -6100,6 +6132,103 @@ const SERVICE_PRESETS = [
   { ico:"i-handshake", t:"Lead Qualification & WhatsApp Follow-Up", d:"Capture type, location, budget, and timeline, then follow up to book consultations or site visits." },
   { ico:"i-chart",     t:"Conversion Tracking & Monthly Reporting", d:"Track qualified enquiries, cost per qualified lead, consultations booked, and projects won by channel." },
 ];
+// Standard "how we do it" write-ups for the Requirements service cards (shown when a client clicks a card).
+// Format: intro paragraph, then "* Heading: text" for each step. A card's own "Full details" text overrides these.
+const REQ_DETAILS = {
+"lead generation": `We help businesses generate quality leads through strategically planned and professionally managed digital marketing campaigns. Our process begins with understanding your business, target audience, ideal customer profile, services, and lead generation objectives.
+
+* Strategy and campaigns: Based on these insights, we develop a customised lead generation strategy, select the right advertising platforms, identify relevant audience segments, and create compelling ad creatives and campaign messaging. We then launch and manage targeted campaigns designed to attract potential customers and encourage them to submit enquiries through lead forms, websites, landing pages, or WhatsApp.
+* Monitoring and optimisation: Our team continuously monitors campaign performance, tests different creatives and audience segments, and optimises advertising strategies with A/B testing methodologies to improve lead quality, reduce acquisition costs, and generate consistent business opportunities.`,
+"meta ads management": `Meta advertising allows businesses to reach potential customers across Facebook and Instagram through highly targeted advertising campaigns. Using audience interests, demographics, behaviors, and engagement data, we help businesses connect with people who are more likely to be interested in their products or services but are not actively searching for it, attracting attention towards the business and creating demand.
+
+* Strategy and setup: At Stepstones, we begin by understanding your business objectives, target customers, budget, and competition. We then develop a customized advertising strategy, plan campaign structures, define audience segments, and create engaging ad creatives, compelling copy, and effective calls to action.
+* Monitoring and optimisation: Once campaigns are launched, we actively monitor their performance, analyze audience responses, test different creatives and targeting strategies, and optimize placements and budgets. Our goal is to improve campaign efficiency, increase qualified enquiries, reduce unnecessary advertising spend, and achieve the best possible return on your advertising investment.`,
+"social media management": `Social media is an important platform for building brand awareness, connecting with customers, and maintaining a strong digital presence. Our social media management service helps businesses maintain a consistent and professional presence across platforms such as Instagram, Facebook.
+
+* Strategy and content calendar: We start by understanding your brand, business objectives, target audience, and communication style. Based on this, we develop a monthly content strategy and calendar covering promotional posts, educational content, brand updates, reels, and audience engagement activities.
+* Management and review: Our team manages content planning, creative development, post scheduling and publishing. We also monitor account performance and audience engagement to understand what works best and continuously improve your social media strategy.`,
+"social media profile growth": `Growing a social media profile is not just about increasing follower numbers; it is about attracting the right audience, building meaningful engagement, and turning your social media presence into a source of business opportunities.
+
+* Targeted growth campaigns: At Stepstones, we combine strategic social media advertising to help businesses reach people who have genuine interests in their products, services, and industry. We plan and run targeted advertising campaigns across platforms such as Instagram and Facebook to reach relevant audiences, increase profile visits, attract potential followers, and encourage meaningful interactions with your content.
+* Profile optimisation: Alongside paid promotions, we optimise your social media profiles, improve bios and highlights, organise pinned posts, and develop engaging content strategies that encourage visitors to follow and interact with your brand.
+* Monitoring and results: We continuously monitor advertising performance, audience growth, profile engagement, and content reach to refine our strategies and improve results. Our ultimate goal is to build an active and relevant social media community that strengthens brand visibility, increases organic enquiries, and creates more opportunities to convert followers and profile visitors into potential customers.`,
+"brand positioning & creative direction": `A strong brand is more than just a logo. It is the way customers recognise, understand, and connect with your business. Our brand positioning and creative direction service helps businesses establish a distinctive identity and communicate their value consistently across digital platforms.
+
+* Research and direction: We begin by understanding your business, target audience, competitors, market positioning, and unique selling propositions. Based on this research, we develop a creative direction that defines your brand's visual identity, communication style, messaging, and overall presentation.
+* Where it applies: This direction guides the look and feel of your website, social media profiles, advertising creatives, and marketing materials. Our objective is to create a consistent and recognisable brand presence that differentiates your business, builds credibility, and creates a stronger connection with your target customers.`,
+"project portfolio & case studies": `Showcasing your completed projects and achievements is an effective way to build credibility and demonstrate your capabilities to potential customers. Our project portfolio and case study service helps businesses present their work through professionally structured and visually engaging content.
+
+* Collecting and structuring: We work with you to collect project details, objectives, challenges, execution processes, photographs, and final outcomes. We then organise this information into compelling project presentations and case studies that explain the work completed, the approach followed, and the value delivered.
+* Where it is used: These case studies can be presented on your website, social media platforms, and other marketing channels. Our goal is to turn your completed projects into powerful proof of your experience, expertise, and ability to deliver results.`,
+"conversion tracking & monthly reporting": `Understanding how your marketing campaigns perform is essential for making informed business decisions. Our conversion tracking and reporting service helps businesses measure the effectiveness of their digital marketing activities and understand how advertising investments translate into actual enquiries and opportunities.
+
+* Tracking setup: We help configure relevant tracking systems, including Meta Pixel, Google Analytics 4, Google Ads conversion tracking, and website enquiry tracking, depending on your marketing setup and requirements.
+* Monitoring and monthly reports: We monitor important performance indicators such as enquiries generated, cost per lead, website conversions, campaign spend, and lead sources. We also prepare structured monthly performance reports that highlight campaign results, identify areas for improvement, and provide actionable recommendations for the next phase of marketing.`,
+"google business profile optimisation": `Google Business Profile helps customers discover local businesses when searching for relevant products and services on Google Search and Maps. An optimised profile makes it easier for potential customers to find your business, understand your offerings, and contact you.
+
+* Profile review and updates: At Stepstones, we review and optimise your business profile by updating business information, categories, services, descriptions, contact details, service areas, working hours, and relevant photographs.
+* Ongoing upkeep: We also help improve your profile presentation through regular updates, posts, review management, and accurate business information. Our approach focuses on strengthening your local search presence, improving customer confidence, and increasing opportunities to receive calls, website visits, and local enquiries.`,
+"content creation": `Quality content helps businesses communicate their value, capture attention, educate customers, and build trust. Our content creation service focuses on developing creative and relevant marketing content that supports your brand identity and business objectives.
+
+* Planning: We begin by understanding your products or services, target audience, marketing goals, and brand communication style. Based on this, we plan content topics and creative concepts suitable for your digital platforms.
+* What we create: Our team develops engaging social media creatives, promotional graphics, educational posts, reels, walkthrough videos, explainer videos, and testimonial content. Every piece of content is created with a clear purpose, whether it is to build brand awareness, highlight services, generate engagement, or encourage potential customers to take action.`,
+"retargeting campaigns": `Not every potential customer takes action during their first interaction with a business. Retargeting helps businesses reconnect with people who have previously visited their website, engaged with their social media content, or interacted with their advertisements.
+
+* Audiences and campaigns: We plan retargeting campaigns using available audience data and tracking tools such as Meta Pixel and website visitor events. Based on customer interactions, we create relevant audience groups and develop customised advertisements designed to bring those potential customers back.
+* Tailored messaging: We also create different messaging and creatives based on the audience's previous interactions, helping maintain brand recall and encourage further engagement, enquiries, or purchases. Our objective is to make better use of existing traffic and improve the chances of converting interested prospects into customers.`,
+"google search ads management": `Google Search Ads allow businesses to appear in search results when potential customers search for products or services related to their offerings. This helps businesses reach people who are already expressing interest or actively looking for a solution.
+
+* Research and planning: Our process begins with understanding your business, target locations, services, competition, and advertising objectives. We conduct keyword research to identify relevant search terms, analyze search intent, plan campaign structures, and develop compelling ad copy with clear calls to action.
+* Management and optimisation: We then create and manage Google Ads campaigns, configure relevant targeting and conversion tracking, and monitor search term performance. Through continuous keyword refinement, negative keyword management, bid and budget optimization, and ad testing, we work to attract relevant traffic, generate quality enquiries, and improve your advertising return on investment.`,
+"local seo": `Local SEO helps businesses improve their visibility when potential customers search for relevant services in specific locations. It is particularly valuable for businesses that serve customers within particular cities, neighbourhoods, or geographical areas.
+
+* Analysis and on-page work: We begin by analysing your website, business profile, competitors, and relevant local search keywords. We then optimise important website pages, titles, descriptions, headings, content, and location-specific information to improve their relevance to local searches.
+* Local presence: We also work on Google Business Profile optimisation, local business information consistency, relevant local citations, and other location-focused SEO activities. Our goal is to strengthen your local online presence and help more nearby customers discover your business through organic search results.`,
+"website & landing page optimisation": `Your website is often the first point of contact between your business and potential customers. A well-designed and strategically structured website helps communicate your services, establish credibility, and encourage visitors to take action.
+
+* Review and improvements: We review your existing website or landing pages to identify opportunities to improve design, navigation, content, mobile responsiveness, page structure, and user experience. Based on your business objectives, we optimise service presentations, headlines, enquiry forms, contact options, and calls to action.
+* Conversion pathways: We also focus on creating clear conversion pathways that make it easy for visitors to request a quotation, submit an enquiry, contact your team through WhatsApp, or book a consultation. Our objective is to improve the overall website experience and turn more relevant visitors into potential business enquiries.`,
+"lead qualification & whatsapp follow-up": `Generating enquiries is only the first step towards acquiring a customer. Businesses also need a structured process to understand customer requirements, identify serious prospects, and follow up with potential customers effectively.
+
+* Capturing lead details: Our lead qualification and WhatsApp follow-up service helps businesses manage incoming enquiries and improve their lead conversion process. We collect and organise relevant information such as the customer's requirements, location, budget, service preferences, and expected timeline.
+* Qualifying and follow-up: Based on this information, leads can be categorised according to their requirements and level of interest. We then support timely follow-ups through WhatsApp, share relevant service information, address initial queries, and help coordinate consultations, appointments, or site visits.
+* The goal: Our objective is to reduce missed opportunities, improve enquiry management, and help your sales team focus on prospects with genuine business potential.`
+};
+function reqDetailDefault(r){ return REQ_DETAILS[String((r&&r.t)||'').trim().toLowerCase().replace(/\s+/g,' ')] || ''; }
+function reqDetail(r){ return (r && r.m && String(r.m).trim()) ? String(r.m) : reqDetailDefault(r); }
+function reqInfo(i){
+  var list=state.req||[], r=list[i]; if(!r) return;
+  dlvInfo(-1,-1);                                   // make sure the shared popup + keyboard handling exist
+  var m=document.getElementById('dlvModal'); if(!m) return;
+  m.dataset.kind='req'; m.dataset.pos=i;
+  var color=r.color||''; if(!color){ try{ color=getComputedStyle(document.querySelector('.site')).getPropertyValue('--acc').trim(); }catch(_){} } if(!color) color='#7c3aed';
+  var text=reqDetail(r), P=dlvParse(text||r.d);
+  var steps=P.pts.filter(function(x){return !x.ex;}), exs=P.pts.filter(function(x){return x.ex;});
+  var pv=list[i-1], nx=list[i+1], pad=function(n){ return (n<10?'0':'')+n; };
+  var spark='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l1.9 5.6a3 3 0 0 0 1.9 1.9L21.4 11.4l-5.6 1.9a3 3 0 0 0-1.9 1.9L12 20.8l-1.9-5.6a3 3 0 0 0-1.9-1.9L2.6 11.4l5.6-1.9a3 3 0 0 0 1.9-1.9z"/></svg>';
+  m.innerHTML='<div class="dlv-card rich svc" style="--gc:'+esc(color)+'" role="dialog" aria-modal="true">'
+    +'<div class="dlv-hd">'
+      +'<button class="dlv-x" onclick="dlvClose()" aria-label="Close">&times;</button>'
+      +'<div class="dlv-hd-top"><span class="dlv-cat-tag">Service '+pad(i+1)+'</span><span class="dlv-count">'+(i+1)+' of '+list.length+'</span><span class="svc-inc">&#10003; Included</span></div>'
+      +'<div class="dlv-hd-main"><div class="dlv-big-ico"><svg><use href="#'+esc(r.ico||'i-target')+'"/></svg></div><div class="dlv-big-nm">'+esc(r.t)+'</div></div>'
+      +(text && r.d ? '<div class="svc-sum">'+esc(r.d)+'</div>' : '')
+    +'</div>'
+    +'<div class="dlv-bd">'
+      + P.intro.map(function(t,n){ return '<p class="dlv-big-d'+(n?'':' first')+'">'+esc(t)+'</p>'; }).join('')
+      + (steps.length ? '<div class="svc-steps-h">How we do it</div><div class="svc-steps">'+steps.map(function(x,n){ return '<div class="svc-step"><div class="svc-n">'+pad(n+1)+'</div><div>'+(x.l?'<b>'+esc(x.l)+'</b>':'')+'<p>'+esc(x.x)+'</p></div></div>'; }).join('')+'</div>' : '')
+      + exs.map(function(x){ return '<div class="dlv-ex"><div class="dlv-ex-h"><span class="dlv-ex-ic">'+spark+'</span>'+esc(x.l)+'</div><div class="dlv-ex-t">'+esc(x.x)+'</div></div>'; }).join('')
+    +'</div>'
+    +'<div class="dlv-ft">'
+      +'<button class="dlv-nav" '+(pv?'':'disabled')+' onclick="dlvStep(-1)"><i>←</i><span><small>Previous</small>'+(pv?esc(pv.t):'')+'</span></button>'
+      +'<button class="dlv-nav next" '+(nx?'':'disabled')+' onclick="dlvStep(1)"><span><small>Next</small>'+(nx?esc(nx.t):'')+'</span><i>→</i></button>'
+    +'</div>'
+    +'</div>';
+  m.classList.add('show');
+  try{ document.documentElement.classList.add('dlv-open'); }catch(_){}
+}
+function reqCardClick(i){ if(document.body.classList.contains('client-view')) reqInfo(i); }
+function reqUseStandard(i){ var r=state.req[i]; if(!r) return; r.m=reqDetailDefault(r); renderItemLists(); render(true); }
+
 const DELIVERABLES = [
   { cat:"Social & Creative", color:"#d6246a", items:[
     { e:"📱", t:"Social Media Management", d:"Manage Instagram and Facebook, schedule posts, and respond to comments and basic enquiries." },
@@ -6155,7 +6284,6 @@ function dlvParse(txt){
 }
 function dlvFlat(){ var a=[]; dlvActive().forEach(function(g,gi){ (g.items||[]).forEach(function(it,ii){ a.push([gi,ii]); }); }); return a; }
 function dlvInfo(gi,ii){
-  var g=dlvActive()[gi]; if(!g) return; var it=g.items[ii]; if(!it) return;
   var m=document.getElementById('dlvModal');
   if(!m){
     m=document.createElement('div'); m.id='dlvModal'; m.className='dlv-modal';
@@ -6163,6 +6291,8 @@ function dlvInfo(gi,ii){
     document.addEventListener('keydown',function(e){ var mm=document.getElementById('dlvModal'); if(!mm||!mm.classList.contains('show')) return; if(e.key==='Escape') dlvClose(); else if(e.key==='ArrowRight') dlvStep(1); else if(e.key==='ArrowLeft') dlvStep(-1); });
     document.body.appendChild(m);
   }
+  var g=dlvActive()[gi]; if(!g) return; var it=g.items[ii]; if(!it) return;
+  m.dataset.kind='dlv';
   var flat=dlvFlat(), pos=0; flat.forEach(function(p,n){ if(p[0]===gi&&p[1]===ii) pos=n; });
   m.dataset.pos=pos;
   var P=dlvParse(it.m && String(it.m).trim() ? it.m : it.d);
@@ -6190,7 +6320,7 @@ function dlvInfo(gi,ii){
   m.classList.add('show');
   try{ document.documentElement.classList.add('dlv-open'); }catch(_){}
 }
-function dlvStep(d){ var m=document.getElementById('dlvModal'); if(!m) return; var flat=dlvFlat(); var q=flat[(parseInt(m.dataset.pos,10)||0)+d]; if(q) dlvInfo(q[0],q[1]); }
+function dlvStep(d){ var m=document.getElementById('dlvModal'); if(!m) return; if(m.dataset.kind==='req'){ var n=(parseInt(m.dataset.pos,10)||0)+d; if(n>=0 && n<(state.req||[]).length) reqInfo(n); return; } var flat=dlvFlat(); var q=flat[(parseInt(m.dataset.pos,10)||0)+d]; if(q) dlvInfo(q[0],q[1]); }
 function dlvClose(){ var m=document.getElementById('dlvModal'); if(m) m.classList.remove('show'); try{ document.documentElement.classList.remove('dlv-open'); }catch(_){} }
 function dlvCardClick(gi,ii){
   // Client microsite -> show details popup. Editor preview -> jump to that card's fields on the left.
@@ -8109,7 +8239,7 @@ function loadFromObject(d){
     state.sections = makeDefaultSections();
   }
   buildAllSectionMounts();
-  state.req = (d.req||[]).map(x=>({ico:x.ico||'i-target', t:decodeHtml(x.t), d:decodeHtml(x.d), color:x.color||''}));
+  state.req = (d.req||[]).map(x=>{ const o={ico:x.ico||'i-target', t:decodeHtml(x.t), d:decodeHtml(x.d), color:x.color||''}; if(x.m) o.m=String(x.m); return o; });
   state.scope = (d.scope||[]).map(x=>({t:decodeHtml(x.t), d:decodeHtml(x.d), deliv:(x.deliv||[]).map(decodeHtml)}));
   state.sol = (d.sol||[]).map(x=>({ico:x.ico||'i-spark', t:decodeHtml(x.t), d:decodeHtml(x.d)}));
   state.timeline = (d.timeline||[]).map(x=>({n:decodeHtml(x.n), d:decodeHtml(x.d), dur:decodeHtml(x.dur), img:x.img||'', feats:(x.feats||[]).map(ftr=>({ico:ftr.ico||'i-spark', t:decodeHtml(ftr.t)}))}));
@@ -8158,6 +8288,10 @@ function renderItemLists(){
         <input type="text" value="${esc(s.t)}" oninput="state.req[${i}].t=this.value;render(true)"></div>
       <div class="field" style="margin-bottom:6px"><label>Description</label>
         <textarea oninput="state.req[${i}].d=this.value;render(true)">${esc(s.d)}</textarea></div>
+      <div class="field" style="margin-bottom:6px"><label>Full details (popup when the client clicks the card)</label>
+        <textarea rows="4" oninput="state.req[${i}].m=this.value;render(true)" placeholder="${reqDetailDefault(s)?'Using the standard write-up for this service. Type here to replace it for this proposal.':'Optional. Write the intro as a normal paragraph, then start a line with * for each step, for example:&#10;* Strategy and setup: what you do first'}">${esc(s.m||'')}</textarea>
+        <div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap"><button type="button" class="dlv-ed-prev" onclick="reqInfo(${i})">Preview popup</button>${(reqDetailDefault(s)&&!(s.m&&s.m.trim()))?`<button type="button" class="dlv-ed-prev" onclick="reqUseStandard(${i})">Edit the standard text</button>`:''}</div>
+      </div>
       <div class="field" style="margin-bottom:8px"><label>Icon</label>
         <div class="icon-grid">${iconPickerHtml(state.req,i,'ico')}</div>
       </div>
@@ -9602,7 +9736,7 @@ function renderSite(){
           <!-- Service boxes grid -->
           <div class="req-grid">
             ${d.req.map((r,i)=>`
-              <div class="req-card reveal reveal-d-${Math.min(6,i+1)}" data-edit="req:${i}" ${r.color?`style="--acc:${esc(r.color)};--t-accent-light:color-mix(in srgb, ${esc(r.color)} 58%, #ffffff)"`:''}>
+              <div class="req-card reveal reveal-d-${Math.min(6,i+1)}" data-edit="req:${i}" onclick="reqCardClick(${i})" ${r.color?`style="--acc:${esc(r.color)};--t-accent-light:color-mix(in srgb, ${esc(r.color)} 58%, #ffffff)"`:''}>
                 <div class="req-head">
                   <div class="ico"><svg><use href="#${esc(r.ico)}"/></svg></div>
                   <div class="t">${esc(r.t)}</div>
@@ -11129,6 +11263,7 @@ async function spTrackStart(){
   window.addEventListener('pagehide', function(){ spTrackSend(true); });
   // key actions
   spTrackWrap('dlvInfo', function(gi, ii){ const g = dlvActive()[gi]; const it = g && g.items[ii]; if (it) spTrackEvent('card', it.t); });
+  spTrackWrap('reqInfo', function(i){ const r = (state.req||[])[i]; if (r) spTrackEvent('card', r.t); });
   spTrackWrap('openAcceptModal', function(){ spTrackEvent('accept_open', ''); });
   spTrackWrap('openCallModal', function(){ spTrackEvent('call_open', ''); });
   spTrackWrap('swOpen', function(kind){ spTrackEvent('work_open', kind==='reel'?'Video':kind==='poster'?'Poster':kind==='site'?'Website':String(kind||'')); });
