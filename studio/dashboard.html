@@ -10,6 +10,11 @@
   var to=m?'https://proposal.stepstones.in/'+m[1]:'https://crm.stepstones.in'+p;
   location.replace(to+location.search+location.hash);
 }catch(e){}})();</script>
+<script>/* The proposals dashboard now lives in the CRM (Proposals page). */
+(function(){
+  try{ if(window.top!==window.self && window.parent && typeof window.parent.studioClose==='function'){ window.parent.studioClose(); return; } }catch(e){}
+  location.replace('/#/proposals');
+})();</script>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Stepstones — Proposals</title>
