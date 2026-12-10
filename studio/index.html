@@ -10,6 +10,24 @@
   var to=m?'https://proposal.stepstones.in/'+m[1]:'https://crm.stepstones.in'+p;
   location.replace(to+location.search+location.hash);
 }catch(e){}})();</script>
+<script>/* Client links: never show the editor, not even for a moment while the proposal loads. */
+(function(){try{
+  var p=location.pathname,h=location.hash||'',host=location.hostname;
+  var client=/^\/proposal\/[^\/]+\/?$/.test(p)||h.indexOf('#t=')===0||h.indexOf('#p=')===0||(/^proposal\./i.test(host)&&/^\/[A-Za-z0-9][A-Za-z0-9-]*\/?$/.test(p)&&!/^\/(studio|proposal|index)\/?$/i.test(p));
+  if(!client)return;
+  document.documentElement.className+=' sp-boot';
+  document.title='Proposal · Stepstones Solutions';
+  setTimeout(function(){ try{ var d=document.documentElement; if(d.className.indexOf('sp-boot')<0||(document.body&&document.body.classList.contains('client-view')))return;
+    document.body.innerHTML='<div style="color:#fff;background:#0b0b0d;min-height:100vh;display:flex;align-items:center;justify-content:center;font-family:system-ui,sans-serif;text-align:center;padding:24px"><div><div style="font-size:20px;font-weight:700;margin-bottom:8px">This proposal is taking too long to load</div><div style="opacity:.7">Please check your connection and refresh the page.</div></div></div>';
+    d.className=d.className.replace(/\bsp-boot\b/g,''); }catch(e){} },20000);
+}catch(e){}})();</script>
+<style>
+html.sp-boot,html.sp-boot body{background:#0b0b0d !important;overflow:hidden !important}
+html.sp-boot body>*{visibility:hidden !important;opacity:0 !important;pointer-events:none !important}
+html.sp-boot body::before{content:"";position:fixed;inset:0;background:#0b0b0d;z-index:2147483000}
+html.sp-boot body::after{content:"";position:fixed;left:50%;top:50%;width:38px;height:38px;margin:-19px 0 0 -19px;border-radius:50%;border:3px solid rgba(255,255,255,.16);border-top-color:#e8b48f;z-index:2147483001;animation:spBootSpin .8s linear infinite}
+@keyframes spBootSpin{to{transform:rotate(360deg)}}
+</style>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <title>Stepstones — Proposal Studio</title>
@@ -7506,6 +7524,7 @@ function init(){
       loadFromObject(data);
       document.body.classList.add('client-view');
       renderSite();
+      try{ document.documentElement.classList.remove('sp-boot'); }catch(_){}
       attachReveal();
       attachHeroParallax();
       setupScrollProg();
@@ -11284,6 +11303,7 @@ async function spTrackStart(){
   return true;
 }
 
+function spBootDone(){ try{ document.documentElement.classList.remove('sp-boot'); }catch(_){} }
 /* ============ NEW init ============ */
 init = async function init(){
   // Run original init's prep work (theme picker etc.) — but skip its routing logic
@@ -11304,24 +11324,29 @@ init = async function init(){
       const data = JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(3)))));
       loadFromObject(data);
       document.body.classList.add('client-view');
-      renderSite(); attachReveal(); attachHeroParallax(); setupScrollProg();
+      renderSite(); spBootDone(); attachReveal(); attachHeroParallax(); setupScrollProg();
       return;
     }catch(e){ console.warn('legacy decode failed', e); }
   }
 
   if (SP.mode === 'db-client'){
     if (!SP.sb){ alert('Cannot load proposal — Supabase not configured'); return; }
-    let _spq = SP.sb.from('sp_proposals').select('*');
-    _spq = SP.slug ? _spq.eq('slug', SP.slug) : _spq.eq('share_token', SP.shareToken);
-    const { data: row, error } = await _spq.maybeSingle();
+    // One proposal only, looked up by its link name or share token (visitors cannot list proposals)
+    let row = null, error = null;
+    try {
+      const r = await SP.sb.rpc('sp_get_shared', { p_slug: SP.slug || null, p_token: SP.slug ? null : (SP.shareToken || null) });
+      row = r.data || null; error = r.error || null;
+    } catch(e) { error = e; }
     if (error || !row){
+      spBootDone();
       document.body.innerHTML = `<div style="color:#fff;background:#0b0b0d;min-height:100vh;display:flex;align-items:center;justify-content:center;font-family:Inter Tight,sans-serif;text-align:center;padding:24px"><div><h1 style="font-family:Fraunces,serif;font-weight:500;font-size:32px;margin-bottom:8px">Proposal not found</h1><p style="opacity:.6">This link is invalid or has been revoked.</p></div></div>`;
       return;
     }
     SP.proposalId = row.id;
     loadFromObject(row.payload || {});
     document.body.classList.add('client-view');
-    renderSite(); attachReveal(); attachHeroParallax(); setupScrollProg();
+    try{ const _co = (row.payload && row.payload.company || '').trim(); document.title = (_co ? 'Proposal for ' + _co : 'Proposal') + ' · Stepstones Solutions'; }catch(_){}
+    renderSite(); spBootDone(); attachReveal(); attachHeroParallax(); setupScrollProg();
     // Track the view, unless this is staff or a preview (see spTrackAllowed)
     let tracked = false; try { tracked = await spTrackStart(); } catch(e) {}
     if (tracked) try {
