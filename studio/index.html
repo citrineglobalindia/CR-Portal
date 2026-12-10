@@ -5477,6 +5477,13 @@ body.client-view .site .req-card:hover .req-foot .arrow{transform:translateX(5px
   .dlv-modal .svc-step>div:last-child{padding:12px 13px}
   .dlv-modal .svc-step p{font-size:14px}
 }
+
+/* ===== Headings: never clip italic or tall letters =====
+   Each word sits in a small mask for the reveal animation. Italic letters lean past the
+   right edge of their box, so the mask gets extra room (cancelled by a matching negative margin). */
+.site .word-reveal{padding:.08em .2em .2em .03em;margin:-.08em -.2em -.2em -.03em}
+.site .italic-display{padding-right:.08em}
+.site .h-1,.site .hero-title{overflow:visible}
 </style>
 </head>
 <body>
