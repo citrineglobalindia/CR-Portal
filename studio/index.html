@@ -5325,7 +5325,9 @@ body:not(.client-view) #previewPane .site section .eyebrow,
 body:not(.client-view) #previewPane .site section .tc-eyebrow,
 body:not(.client-view) #previewPane .site section .h-1,
 body:not(.client-view) #previewPane .site section .lede,
-body:not(.client-view) #previewPane .site .hero-eyebrow{cursor:pointer}
+body:not(.client-view) #previewPane .site .hero-eyebrow,
+body:not(.client-view) #previewPane .site .est-badge{cursor:pointer}
+body:not(.client-view) #previewPane .site .est-badge:hover{outline:1.5px dashed color-mix(in srgb,var(--acc,#c9962c) 75%,transparent);outline-offset:6px}
 body:not(.client-view) #previewPane .site section .eyebrow:hover,
 body:not(.client-view) #previewPane .site section .tc-eyebrow:hover,
 body:not(.client-view) #previewPane .site section .h-1:hover,
@@ -5595,6 +5597,7 @@ body:not(.client-view) #previewPane .site .hero-eyebrow:hover{outline:1.5px dash
             <div class="field"><label>Small label (above the heading)</label><input type="text" id="est_eyebrow" placeholder="Projected Results" oninput="estText('eyebrow',this.value)"></div>
             <div class="field"><label>Heading</label><input type="text" id="est_heading" placeholder="What you can [expect.]" oninput="estText('heading',this.value)">
               <div class="se-tip"><strong>Tip:</strong> wrap a phrase in <code>[brackets]</code> to make it <i style="color:var(--gold-deep)">italic + accent-coloured</i>.</div></div>
+            <div class="field" style="margin-top:10px"><label>Badge text (the pill under the heading)</label><input type="text" id="est_badge" placeholder="Automatic: follows Campaign months, e.g. 90-Day Projection" oninput="estText('badge',this.value)"></div>
             <div class="field" style="margin-top:10px"><label>Text under the heading</label><textarea id="est_lede" rows="2" placeholder="Leave empty for the automatic forecast line." oninput="estText('lede',this.value)"></textarea></div>
           </div>
           <div class="field"><label>Show this section</label><select id="est_show" onchange="estSet('show',this.value)"><option value="auto">Auto &mdash; when a lead-gen service is selected</option><option value="on">Always show</option><option value="off">Hidden</option></select></div>
@@ -6129,7 +6132,7 @@ function jumpToItem(key, idx){
 }
 function estSet(k,v){ state.est=state.est||{}; if(k==='show'){ state.est.show=v; } else { var n=parseFloat(v); state.est[k]=isNaN(n)?0:n; } render(); }
 function estText(k,v){ state.est=state.est||{}; state.est[k]=v; render(); }
-function fillEst(){ var e=state.est||{}; ['eyebrow','heading','lede'].forEach(function(k){ var t=document.getElementById('est_'+k); if(t) t.value=e[k]||''; }); ['budget','cpl','l2c','c2w','deal','months'].forEach(function(k){ var el=document.getElementById('est_'+k); if(el && e[k]!=null) el.value=e[k]; }); var sh=document.getElementById('est_show'); if(sh)sh.value=e.show||'auto'; }
+function fillEst(){ var e=state.est||{}; ['eyebrow','heading','lede','badge'].forEach(function(k){ var t=document.getElementById('est_'+k); if(t) t.value=e[k]||''; }); ['budget','cpl','l2c','c2w','deal','months'].forEach(function(k){ var el=document.getElementById('est_'+k); if(el && e[k]!=null) el.value=e[k]; }); var sh=document.getElementById('est_show'); if(sh)sh.value=e.show||'auto'; }
 function openEditorFor(id){
   if(!id) return;
   var det=null;
@@ -6162,7 +6165,7 @@ function secJumpEl(el){
 }
 function secJumpField(id, kind){
   if(id==='hero') return kind==='greeting' ? secJumpEl(document.getElementById('f_greeting')) : false;
-  if(id==='estimations') return secJumpEl(document.getElementById({eyebrow:'est_eyebrow',heading:'est_heading',desc:'est_lede'}[kind]||'-'));
+  if(id==='estimations') return secJumpEl(document.getElementById({eyebrow:'est_eyebrow',heading:'est_heading',desc:'est_lede',badge:'est_badge'}[kind]||'-'));
   var m=document.querySelector('[data-section-mount="'+id+'"]');
   return secJumpEl(m ? m.querySelector('[data-sec-field="'+kind+'"]') : null);
 }
@@ -6178,7 +6181,7 @@ function bindEditJump(){
     var id = sec.id || (sec.classList.contains('footer-hero')?'cta':'');
     if(!id) return;
     var t=e.target;
-    var kind = t.closest('.hero-eyebrow') ? 'greeting' : t.closest('.eyebrow, .tc-eyebrow') ? 'eyebrow' : t.closest('.h-1') ? 'heading' : t.closest('.lede') ? 'desc' : t.closest('.discover-rich') ? 'rich' : '';
+    var kind = t.closest('.hero-eyebrow') ? 'greeting' : t.closest('.est-badge') ? 'badge' : t.closest('.eyebrow, .tc-eyebrow') ? 'eyebrow' : t.closest('.h-1') ? 'heading' : t.closest('.lede') ? 'desc' : t.closest('.discover-rich') ? 'rich' : '';
     if(kind && secJumpField(id, kind)) return;
     openEditorFor(id);
   });
@@ -9592,7 +9595,7 @@ function renderSite(){
         +'<div class="sec-inner">'
         +'<div class="est-head"><div><div class="reveal"><span class="eyebrow">'+esc((d.est||{}).eyebrow||'Projected Results')+'</span></div>'
         +'<h2 class="h-1 reveal reveal-d-1">'+((d.est||{}).heading?renderSectionHeading({heading:(d.est||{}).heading}):'What you can <i class="italic-display">expect.</i>')+'</h2></div>'
-        +'<span class="est-badge reveal">'+days+'-Day Projection</span></div>'
+        +'<span class="est-badge reveal">'+esc((d.est||{}).badge||(days+'-Day Projection'))+'</span></div>'
         +'<p class="lede reveal reveal-d-2" style="margin-top:14px;max-width:720px">'+((d.est||{}).lede?esc((d.est||{}).lede):('A '+days+'-day lead generation forecast'+(d.industry?(' for '+esc(d.industry).toLowerCase()+' companies'):' for your business')+'.'))+'</p>'
         +'<div class="est-stats reveal reveal-d-2">'
         + stats.map(function(c){return '<div class="es-card"><div class="es-ico" style="background:color-mix(in srgb,'+c[1]+' 14%,#fff);color:'+c[1]+'">'+c[0]+'</div><div><div class="es-l">'+c[2]+'</div><div class="es-v">'+c[3]+'</div></div></div>';}).join('')
