@@ -8087,7 +8087,7 @@ function loadFromObject(d){
       : (lines.length ? lines.map(termsFromLine) : termsClone()); })();
   state.work = swNorm(d.work);
   state.deliverables = (Array.isArray(d.deliverables)&&d.deliverables.length)
-    ? d.deliverables.map(g=>({cat:decodeHtml(g.cat), color:g.color||'#d6246a', items:(g.items||[]).map(it=>({e:it.e||'\u2022', t:decodeHtml(it.t), d:decodeHtml(it.d)}))}))
+    ? d.deliverables.map(g=>({cat:decodeHtml(g.cat), color:g.color||'#d6246a', items:(g.items||[]).map(it=>{ const o={e:it.e||'\u2022', t:decodeHtml(it.t), d:decodeHtml(it.d)}; if(it.m) o.m=String(it.m); return o; })}))
     : JSON.parse(JSON.stringify(DELIVERABLES));
   renderItemLists();
 }
