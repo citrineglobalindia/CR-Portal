@@ -5507,6 +5507,11 @@ body.client-view .site .req-card:hover .req-foot .arrow{transform:translateX(5px
 
 body:not(.client-view) #previewPane .site .accept-card{cursor:pointer}
 body:not(.client-view) #previewPane .site .accept-card:hover{outline:1.5px dashed color-mix(in srgb,var(--acc,#c9962c) 75%,transparent);outline-offset:4px}
+
+/* Validity card: label on top, everything centred */
+.site .accept-card{flex-direction:column !important;align-items:center !important;justify-content:center !important;text-align:center !important;gap:8px !important}
+.site .accept-card .acc-tag{margin:0 auto !important}
+.site .accept-card > span{text-align:center !important}
 </style>
 </head>
 <body>
