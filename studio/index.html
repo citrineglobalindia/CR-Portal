@@ -6045,7 +6045,7 @@ const COMMON = {
   payment:'• 40% advance — to begin discovery &amp; design\n• 30% on design sign-off\n• 20% on development handover\n• 10% on go-live\nPayments via bank transfer / UPI to Stepstones India.',
   years:'8+', projects:'240+', clients:'120+',
   sender:'Sadhan', role:'Founder &amp; CEO',
-  semail:'hello@stepstones.in', sphone:'+91 90000 00000',
+  semail:'Sales@stepstones.in', sphone:'+91 77958 78999',
   ctaH:'Ready to begin a remarkable journey?',
   ctaSub:'Say the word and we\'ll kick off this week. We\'re excited about what we can build together.',
   greeting:'A Proposal Crafted Exclusively For',
@@ -7667,7 +7667,8 @@ function loadFromObject(d){
   setVal('f_quote',decodeHtml(d.quote)); setVal('f_quoteAuthor',decodeHtml(d.quoteAuthor)); setVal('f_quoteRole',decodeHtml(d.quoteRole));
   setVal('f_ctaH',decodeHtml(d.ctaH)); setVal('f_ctaSub',decodeHtml(d.ctaSub));
   setVal('f_sender',decodeHtml(d.sender)); setVal('f_role',decodeHtml(d.role));
-  setVal('f_semail',d.semail); setVal('f_sphone',d.sphone);
+  setVal('f_semail',(!d.semail || /^hello@stepstones\.in$/i.test(String(d.semail).trim())) ? 'Sales@stepstones.in' : d.semail);
+  setVal('f_sphone',(!d.sphone || String(d.sphone).replace(/\D/g,'')==='919000000000') ? '+91 77958 78999' : d.sphone);
   // Sections — merge incoming with defaults so every section is always present
   if (Array.isArray(d.sections) && d.sections.length){
     const def = makeDefaultSections();
@@ -9482,13 +9483,13 @@ function renderSite(){
               <div class="d">Review the terms, add your e-signature, and accept. We'll receive the signed acceptance instantly and kick off this week.</div>
               <div class="arrow">Accept Proposal →</div>
             </button>
-            <a class="cta-card" href="mailto:${esc(d.semail||'hello@stepstones.in')}?subject=${encodeURIComponent('Schedule a call — '+(d.title||'')+' Proposal — '+(d.pno||''))}&body=${encodeURIComponent('Hi '+(d.sender||'Sadhan')+',\n\nWe\'d like to schedule a call to discuss the proposal. Please share a few time slots.\n\nThanks,\n'+(d.contact||''))}">
+            <a class="cta-card" href="mailto:${esc(d.semail||'Sales@stepstones.in')}?subject=${encodeURIComponent('Schedule a call — '+(d.title||'')+' Proposal — '+(d.pno||''))}&body=${encodeURIComponent('Hi '+(d.sender||'Sadhan')+',\n\nWe\'d like to schedule a call to discuss the proposal. Please share a few time slots.\n\nThanks,\n'+(d.contact||''))}">
               <div class="ix">02 · Discuss</div>
               <div class="t">Schedule a Call With Us</div>
               <div class="d">Want to talk it through first? Send us a quick note and we'll set up a 30-minute call this week.</div>
               <div class="arrow">Send a Calendar Request →</div>
             </a>
-            <a class="cta-card" href="mailto:${esc(d.semail||'hello@stepstones.in')}?subject=${encodeURIComponent('Questions on — '+(d.title||'')+' Proposal — '+(d.pno||''))}&body=${encodeURIComponent('Hi '+(d.sender||'Sadhan')+',\n\nA few questions about the proposal:\n\n1.\n2.\n3.\n\nThanks,\n'+(d.contact||''))}">
+            <a class="cta-card" href="mailto:${esc(d.semail||'Sales@stepstones.in')}?subject=${encodeURIComponent('Questions on — '+(d.title||'')+' Proposal — '+(d.pno||''))}&body=${encodeURIComponent('Hi '+(d.sender||'Sadhan')+',\n\nA few questions about the proposal:\n\n1.\n2.\n3.\n\nThanks,\n'+(d.contact||''))}">
               <div class="ix">03 · Ask</div>
               <div class="t">Send Us Your Questions</div>
               <div class="d">Have specific questions on scope, timeline, or pricing? Email us — we typically reply the same day.</div>
@@ -9541,7 +9542,7 @@ function renderSite(){
               <p class="fa-tag">A bespoke design, engineering &amp; growth partner — crafting digital experiences that earn back what they cost.</p>
               <div class="fa-social">
                 <a class="fa-s" href="${d.clientWeb?((d.clientWeb.indexOf('http')===0?'':'https://')+esc(d.clientWeb)):'#'}" title="Website" target="_blank"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18 15 15 0 0 1 0-18z"/></svg></a>
-                <a class="fa-s" href="mailto:${esc(d.semail||'hello@stepstones.in')}" title="Email"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></a>
+                <a class="fa-s" href="mailto:${esc(d.semail||'Sales@stepstones.in')}" title="Email"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></a>
                 ${d.sphone?`<a class="fa-s" href="tel:${esc((d.sphone||'').replace(/[^0-9+]/g,''))}" title="Call"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3 19.5 19.5 0 0 1-6-6 19.8 19.8 0 0 1-3-8.6A2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.3 1.8.6 2.6a2 2 0 0 1-.5 2.1L8 9.5a16 16 0 0 0 6 6l1.1-1.1a2 2 0 0 1 2.1-.5c.8.3 1.7.5 2.6.6a2 2 0 0 1 1.7 2z"/></svg></a>`:''}
                 ${d.sphone?`<a class="fa-s" href="https://wa.me/${esc((d.sphone||'').replace(/[^0-9]/g,''))}" title="WhatsApp" target="_blank"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.6A8.5 8.5 0 1 1 21 11.5z"/></svg></a>`:''}
               </div>
@@ -9551,9 +9552,8 @@ function renderSite(){
               <div class="fa-card-h">Let&rsquo;s build something <i>remarkable.</i></div>
               <a class="fa-cta" href="#cta">Accept this proposal <span>&rarr;</span></a>
               <div class="fa-rows">
-                <div class="fa-row"><span class="k">Email</span><a href="mailto:${esc(d.semail||'hello@stepstones.in')}">${esc(d.semail||'hello@stepstones.in')}</a></div>
+                <div class="fa-row"><span class="k">Email</span><a href="mailto:${esc(d.semail||'Sales@stepstones.in')}">${esc(d.semail||'Sales@stepstones.in')}</a></div>
                 ${d.sphone?`<div class="fa-row"><span class="k">Phone</span><a href="tel:${esc((d.sphone||'').replace(/[^0-9+]/g,''))}">${esc(d.sphone)}</a></div>`:''}
-                <div class="fa-row"><span class="k">Prepared by</span><a>${esc(d.sender||'Sadhan')}${d.role?' &middot; '+esc(d.role):''}</a></div>
               </div>
             </div>
           </div>
@@ -9920,7 +9920,7 @@ Looking forward to kickoff.`;
 
   const subj = encodeURIComponent(`Proposal Accepted — ${d.title||''} — ${d.pno||''}`);
   const body = encodeURIComponent(msg);
-  const to = d.semail || 'hello@stepstones.in';
+  const to = d.semail || 'Sales@stepstones.in';
   document.getElementById('doneEm').href = `mailto:${to}?subject=${subj}&body=${body}`;
 }
 
