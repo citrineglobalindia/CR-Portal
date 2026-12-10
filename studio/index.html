@@ -5403,6 +5403,30 @@ html.dlv-open{overflow:hidden}
 .dlv-ed-m{min-height:74px}
 .dlv-ed-prev{align-self:flex-start;border:1px solid #e2e2e8;background:#fff;border-radius:8px;padding:5px 10px;font-family:'Inter Tight',sans-serif;font-size:11.5px;font-weight:700;color:#4a4a55;cursor:pointer}
 .dlv-ed-prev:hover{border-color:var(--gc);color:var(--gc)}
+
+/* ===== Investment: single-amount pricing ===== */
+.site .inv-mode{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px;padding:8px 10px;border:1px dashed rgba(255,214,190,.28);border-radius:10px}
+.site .inv-mode>span{font-size:12.5px;color:#cbbfb7;letter-spacing:.04em;text-transform:uppercase;font-weight:700}
+.site .inv-mode .inv-toggle{min-width:260px}
+.site .inv-thead.is-single,.site .inv-row.is-single{grid-template-columns:minmax(0,1fr) auto 26px}
+.site .inv-thead.is-single.is-view,.site .inv-row.is-single.is-view{grid-template-columns:minmax(0,1fr) auto}
+.site .inv-incl{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:#f9b794;border:1px solid rgba(249,183,148,.4);background:rgba(249,183,148,.08);border-radius:999px;padding:5px 12px;white-space:nowrap}
+.site .inv-incl::before{content:"\2713";font-size:11px}
+.site .inv-pack{display:grid;grid-template-columns:minmax(0,1fr) 116px 150px;gap:12px;align-items:center;margin-top:14px;padding:14px 14px;border-radius:12px;background:linear-gradient(135deg,rgba(249,183,148,.16),rgba(249,183,148,.05));border:1px solid rgba(249,183,148,.45)}
+.site .inv-pack .inv-pack-l{font-size:17px;font-weight:700;color:#fff}
+.site .inv-pack input.inv-pack-l{margin-left:0}
+.site .inv-pack .inv-cost{font-size:18px;font-weight:800;height:42px}
+.site .inv-pack.is-view .inv-cost{color:#f9b794;font-size:21px;text-align:right;background:none;border:none;padding:0;height:auto}
+.site .inv-add-grid.is-single{grid-template-columns:minmax(0,.82fr) minmax(0,1fr)}
+@media (max-width:760px){
+  .site .inv-mode{flex-direction:column;align-items:stretch;gap:8px}
+  .site .inv-mode .inv-toggle{min-width:0}
+  .site .inv-pack{grid-template-columns:minmax(0,1fr) auto;row-gap:8px}
+  .site .inv-pack .inv-pack-l{grid-column:1 / -1}
+  .site .inv-pack.is-view .inv-cost{font-size:19px}
+  .site .inv-incl{font-size:11.5px;padding:4px 9px}
+  .site .inv-add-grid.is-single{grid-template-columns:1fr}
+}
 </style>
 </head>
 <body>
@@ -5686,6 +5710,17 @@ html.dlv-open{overflow:hidden}
             </div>
             <div class="field"><label>Tax %</label><input type="number" id="f_tax" value="18" min="0" max="100" oninput="render()"></div>
             <div class="field"><label>Discount %</label><input type="number" id="f_discount" value="0" min="0" max="100" oninput="render()"></div>
+          </div>
+          <div class="field"><label>Pricing style</label>
+            <select id="inv_mode_sel" onchange="invMode(this.value)"><option value="items">A fee for each line item</option><option value="single">Single amount for everything</option></select></div>
+          <div id="invSingleBox" class="se-mount-block" style="display:none">
+            <div class="se-mount-title">Single amount</div>
+            <div class="field"><label>Label</label><input type="text" id="inv_s_label" placeholder="Total package fee" oninput="invPackQuiet('label',this.value)"></div>
+            <div class="row">
+              <div class="field"><label>Billing</label><select id="inv_s_bill" onchange="invPack('bill',this.value)"><option value="once">One-time</option><option value="monthly">Monthly</option></select></div>
+              <div class="field"><label>Amount</label><input type="text" inputmode="numeric" id="inv_s_amt" placeholder="Enter amount" oninput="invPackQuiet('amt',this.value)"></div>
+            </div>
+            <div class="se-tip">The line items below are shown to the client as <strong>Included</strong>, without individual fees. Their fees are kept, so you can switch back any time.</div>
           </div>
           <div style="font-size:11px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.06em;margin:6px 0 8px">Investment line items</div>
           <div class="item-list" id="priceList"></div>
@@ -8080,6 +8115,7 @@ function loadFromObject(d){
   state.timeline = (d.timeline||[]).map(x=>({n:decodeHtml(x.n), d:decodeHtml(x.d), dur:decodeHtml(x.dur), img:x.img||'', feats:(x.feats||[]).map(ftr=>({ico:ftr.ico||'i-spark', t:decodeHtml(ftr.t)}))}));
   state.prices = (d.prices||[]).map(x=>({d:decodeHtml(x.d), a:x.a, bill:x.bill==='monthly'?'monthly':'once', note:decodeHtml(x.note||'')}));
   setVal('f_gstMode', d.gstMode==='inclusive'?'inclusive':'exclusive');
+  state.pricing = Object.assign({mode:'items',amt:0,bill:'once',label:'Total package fee'}, (d.pricing && typeof d.pricing==='object') ? d.pricing : {});
   setVal('f_payHead', d.payHead!=null ? decodeHtml(d.payHead) : (d.payment ? '' : '100% advance payment'));
   (function(){ var lines=String(decodeHtml(d.terms||'')).split('\n').map(function(x){return x.trim();}).filter(Boolean);
     state.termsList = (Array.isArray(d.termsList)&&d.termsList.length)
@@ -8310,6 +8346,7 @@ function gatherData(){
     prices:state.prices,
     currency:getVal('f_currency'), tax:parseFloat(getVal('f_tax'))||0, discount:parseFloat(getVal('f_discount'))||0,
     payment:getVal('f_payment'), payHead:getVal('f_payHead'), gstMode:getVal('f_gstMode')||'exclusive',
+    pricing: invPricing(),
     years:getVal('f_years'), projects:getVal('f_projects'), clients:getVal('f_clients'),
     quote:getVal('f_quote'), quoteAuthor:getVal('f_quoteAuthor'), quoteRole:getVal('f_quoteRole'),
     ctaH:getVal('f_ctaH'), ctaSub:getVal('f_ctaSub'),
@@ -8330,13 +8367,15 @@ function computeTotals(d){
   const prices = d.prices||[]; const tax = Number(d.tax)||0; const disc = Number(d.discount)||0;
   const incl = d.gstMode==='inclusive';
   const sum = f => prices.filter(f).reduce((x,p)=>x+(Number(p.a)||0),0);
-  const subtotal = sum(p=>p.bill!=='monthly');
-  const monthly = sum(p=>p.bill==='monthly');
+  // Single-amount pricing: one fee for everything, line items are listed as "Included"
+  const P = d.pricing||{}; const single = P.mode==='single'; const sAmt = Number(P.amt)||0; const sM = P.bill==='monthly';
+  const subtotal = single ? (sM?0:sAmt) : sum(p=>p.bill!=='monthly');
+  const monthly = single ? (sM?sAmt:0) : sum(p=>p.bill==='monthly');
   const discAmt = subtotal*(disc/100);
   const net = subtotal-discAmt;
   const split = v => incl ? {base:v/(1+tax/100), total:v} : {base:v, total:v*(1+tax/100)};
   const o = split(net), m = split(monthly);
-  return {subtotal, discAmt, taxable:o.base, taxAmt:o.total-o.base, grand:o.total, monthly, mBase:m.base, mTotal:m.total, incl, tax};
+  return {subtotal, discAmt, taxable:o.base, taxAmt:o.total-o.base, grand:o.total, monthly, mBase:m.base, mTotal:m.total, incl, tax, single, sM: single && sM};
 }
 function invTouch(){ renderItemLists(); render(true); try{ if(typeof SP!=='undefined' && (SP.mode==='db-editor'||SP.mode==='db-new') && typeof spMarkDirty==='function') spMarkDirty(); }catch(_){} }
 function invNum(v){ return parseFloat(String(v==null?'':v).replace(/[^0-9.]/g,''))||0; }
@@ -8349,11 +8388,33 @@ function invAdd(){
   invTouch();
 }
 function invGst(mode){ setVal('f_gstMode',mode); invTouch(); }
+function invPricing(){ if(!state.pricing) state.pricing={mode:'items',amt:0,bill:'once',label:'Total package fee'}; return state.pricing; }
+function invMode(m){
+  var P=invPricing(); P.mode=(m==='single'?'single':'items');
+  if(P.mode==='single' && !(Number(P.amt)>0)){            // start from the current total so nothing has to be retyped
+    var once=0, mon=0; (state.prices||[]).forEach(function(x){ var a=Number(x.a)||0; if(x.bill==='monthly') mon+=a; else once+=a; });
+    if(once>0){ P.amt=once; P.bill='once'; } else if(mon>0){ P.amt=mon; P.bill='monthly'; }
+  }
+  invTouch();
+}
+function invPackSet(k,v){ var P=invPricing(); if(k==='amt') P.amt=invNum(v); else if(k==='bill') P.bill=(v==='monthly'?'monthly':'once'); else P[k]=v; }
+function invPack(k,v){ invPackSet(k,v); invTouch(); }
+function invPackQuiet(k,v){ invPackSet(k,v); render(true); try{ if(typeof spMarkDirty==='function' && typeof SP!=='undefined' && (SP.mode==='db-editor'||SP.mode==='db-new')) spMarkDirty(); }catch(_){} }
+function invSyncLeft(){
+  var P=invPricing(), single=P.mode==='single', a=document.activeElement;
+  var sel=document.getElementById('inv_mode_sel'); if(sel && sel!==a) sel.value=single?'single':'items';
+  var box=document.getElementById('invSingleBox'); if(box) box.style.display=single?'':'none';
+  var l=document.getElementById('inv_s_label'); if(l && l!==a) l.value=P.label||'';
+  var b=document.getElementById('inv_s_bill'); if(b && b!==a) b.value=P.bill==='monthly'?'monthly':'once';
+  var m=document.getElementById('inv_s_amt'); if(m && m!==a) m.value=(Number(P.amt)||0)>0?(Number(P.amt)).toLocaleString('en-IN',{maximumFractionDigits:0}):'';
+}
+function invHeadline(d,t){ return (t.grand>0 || !(t.monthly>0)) ? fmtMoney(d.currency, t.grand) : (fmtMoney(d.currency, Math.round(t.mTotal))+' / month'); }
 function invPay(id,v){ var e=document.getElementById(id); if(e) e.value=v; invTouch(); }
 
 /* ===================== RENDER ===================== */
 function render(skipItems){
   try{ syncBoundDescs(); }catch(_){}
+  try{ invSyncLeft(); }catch(_){}
   if(!skipItems) renderItemLists();
   renderSite();
 }
@@ -9364,7 +9425,7 @@ function renderThemeDecoration(theme){
 function renderSite(){
   const d = gatherData();
   const t = computeTotals(d);
-  document.getElementById('grandTotalLive').textContent = fmtMoney(d.currency, t.grand);
+  document.getElementById('grandTotalLive').textContent = invHeadline(d, t);
   document.documentElement.style.setProperty('--client-accent', d.color);
 
   // build title with italic accent highlight
@@ -9727,8 +9788,19 @@ function renderSite(){
             const mny = n => cur + num(n);
             const incl = t.incl;
             const billOpt = b => `<option value="once" ${b!=='monthly'?'selected':''}>One-time</option><option value="monthly" ${b==='monthly'?'selected':''}>Monthly</option>`;
+            const P = d.pricing||{}; const single = P.mode==='single'; const sM = single && P.bill==='monthly';
             const rows = (d.prices||[]).map((p,i)=>{
               const m = p.bill==='monthly';
+              if(single) return ed ? `
+                <div class="inv-row is-single">
+                  <div class="inv-name"><input class="inv-ghost" value="${esc(p.d)}" placeholder="Item name" onchange="invSet(${i},'d',this.value)">${p.note?`<input class="inv-ghost inv-note" value="${esc(p.note)}" onchange="invSet(${i},'note',this.value)">`:''}</div>
+                  <span class="inv-incl">Included</span>
+                  <button type="button" class="inv-x" title="Remove" onclick="invDel(${i})">&times;</button>
+                </div>` : `
+                <div class="inv-row is-view is-single">
+                  <div class="inv-name"><span class="inv-nm">${esc(p.d)}</span>${p.note?`<span class="inv-note">${esc(p.note)}</span>`:''}</div>
+                  <span class="inv-incl">Included</span>
+                </div>`;
               if(ed) return `
                 <div class="inv-row${m?' is-m':''}">
                   <div class="inv-name"><input class="inv-ghost" value="${esc(p.d)}" placeholder="Item name" onchange="invSet(${i},'d',this.value)">${p.note?`<input class="inv-ghost inv-note" value="${esc(p.note)}" onchange="invSet(${i},'note',this.value)">`:''}</div>
@@ -9743,7 +9815,30 @@ function renderSite(){
                   <span class="inv-cost is-static">${(Number(p.a)||0)>0?num(p.a):'To be confirmed'}</span>
                 </div>`;
             }).join('');
-            const addForm = ed ? `
+            const packRow = !single ? '' : (ed ? `
+                <div class="inv-pack">
+                  <input class="inv-ghost inv-pack-l" value="${esc(P.label||'')}" placeholder="Total package fee" onchange="invPack('label',this.value)">
+                  <select class="inv-sel${sM?' is-m':''}" onchange="invPack('bill',this.value)">${billOpt(P.bill)}</select>
+                  <input class="inv-cost" inputmode="numeric" value="${(Number(P.amt)||0)>0?num(P.amt):''}" placeholder="Enter amount" onchange="invPack('amt',this.value)">
+                </div>` : `
+                <div class="inv-pack is-view">
+                  <span class="inv-pack-l">${esc(P.label||'Total package fee')}</span>
+                  <span class="inv-sel is-static${sM?' is-m':''}">${sM?'Monthly':'One-time'}</span>
+                  <span class="inv-cost is-static">${(Number(P.amt)||0)>0?num(P.amt):'To be confirmed'}</span>
+                </div>`);
+            const modeBar = ed ? `
+                <div class="inv-mode"><span>Pricing</span><div class="inv-toggle">
+                  <button type="button" class="${single?'':'on'}" onclick="invMode('items')">Fee per item</button>
+                  <button type="button" class="${single?'on':''}" onclick="invMode('single')">Single amount</button>
+                </div></div>` : '';
+            const addForm = !ed ? '' : single ? `
+              <div class="inv-add">
+                <div class="inv-add-grid is-single">
+                  <label><span>Item name</span><input id="inv_new_name" class="inv-field"></label>
+                  <label><span>Description</span><input id="inv_new_desc" class="inv-field"></label>
+                </div>
+                <button type="button" class="inv-addbtn" onclick="invAdd()">+ Add line item</button>
+              </div>` : `
               <div class="inv-add">
                 <div class="inv-add-grid">
                   <label><span>Item name</span><input id="inv_new_name" class="inv-field"></label>
@@ -9752,14 +9847,18 @@ function renderSite(){
                   <label><span>Cost (${esc(cur)})</span><input id="inv_new_cost" class="inv-field" inputmode="numeric" style="text-align:right"></label>
                 </div>
                 <button type="button" class="inv-addbtn" onclick="invAdd()">+ Add line item</button>
-              </div>` : '';
+              </div>`;
             const payLines = esc(d.payment||'').split(/\n/).filter(x=>x.trim()).map(x=>`<div>${x}</div>`).join('');
             return `
             <div class="inv-grid">
               <div class="inv-card inv-lines">
-                <div class="inv-h">Line items</div>
-                <div class="inv-thead${ed?'':' is-view'}"><span>Item &amp; description</span><span>Billing</span><span>Cost (${esc(cur)})</span>${ed?'<span></span>':''}</div>
+                <div class="inv-h">${single?'What’s included':'Line items'}</div>
+                ${modeBar}
+                ${single
+                  ? `<div class="inv-thead is-single${ed?'':' is-view'}"><span>Item &amp; description</span><span></span>${ed?'<span></span>':''}</div>`
+                  : `<div class="inv-thead${ed?'':' is-view'}"><span>Item &amp; description</span><span>Billing</span><span>Cost (${esc(cur)})</span>${ed?'<span></span>':''}</div>`}
                 ${rows || '<div class="inv-empty">No line items yet.</div>'}
+                ${packRow}
                 ${addForm}
               </div>
               <div class="inv-side">
@@ -9771,14 +9870,20 @@ function renderSite(){
                   </div>
                   <div class="inv-hint">${incl?`Entered costs already include ${t.tax}% GST.`:`${t.tax}% GST is added to entered costs.`}</div>
                 </div>
-                <div class="inv-card inv-sum">
+                ${sM ? `<div class="inv-card inv-sum">
+                  <div class="inv-h">Monthly charges</div>
+                  <div class="inv-sr"><span>Before GST</span><b>${mny(Math.round(t.mBase))}</b></div>
+                  <div class="inv-sr"><span>GST (${t.tax}%)</span><b>${mny(Math.round(t.mTotal-t.mBase))}</b></div>
+                  <div class="inv-sr inv-total"><span>Monthly total</span><b>${t.monthly>0?mny(Math.round(t.mTotal))+'<i> / month</i>':(ed?'Amount to be entered':'To be confirmed')}</b></div>
+                </div>` : `                <div class="inv-card inv-sum">
                   <div class="inv-h">One-time charges</div>
                   ${t.discAmt>0?`<div class="inv-sr"><span>Subtotal</span><b>${mny(t.subtotal)}</b></div><div class="inv-sr"><span>Discount (${d.discount}%)</span><b>- ${mny(t.discAmt)}</b></div>`:''}
                   <div class="inv-sr"><span>Before GST</span><b>${mny(Math.round(t.taxable))}</b></div>
                   <div class="inv-sr"><span>GST (${t.tax}%)</span><b>${mny(Math.round(t.taxAmt))}</b></div>
                   <div class="inv-sr inv-total"><span>One-time total</span><b>${mny(Math.round(t.grand))}</b></div>
-                  <div class="inv-sr inv-monthly"><span>Monthly charges</span>${t.monthly>0?`<b>${mny(Math.round(t.mTotal))}<i> / month${incl?'':' incl. GST'}</i></b>`:`<em>${ed?'Fee to be entered':'To be confirmed'}</em>`}</div>
-                </div>
+                  ${single?'':`<div class="inv-sr inv-monthly"><span>Monthly charges</span>${t.monthly>0?`<b>${mny(Math.round(t.mTotal))}<i> / month${incl?'':' incl. GST'}</i></b>`:`<em>${ed?'Fee to be entered':'To be confirmed'}</em>`}</div>`}
+                </div>`}
+
                 <div class="inv-card inv-pay">
                   <div class="inv-h">Payment terms</div>
                   ${ed
@@ -10451,7 +10556,7 @@ function buildReview(){
     <div class="row"><span class="k">Project</span><span class="v">${esc(d.title||'—')}</span></div>
     <div class="row"><span class="k">Proposal</span><span class="v">${esc(d.pno||'—')}</span></div>
     <div class="row"><span class="k">Signing</span><span class="v">${esc(name)}${role?` · ${esc(role)}`:''}</span></div>
-    <div class="row total"><span class="k">Total Investment</span><span class="v">${fmtMoney(d.currency, totals.grand)}</span></div>
+    <div class="row total"><span class="k">Total Investment</span><span class="v">${invHeadline(d, totals)}</span></div>
   `;
   document.getElementById('reviewSignature').innerHTML = renderSignaturePreview();
 }
@@ -10485,7 +10590,7 @@ I'd like to formally accept the proposal:
 Company: ${d.company||''}
 Project: ${d.title||''}
 Proposal No.: ${d.pno||''}
-Total: ${fmtMoney(d.currency, totals.grand)} (incl. taxes)
+Total: ${invHeadline(d, totals)} (incl. taxes)
 
 Signed by: ${name}${role?' · '+role:''}
 Email: ${email}
@@ -10619,7 +10724,7 @@ Greetings from Stepstones!
 
 Please find our proposal — ${d.title||'Project'} — prepared exclusively for ${d.company||'your team'}.
 
-Investment: ${fmtMoney(d.currency, t.grand)} (incl. taxes)
+Investment: ${invHeadline(d, t)} (incl. taxes)
 Valid until: ${fmtDate(d.pvalid)}
 
 View the full proposal microsite here:
