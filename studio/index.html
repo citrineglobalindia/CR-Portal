@@ -6457,13 +6457,14 @@ function ptypeContent(type){
     payHead:'100% advance payment', payment:'One-time fees due before work starts.\nMonthly fees due before each billing month.', solIntro:'',
     est: Object.assign({}, state.est||{}, {show:'auto'}) };
 }
-function ptypeApply(type){
+function ptypeApply(type, quiet){
   const keepBg = {}; (state.sections||[]).forEach(sc => { keepBg[sc.id] = {bg:sc.bg, bgCustom:sc.bgCustom, gradFrom:sc.gradFrom, gradTo:sc.gradTo, gradAngle:sc.gradAngle}; });
   const c = ptypeContent(type);
   c.sections.forEach(sc => { if (keepBg[sc.id]) Object.assign(sc, keepBg[sc.id]); });
   state.ptype = c.ptype;
   loadFromObject(Object.assign(gatherData(), c));
   render();
+  if (quiet) return;   // a brand-new proposal is not saved until the user edits it
   try{ if (typeof spMarkDirty === 'function' && typeof spDbMode === 'function' && spDbMode()) spMarkDirty(); }catch(_){}
 }
 function ptypeChange(type){
@@ -11619,7 +11620,7 @@ init = async function init(){
       req:[], scope:[], sol:[], timeline:roadmapClone(), prices:[], work:{reels:[],posters:[]},
       solIntro:'', stack:'', quote:'', quoteAuthor:'', quoteRole:'',
     });
-    try{ if (new URLSearchParams(location.search).get('type') === 'website') ptypeApply('website'); }catch(e){ console.warn(e); }
+    try{ if (new URLSearchParams(location.search).get('type') === 'website') ptypeApply('website', true); }catch(e){ console.warn(e); }
     render();
     spAttachAutoSave();
     spSetStatus('draft');
