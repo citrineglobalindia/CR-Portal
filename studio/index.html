@@ -5496,6 +5496,9 @@ body.client-view .site .req-card:hover .req-foot .arrow{transform:translateX(5px
 
 /* Website proposal cover illustrations: show the whole drawing, never crop it */
 .site .hero-image-pane .vector-cycle-wrap:has(img.vector-photo) img.vector-photo.is-contain{object-fit:contain !important;object-position:center !important;background:transparent !important;padding:3% !important;box-sizing:border-box !important;mix-blend-mode:lighten}
+
+.site .inv-toggle.is-one{grid-template-columns:1fr}
+.site .inv-toggle.is-one button{cursor:default}
 </style>
 </head>
 <body>
@@ -10233,10 +10236,10 @@ function renderSite(){
               <div class="inv-side">
                 <div class="inv-card">
                   <div class="inv-h">GST treatment</div>
-                  <div class="inv-toggle">
-                    <button type="button" class="${incl?'':'on'}" ${ed?`onclick="invGst('exclusive')"`:'tabindex="-1"'}>${t.tax}% GST exclusive</button>
-                    <button type="button" class="${incl?'on':''}" ${ed?`onclick="invGst('inclusive')"`:'tabindex="-1"'}>${t.tax}% GST inclusive</button>
-                  </div>
+                  ${ed ? `<div class="inv-toggle">
+                    <button type="button" class="${incl?'':'on'}" onclick="invGst('exclusive')">${t.tax}% GST exclusive</button>
+                    <button type="button" class="${incl?'on':''}" onclick="invGst('inclusive')">${t.tax}% GST inclusive</button>
+                  </div>` : `<div class="inv-toggle is-one"><button type="button" class="on" tabindex="-1">${t.tax}% GST ${incl?'inclusive':'exclusive'}</button></div>`}
                   <div class="inv-hint">${incl?`Entered costs already include ${t.tax}% GST.`:`${t.tax}% GST is added to entered costs.`}</div>
                 </div>
                 ${sM ? `<div class="inv-card inv-sum">
