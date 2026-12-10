@@ -5339,6 +5339,14 @@ body:not(.client-view) #previewPane .site .hero-eyebrow:hover{outline:1.5px dash
 .se-more>summary::-webkit-details-marker{display:none}
 .se-more>summary::before{content:"\25B8"}
 .se-more[open]>summary::before{content:"\25BE"}
+
+/* Projected Results: centred heading on desktop/tablet (mobile keeps its own layout) */
+@media (min-width:761px){
+  .site .est-head{flex-direction:column !important;align-items:center !important;justify-content:center !important;text-align:center !important;gap:14px !important}
+  .site .est-head > div{width:100%;text-align:center !important}
+  .site .est-sec .h-1{text-align:center !important}
+  .site .est-sec .lede{text-align:center !important;margin-left:auto !important;margin-right:auto !important}
+}
 </style>
 </head>
 <body>
