@@ -6440,7 +6440,7 @@ function ptypeContent(type){
   if (type === 'website'){
     secs.forEach(sc => { if (WEB_SECTIONS[sc.id]) Object.assign(sc, WEB_SECTIONS[sc.id]); });
     return { ptype:'website', category:'Website Development', sections:secs,
-      req: WEB_SERVICE_PRESETS.filter(x => !/E-commerce/.test(x.t)).slice(0,10).map(x => ({ico:x.ico, t:x.t, d:x.d, color:''})),
+      req: WEB_SERVICE_PRESETS.filter(x => !/E-commerce/.test(x.t)).slice(0,10).map((x,i) => ({ico:x.ico, t:x.t, d:x.d, color:['#7c3aed','#c9962c','#d6246a','#0891b2','#16a34a','#ea580c','#1d4ed8','#be185d','#0f766e','#111827'][i%10]})),
       deliverables: clone(WEB_DELIVERABLES), timeline: clone(WEB_TIMELINE), termsList: clone(WEB_TERMS),
       prices: [ {d:'Website design & development', note:'Design, build, testing and launch of the agreed pages', bill:'once', a:0},
                 {d:'Content writing & page copy', note:'Copy for the agreed pages', bill:'once', a:0},
