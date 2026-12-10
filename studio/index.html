@@ -5294,6 +5294,22 @@
   .call-done-actions{flex-direction:column}
   .call-done-actions .call-btn{width:100%}
 }
+
+/* ===== autosave status + restore bar ===== */
+.sp-save-status{display:inline-flex;align-items:center;gap:7px;font-size:11.5px;opacity:1;padding:7px 12px;border-radius:99px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);color:#cfd3dc;letter-spacing:.02em;white-space:nowrap;font-weight:600}
+.sp-save-status::before{content:"";width:7px;height:7px;border-radius:50%;background:#8a8f9c;flex:0 0 7px}
+.sp-save-status[data-s="ok"]::before{background:#34d399;box-shadow:0 0 0 3px rgba(52,211,153,.18)}
+.sp-save-status[data-s="dirty"]::before{background:#fbbf24}
+.sp-save-status[data-s="saving"]::before{background:#60a5fa;animation:spSavePulse .9s ease-in-out infinite}
+.sp-save-status[data-s="err"]{color:#fecaca;border-color:rgba(248,113,113,.55);background:rgba(248,113,113,.1)}
+.sp-save-status[data-s="err"]::before{background:#f87171}
+@keyframes spSavePulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.7)}}
+.sp-restore{position:fixed;left:20px;bottom:20px;z-index:9500;display:flex;align-items:center;gap:10px;max-width:min(560px,calc(100vw - 40px));background:#11141c;color:#fff;border:1px solid rgba(251,191,36,.55);border-radius:14px;padding:13px 14px 13px 16px;box-shadow:0 18px 50px rgba(0,0,0,.45);font-family:'Manrope',system-ui,sans-serif}
+.sp-restore b{display:block;font-size:13.5px}
+.sp-restore span{display:block;font-size:12px;color:#b9bfcc;margin-top:2px;line-height:1.45}
+.sp-restore button{border:0;border-radius:9px;padding:9px 14px;font-size:12.5px;font-weight:700;cursor:pointer;background:#fbbf24;color:#1a1100;white-space:nowrap;font-family:inherit}
+.sp-restore button.ghost{background:transparent;color:#cfd3dc;border:1px solid rgba(255,255,255,.2)}
+body.client-view .sp-restore{display:none}
 </style>
 </head>
 <body>
@@ -10810,7 +10826,8 @@ init = async function init(){
     render();
     spAttachAutoSave();
     spSetStatus(row.status || 'draft');
-    spShowSaveStatus(row.updated_at ? 'Last saved ' + new Date(row.updated_at).toLocaleString() : '');
+    spShowSaveStatus(row.updated_at ? 'Saved · ' + new Date(row.updated_at).toLocaleString([], { day:'numeric', month:'short', hour:'numeric', minute:'2-digit' }) : '', 'ok');
+    spBackupOffer(row.updated_at);
     return;
   }
 
@@ -10827,7 +10844,7 @@ init = async function init(){
     render();
     spAttachAutoSave();
     spSetStatus('draft');
-    spShowSaveStatus('Unsaved draft');
+    spShowSaveStatus('New draft · saves automatically', '');
     return;
   }
 
@@ -10837,41 +10854,100 @@ init = async function init(){
 }
 
 /* ============ save flow ============ */
+// ---- Autosave engine ----
+// Detects ANY change to the proposal (typing, icon / colour picks, add, delete,
+// reorder, uploads) by comparing snapshots, then saves in the background.
+const SP_AS = { last:null, pending:null, check:null, retry:null, fails:0, again:false, attached:false, touched:false, since:0, bk:null };
+function spDbMode(){ return SP.mode === 'db-editor' || SP.mode === 'db-new'; }
+function spSnap(){ try { return JSON.stringify(gatherData()); } catch(e){ return null; } }
 function spAttachAutoSave(){
-  const form = document.querySelector('.form-pane');
-  if (!form) return;
-  form.addEventListener('input', () => spMarkDirty());
-  form.addEventListener('change', () => spMarkDirty());
+  SP_AS.last = spSnap(); SP_AS.pending = null; SP.dirty = false;
+  if (SP_AS.attached) return;
+  SP_AS.attached = true;
+  const kick = (e) => { if (e && e.isTrusted) SP_AS.touched = true; clearTimeout(SP_AS.check); SP_AS.check = setTimeout(spCheckDirty, 350); };
+  ['input','change','click','keyup','drop','paste','cut'].forEach(ev => document.addEventListener(ev, kick, true));
+  setInterval(spCheckDirty, 6000);
   window.addEventListener('beforeunload', (e) => {
-    if (SP.dirty) { e.preventDefault(); e.returnValue = ''; }
+    spCheckDirty();
+    if (SP.dirty) { spBackupWrite(); e.preventDefault(); e.returnValue = ''; }
   });
+  const flush = () => { spCheckDirty(); if (SP.dirty){ spBackupWrite(); spSaveToDB(true); } };
+  document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); });
+  window.addEventListener('pagehide', flush);
+  window.addEventListener('online', () => { if (SP.dirty){ clearTimeout(SP_AS.retry); spSaveToDB(true); } });
+  window.addEventListener('offline', () => { if (SP.dirty) spShowSaveStatus('Offline — changes kept on this device', 'err'); });
+}
+function spCheckDirty(){
+  if (!spDbMode() || !SP.sb || !SP.profile) return;
+  const s = spSnap(); if (s == null) return;
+  if (SP_AS.last == null || !SP_AS.touched){ SP_AS.last = s; return; }   // nothing edited by the user yet
+  if (s === SP_AS.last){
+    if (SP.dirty && !SP.saving){ SP.dirty = false; SP_AS.pending = null; clearTimeout(SP.saveTimer); spBackupClear(); spShowSaveStatus('All changes saved', 'ok'); }
+    return;
+  }
+  if (!SP.dirty) SP_AS.since = Date.now();
+  if (!SP.dirty || SP_AS.pending !== s){
+    SP.dirty = true; SP_AS.pending = s;
+    if (!SP.saving) spShowSaveStatus(navigator.onLine === false ? 'Offline — changes kept on this device' : 'Saving changes…', navigator.onLine === false ? 'err' : 'dirty');
+    clearTimeout(SP_AS.bk); SP_AS.bk = setTimeout(() => spBackupWrite(s), 500);
+    clearTimeout(SP.saveTimer);
+    // save shortly after the user pauses, but never wait longer than 10s while they keep editing
+    SP.saveTimer = setTimeout(() => spSaveToDB(true), (Date.now() - SP_AS.since > 10000) ? 0 : 1200);
+  }
 }
 function spMarkDirty(){
-  SP.dirty = true;
-  spShowSaveStatus('Unsaved changes');
-  clearTimeout(SP.saveTimer);
-  SP.saveTimer = setTimeout(() => spSaveToDB(true), 1500);
+  SP_AS.touched = true;
+  clearTimeout(SP_AS.check); SP_AS.check = setTimeout(spCheckDirty, 150);
 }
-function spShowSaveStatus(text){
+function spShowSaveStatus(text, state){
   let el = document.querySelector('.sp-save-status');
   if (!el){
     el = document.createElement('span');
     el.className = 'sp-save-status sp-auth-only';
+    el.title = 'This proposal saves automatically';
     const actions = document.querySelector('.topbar-actions');
     if (actions) actions.insertBefore(el, actions.firstChild);
   }
   el.textContent = text;
-  el.style.display = '';
+  el.dataset.s = state || '';
+  el.style.display = text ? '' : 'none';
 }
 
+// ---- local safety copy (covers a closed tab or lost connection before the cloud save) ----
+function spBackupKey(){ return 'sp_autosave_' + (SP.proposalId || 'new'); }
+function spBackupWrite(snap){
+  try { const d = snap || spSnap(); if (!d) return; localStorage.setItem(spBackupKey(), JSON.stringify({ at: Date.now(), id: SP.proposalId || null, data: d })); }
+  catch(e){ try { localStorage.removeItem(spBackupKey()); } catch(_){} }
+}
+function spBackupClear(){ try { localStorage.removeItem(spBackupKey()); localStorage.removeItem('sp_autosave_new'); } catch(e){} }
+function spBackupRead(){ try { return JSON.parse(localStorage.getItem(spBackupKey()) || 'null'); } catch(e){ return null; } }
+function spBackupOffer(updatedAt){
+  const b = spBackupRead(); if (!b || !b.data || !SP.proposalId) return;
+  if (b.data === SP_AS.last || (updatedAt && b.at <= new Date(updatedAt).getTime() + 1500)){ spBackupClear(); return; }
+  let bar = document.getElementById('spRestoreBar');
+  if (!bar){ bar = document.createElement('div'); bar.id = 'spRestoreBar'; bar.className = 'sp-restore'; document.body.appendChild(bar); }
+  bar.innerHTML = '<div><b>Unsaved changes found</b><span>Edits from ' + new Date(b.at).toLocaleString([], { day:'numeric', month:'short', hour:'numeric', minute:'2-digit' }) + ' on this device were not saved to the cloud.</span></div><button type="button" onclick="spBackupRestore()">Restore</button><button type="button" class="ghost" onclick="spBackupDiscard()">Discard</button>';
+}
+function spBackupRestore(){
+  const b = spBackupRead(); const bar = document.getElementById('spRestoreBar'); if (bar) bar.remove();
+  if (!b || !b.data) return;
+  try { loadFromObject(JSON.parse(b.data)); render(); } catch(e){ showToast('Could not restore those changes'); return; }
+  SP_AS.touched = true; spCheckDirty();
+  showToast('Unsaved changes restored');
+}
+function spBackupDiscard(){ const bar = document.getElementById('spRestoreBar'); if (bar) bar.remove(); spBackupClear(); }
+
 async function spSaveToDB(silent){
-  if (SP.saving) return;
-  if (SP.mode !== 'db-editor' && SP.mode !== 'db-new') return;
+  if (!spDbMode()) return;
   if (!SP.sb || !SP.profile) return;
-  SP.saving = true;
-  spShowSaveStatus('Saving…');
+  if (SP.saving){ SP_AS.again = true; return; }
+  clearTimeout(SP.saveTimer); clearTimeout(SP_AS.retry); SP_AS.retry = null;
+  SP.saving = true; SP_AS.again = false;
+  let ok = false;
+  spShowSaveStatus('Saving…', 'saving');
   try {
     const d = gatherData();
+    const snap = JSON.stringify(d);
     const row = spProposalToRow({ id: SP.proposalId }, d);
     if (SP.mode === 'db-new'){
       // INSERT
@@ -10881,21 +10957,29 @@ async function spSaveToDB(silent){
       SP.mode = 'db-editor';
       // Update URL without reload so refresh keeps us editing
       history.replaceState(null, '', './index.html?id=' + data.id);
-      spShowSaveStatus('Saved · ' + new Date().toLocaleTimeString());
     } else {
       // UPDATE
       const { error } = await SP.sb.from('sp_proposals').update(row).eq('id', SP.proposalId);
       if (error) throw error;
-      spShowSaveStatus('Saved · ' + new Date().toLocaleTimeString());
     }
-    SP.dirty = false;
+    ok = true;
+    SP_AS.last = snap; SP_AS.fails = 0;
+    SP.dirty = (spSnap() !== snap);          // edited again while this save was in flight?
+    if (!SP.dirty){ SP_AS.pending = null; spBackupClear(); }
+    spShowSaveStatus('Saved · ' + new Date().toLocaleTimeString(), 'ok');
     if (!silent) showToast(SP.status === 'draft' ? 'Draft saved' : 'Saved');
   } catch (e) {
-    spShowSaveStatus('Save failed');
-    showToast('Save failed: ' + (e.message || e));
+    SP_AS.fails++;
+    SP.dirty = true;
+    spBackupWrite();
+    const off = navigator.onLine === false;
+    spShowSaveStatus(off ? 'Offline — will save when you are back online' : 'Save failed — retrying…', 'err');
+    if (!silent || SP_AS.fails === 1) showToast(off ? 'You are offline. Your changes are kept on this device and will save when you reconnect.' : 'Save failed: ' + (e.message || e) + ' — retrying automatically.');
     console.error(e);
+    SP_AS.retry = setTimeout(() => spSaveToDB(true), Math.min(30000, 4000 * SP_AS.fails));
   } finally {
     SP.saving = false;
+    if (ok && (SP_AS.again || SP.dirty)){ SP_AS.again = false; clearTimeout(SP.saveTimer); SP.saveTimer = setTimeout(() => spSaveToDB(true), 500); }
   }
 }
 
@@ -10905,6 +10989,26 @@ saveProposal = function saveProposal(){
   } else {
     SP_orig.saveProposal();
   }
+};
+
+// In a saved proposal, "New" opens a fresh proposal instead of blanking this one
+// (with autosave, blanking in place would overwrite the proposal being edited).
+const SP_origNewProposal = newProposal;
+newProposal = function newProposal(){
+  if (!spDbMode() || !SP.profile) return SP_origNewProposal();
+  if (!confirm('Start a new proposal? This one is saved automatically.')) return;
+  spCheckDirty();
+  const go = () => { SP.dirty = false; location.href = './?new'; };
+  if (!SP.dirty) return go();
+  spSaveToDB(true).then(() => { if (SP.dirty){ showToast('Your latest changes are still saving. Please try again in a moment.'); return; } go(); });
+};
+// Loading an industry sample keeps this proposal's own number
+const SP_origUseSample = useSample;
+useSample = function useSample(id){
+  const keep = spDbMode() ? getVal('f_pno') : '';
+  SP_origUseSample(id);
+  if (keep){ setVal('f_pno', keep); render(true); }
+  if (spDbMode()) spMarkDirty();
 };
 
 /* ============ share link override ============ */
