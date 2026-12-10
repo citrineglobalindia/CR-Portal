@@ -3,6 +3,9 @@
   "rewrites": [
     { "source": "/proposal/assets/:path*", "destination": "/studio/assets/:path*" },
     { "source": "/proposal/sp-config.js", "destination": "/studio/sp-config.js" },
-    { "source": "/proposal/:slug", "destination": "/studio/" }
+    { "source": "/proposal/:slug", "destination": "/studio/" },
+    { "source": "/assets/:path*", "has": [{ "type": "host", "value": "proposal.stepstones.in" }], "destination": "/studio/assets/:path*" },
+    { "source": "/sp-config.js", "has": [{ "type": "host", "value": "proposal.stepstones.in" }], "destination": "/studio/sp-config.js" },
+    { "source": "/:slug([A-Za-z0-9][A-Za-z0-9-]*)", "has": [{ "type": "host", "value": "proposal.stepstones.in" }], "destination": "/studio/" }
   ]
 }

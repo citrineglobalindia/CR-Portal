@@ -5180,6 +5180,8 @@
 
 .site .footer-adv .fa-bottom b{white-space:nowrap}
 @media (max-width:760px){ .site .footer-adv .fa-bottom .fa-by b{display:block;font-size:15.5px} }
+
+.ac-err{color:#d43c3c;font-size:13px;font-weight:600;min-height:18px;margin:8px 0 0}
 </style>
 </head>
 <body>
@@ -5570,7 +5572,7 @@
           <input type="text" id="shareSlug" placeholder="client-name" style="font-size:11.5px;flex:1" oninput="spOnSlugInput()">
           <button class="btn btn-outline" style="padding:6px 12px;white-space:nowrap" onclick="spSaveSlug()">Update</button>
         </div>
-        <div class="help">A clean, readable link like <strong>crm.stepstones.in/proposal/maison-noir</strong>. Edit the name, then hit Update.</div>
+        <div class="help">A clean, readable link like <strong>proposal.stepstones.in/maison-noir</strong>. Edit the name, then hit Update.</div>
       </div>
       <div class="field" style="display:none" id="shareSignInNoteWrap">
         <div class="help" id="shareSignInNote" style="color:#b4740f;background:#fdf6e3;border:1px solid #f0e2b8;border-radius:10px;padding:10px 12px">
@@ -5658,6 +5660,7 @@
           <div class="field"><label>Email</label><input type="email" id="ac_email" placeholder="anaya@company.com"></div>
           <div class="field"><label>Phone (optional)</label><input type="tel" id="ac_phone" placeholder="+919876543210"></div>
         </div>
+        <div class="ac-err" id="acErr1"></div>
         <div class="actions">
           <span></span>
           <button class="btn-next" onclick="acceptStep(2)">Continue →</button>
@@ -5665,19 +5668,15 @@
       </div>
       <!-- Step 2 -->
       <div class="accept-step" data-step="2">
-        <div class="head">Add your signature</div>
-        <div class="sub">Type or draw your signature. This is securely included in the acceptance record we send to Stepstones.</div>
-        <div class="sig-tabs">
-          <button class="sig-tab active" data-sig="type" onclick="setSigMode('type')">Type Signature</button>
-          <button class="sig-tab" data-sig="draw" onclick="setSigMode('draw')">Draw Signature</button>
-        </div>
-        <div class="sig-typed" id="sigTypedWrap">
-          <input type="text" id="ac_sigTyped" placeholder="Type your full name" oninput="updateTypedSig(this.value)">
-        </div>
-        <div class="sig-canvas-wrap" id="sigDrawWrap" style="display:none">
+        <div class="head">Draw your signature</div>
+        <div class="sub">Sign in the box below with your finger or mouse. A drawn signature is required to accept this proposal.</div>
+        <input type="hidden" id="ac_sigTyped">
+        <div id="sigTypedWrap" style="display:none"></div>
+        <div class="sig-canvas-wrap" id="sigDrawWrap">
           <canvas class="sig-canvas" id="sigCanvas" width="600" height="160"></canvas>
           <button class="sig-canvas-clear" onclick="clearSigCanvas()">Clear</button>
         </div>
+        <div class="ac-err" id="acErr2"></div>
         <div class="actions">
           <button class="btn-back" onclick="acceptStep(1)">← Back</button>
           <button class="btn-next" onclick="acceptStep(3)">Review →</button>
@@ -5693,6 +5692,7 @@
           <input type="checkbox" id="ac_terms" onchange="document.getElementById('btnAccept').disabled=!this.checked">
           <span class="text">I have reviewed the scope, timeline, investment, and terms &amp; conditions, and accept this proposal on behalf of the company named above.</span>
         </label>
+        <div class="ac-err" id="acErr3"></div>
         <div class="actions">
           <button class="btn-back" onclick="acceptStep(2)">← Back</button>
           <button class="btn-next" id="btnAccept" disabled onclick="acceptStep(4)">Accept Proposal ✓</button>
@@ -9759,7 +9759,7 @@ function attachFooterPillars(){
 }
 
 // ============= ADVANCED ACCEPT FLOW =============
-const acceptState = { sigMode:'type', sigTyped:'', sigDataUrl:'', drawing:false, hasDraw:false };
+const acceptState = { sigMode:'draw', sigTyped:'', sigDataUrl:'', drawing:false, hasDraw:false, busy:false, done:null };
 
 function openAcceptModal(){
   // pre-fill from current proposal data
@@ -9769,6 +9769,8 @@ function openAcceptModal(){
   setVal('ac_email', d.email||'');
   setVal('ac_phone', d.phone||'');
   setVal('ac_sigTyped', '');
+  acceptState.sigMode='draw'; acceptState.hasDraw=false; acceptState.sigDataUrl=''; acceptState.busy=false;
+  ['acErr1','acErr2','acErr3'].forEach(function(id){ var e=document.getElementById(id); if(e) e.textContent=''; });
   document.getElementById('ac_terms').checked = false;
   document.getElementById('btnAccept').disabled = true;
   acceptStep(1);
@@ -9812,6 +9814,7 @@ function spawnConfetti(){
 }
 
 function setSigMode(mode){
+  mode = 'draw';
   acceptState.sigMode = mode;
   document.querySelectorAll('.sig-tab').forEach(t=>t.classList.toggle('active', t.dataset.sig === mode));
   document.getElementById('sigTypedWrap').style.display = mode==='type' ? 'flex':'none';
@@ -10266,6 +10269,10 @@ function spDetectMode(){
   const hash = location.hash || '';
   const pm = location.pathname.match(/\/proposal\/([^\/]+)\/?$/);
   if (pm) return { mode: 'db-client', slug: decodeURIComponent(pm[1]) };
+  if (/^proposal\./i.test(location.hostname)){
+    const hm = location.pathname.match(/^\/([A-Za-z0-9][A-Za-z0-9-]*)\/?$/);
+    if (hm && !/^(studio|proposal|index)$/i.test(hm[1])) return { mode: 'db-client', slug: decodeURIComponent(hm[1]) };
+  }
   if (hash.startsWith('#t=')) return { mode: 'db-client', token: hash.slice(3) };
   if (hash.startsWith('#p=')) return { mode: 'legacy-client' };
   if (params.get('id')) return { mode: 'db-editor', id: params.get('id') };
@@ -10606,9 +10613,19 @@ async function spEnsureShareToken(){
   return SP.shareToken;
 }
 
+/* Public home for client links. Used automatically once the subdomain's DNS is live; until then links stay on the current site. */
+const SP_PUBLIC_HOST = 'proposal.stepstones.in';
+function spPublicBase(){ return SP.pubOk ? ('https://' + SP_PUBLIC_HOST + '/') : (location.origin + '/proposal/'); }
+function spCheckPublicHost(){
+  if (SP.pubChecked) return Promise.resolve(SP.pubOk);
+  if (location.hostname === SP_PUBLIC_HOST){ SP.pubOk = true; SP.pubChecked = true; return Promise.resolve(true); }
+  const probe = fetch('https://' + SP_PUBLIC_HOST + '/sp-config.js', { mode:'no-cors', cache:'no-store' }).then(() => true, () => false);
+  const timeout = new Promise(r => setTimeout(() => r(false), 3000));
+  return Promise.race([probe, timeout]).then(ok => { SP.pubOk = !!ok; SP.pubChecked = true; return SP.pubOk; });
+}
 function spBuildDBShareLink(){
-  // Clean vanity path preferred: origin/proposal/<slug>
-  if (SP.slug) return location.origin + '/proposal/' + SP.slug;
+  // Clean vanity link: proposal.stepstones.in/<slug> (or <site>/proposal/<slug> until the subdomain is live)
+  if (SP.slug) return spPublicBase() + SP.slug;
   if (!SP.shareToken) return location.origin + location.pathname; // fallback
   return location.origin + location.pathname + '#t=' + SP.shareToken;
 }
@@ -10616,12 +10633,13 @@ function spBuildDBShareLink(){
 // Patch openShareModal to ensure token first
 const SP_origOpenShareModal = window.openShareModal;
 window.openShareModal = async function(){
+  try{ await spCheckPublicHost(); }catch(_){}
   const ok = await spEnsureDBProposal();
   if (ok) await spEnsureShareToken();
   SP_origOpenShareModal();
   const dbReady = (SP.mode === 'db-editor' || SP.mode === 'db-new') && !!SP.proposalId;
   const pref = document.getElementById('slugPrefix');
-  if (pref) pref.textContent = location.host + '/proposal/';
+  if (pref) pref.textContent = spPublicBase().replace(/^https?:\/\//,'');
   const slugInput = document.getElementById('shareSlug');
   if (slugInput){
     slugInput.value = SP.slug || '';
@@ -10634,7 +10652,7 @@ window.openShareModal = async function(){
 function spOnSlugInput(){
   const v = spSlugify(document.getElementById('shareSlug').value);
   const el = document.getElementById('shareLink');
-  if (el) el.value = location.origin + '/proposal/' + (v || 'proposal');
+  if (el) el.value = spPublicBase() + (v || 'proposal');
 }
 async function spSaveSlug(){
   const raw = document.getElementById('shareSlug').value;
@@ -10655,7 +10673,7 @@ async function spSaveSlug(){
   if (error){ showToast('Could not update link: '+error.message); return; }
   SP.slug = v;
   const si = document.getElementById('shareSlug'); if (si) si.value = v;
-  const link = location.origin + '/proposal/' + v;
+  const link = spPublicBase() + v;
   const sl = document.getElementById('shareLink'); if (sl) sl.value = link;
   const sm = document.getElementById('shareMsg'); if (sm) sm.value = buildMessage(gatherData(), link);
   showToast('Link updated');
@@ -10675,27 +10693,61 @@ openClientView = function openClientView(){
 };
 
 /* ============ accept event tracking ============ */
+function acErr(step, msg){ var e=document.getElementById('acErr'+step); if(e) e.textContent = msg||''; }
+function acCurrentStep(){ var a=document.querySelector('.accept-step.active'); return a ? parseInt(a.dataset.step,10) : 1; }
+function acSignaturePng(){
+  // flatten onto white so the signature shows correctly in emails
+  var c=document.getElementById('sigCanvas'); if(!c) return acceptState.sigDataUrl||'';
+  var o=document.createElement('canvas'); o.width=c.width; o.height=c.height; var g=o.getContext('2d');
+  g.fillStyle='#ffffff'; g.fillRect(0,0,o.width,o.height); g.drawImage(c,0,0);
+  return o.toDataURL('image/png');
+}
 acceptStep = function acceptStep(n){
-  SP_orig.acceptStep(n);
-  if (n === 4 && SP.mode === 'db-client' && SP.proposalId){
-    // Fire and forget — anon RLS allows INSERT on proposal_events
-    const name = (document.getElementById('ac_name')?.value || '').trim();
-    const email = (document.getElementById('ac_email')?.value || '').trim();
-    let sig = '';
-    try {
-      sig = (typeof acceptState === 'object' && acceptState)
-        ? (acceptState.sigMode === 'draw' ? (acceptState.sigDataUrl || '') : (acceptState.sigTyped || document.getElementById('ac_sigTyped')?.value || name))
-        : name;
-    } catch {}
-    SP.sb.from('sp_proposal_events').insert({
-      proposal_id: SP.proposalId,
-      event_type: 'accept',
-      signer_name: name,
-      signer_email: email,
-      signature_data: (sig || '').slice(0, 80000),
-      user_agent: navigator.userAgent.slice(0, 500),
-    }).then(({error}) => { if (error) console.warn('accept track failed', error); });
+  var cur = acCurrentStep();
+  var name = (document.getElementById('ac_name')?.value || '').trim();
+  var email = (document.getElementById('ac_email')?.value || '').trim();
+  if (n > cur){
+    if (cur <= 1 && n >= 2){
+      if (name.length < 2){ acErr(1,'Please enter your full name.'); document.getElementById('ac_name')?.focus(); return; }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){ acErr(1,'Please enter a valid email address — your confirmation is sent there.'); document.getElementById('ac_email')?.focus(); return; }
+      acErr(1,'');
+    }
+    if (cur <= 2 && n >= 3){
+      if (!acceptState.hasDraw || !acceptState.sigDataUrl){ acErr(2,'Please draw your signature in the box to continue.'); return; }
+      acErr(2,'');
+    }
   }
+  if (n === 4){
+    if (acceptState.busy) return;
+    if (!document.getElementById('ac_terms')?.checked){ acErr(3,'Please tick the box to confirm.'); return; }
+    var live = (SP.mode === 'db-client' && SP.proposalId && SP.sb);
+    if (!live){
+      SP_orig.acceptStep(4);
+      var st=document.getElementById('doneSubtext'); if(st) st.innerHTML += '<br><span style="opacity:.75">Preview only — nothing was recorded or emailed. Clients accepting from their link get a confirmation email, and so do you.</span>';
+      return;
+    }
+    var btn=document.getElementById('btnAccept'), label=btn?btn.textContent:'';
+    acceptState.busy=true; acErr(3,''); if(btn){ btn.disabled=true; btn.textContent='Submitting…'; }
+    var body={ proposal_id: SP.proposalId, name: name, role: (document.getElementById('ac_role')?.value||'').trim(), email: email, phone: (document.getElementById('ac_phone')?.value||'').trim(), signature: acSignaturePng(), link: location.href };
+    SP.sb.functions.invoke('proposal-accept',{ body: body }).then(async function(r){
+      var j=r.data;
+      if (r.error){ j=null; try{ j=await r.error.context.json(); }catch(_){} if(!j) j={ error: 'We could not reach the server. Please check your connection and try again.' }; }
+      acceptState.busy=false; if(btn){ btn.textContent=label; btn.disabled=false; }
+      if (!j || !j.ok){ acErr(3, (j && j.error) || 'Something went wrong. Please try again.'); return; }
+      acceptState.done=j;
+      SP_orig.acceptStep(4);
+      var st=document.getElementById('doneSubtext');
+      if (st){
+        var extra = j.already ? 'This proposal was already accepted' + (j.signer_name?(' by <b>'+esc(j.signer_name)+'</b>'):'') + (j.accepted_at?(' on '+new Date(j.accepted_at).toLocaleDateString()):'') + '.'
+          : (j.emailed && j.emailed.customer) ? 'A confirmation email has been sent to <b>'+esc(email)+'</b>, and Stepstones has been notified.'
+          : (j.emailed && j.emailed.business) ? 'Stepstones has been notified by email.'
+          : 'Your acceptance is recorded. Use a button below to let Stepstones know right away.';
+        st.innerHTML += '<br>' + extra;
+      }
+    }, function(){ acceptState.busy=false; if(btn){ btn.textContent=label; btn.disabled=false; } acErr(3,'We could not reach the server. Please check your connection and try again.'); });
+    return;
+  }
+  SP_orig.acceptStep(n);
 };
 
 /* preview pane scroll = use IntersectionObserver root */
