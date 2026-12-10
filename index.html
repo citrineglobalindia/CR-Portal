@@ -2932,6 +2932,8 @@ async function anDelete(sid,id){ if(!confirm("Remove this visit from the analyti
 
 async function spNextPnoCrm(){ const year=new Date().getFullYear(), prefix="STS-"+year+"-PSL-"; let max=109; try{ const {data}=await sb.from("sp_proposals").select("pno").ilike("pno",prefix+"%"); (data||[]).forEach(r=>{ const m=(r.pno||"").match(/PSL-(\d+)\s*$/); if(m){ const n=parseInt(m[1],10); if(!isNaN(n)&&n>max)max=n; } }); }catch(_){ } return prefix+(max+1); }
 function spDeepReplace(o,a,b){ if(typeof o==="string") return (/^(data:|https?:)/.test(o)?o:o.split(a).join(b)); if(Array.isArray(o)) return o.map(x=>spDeepReplace(x,a,b)); if(o&&typeof o==="object"){ const r={}; Object.keys(o).forEach(k=>{ r[k]=spDeepReplace(o[k],a,b); }); return r; } return o; }
+function spNameKey(x){ return String(x||"").toLowerCase().replace(/[^a-z0-9]/g,"").replace(/(.)\1+/g,"$1"); }
+function spSameName(a,b){ const x=spNameKey(a), y=spNameKey(b); return !!x&&!!y&&(x===y||x.indexOf(y)>=0||y.indexOf(x)>=0); }
 function spDuplicate(id){
   const p=SP_PROPS.find(x=>x.id===id); if(!p)return; const old=((p.payload&&p.payload.company)||p.client_company||"").trim();
   sheet("Duplicate proposal",`<div class="card pad" style="background:var(--panel2);margin-bottom:14px"><b>${esc(p.title||p.pno||"Proposal")}</b><div class="sub1" style="margin-top:4px">${esc([p.pno,p.client_company,p.total?money(p.total,p.currency):""].filter(Boolean).join(" · "))}</div></div>
@@ -2942,6 +2944,7 @@ function spDuplicate(id){
      </div></div>
    <div id="dup-new" style="display:none">
      <div class="fld2"><label>New client company name</label><input id="dup-company" class="inp" placeholder="e.g. Urban Nest Interiors"/></div>
+     <div class="fld2"><label>Proposal title</label><input id="dup-title" class="inp" value="${esc(spSameName((p.payload&&p.payload.title)||p.title||"",old)?"":((p.payload&&p.payload.title)||p.title||""))}" placeholder="Leave empty to use the new client's name"/></div>
      <div class="g2"><div class="fld2"><label>Contact person (optional)</label><input id="dup-contact" class="inp"/></div><div class="fld2"><label>Phone (optional)</label><input id="dup-phone" class="inp"/></div></div>
      ${old?`<div class="sub1" style="margin:-2px 0 12px">Every mention of “${esc(old)}” will become the new name. Check the examples in the text afterwards, since they were written for the original client.</div>`:""}
    </div>
@@ -2960,7 +2963,8 @@ async function spDuplicateGo(id){
     if(old&&old!==nw) d=spDeepReplace(d,old,nw);
     const contact=v("dup-contact").trim(), phone=v("dup-phone").trim();
     Object.assign(d,{company:nw,initial:nw.charAt(0).toUpperCase(),logoUrl:"",contact:contact,contactRole:"",email:"",phone:phone,address:"",gst:"",clientWeb:"",clientAbout:""});
-    Object.assign(row,{client_company:nw,client_name:contact||null,client_email:null,client_phone:phone||null,title:(old&&p.title&&p.title.indexOf(old)>=0)?p.title.split(old).join(nw):(d.title||("Proposal for "+nw))});
+    const ttl=v("dup-title").trim()||nw; d.title=ttl; if(d.titleAcc&&ttl.indexOf(d.titleAcc)<0)d.titleAcc="";
+    Object.assign(row,{client_company:nw,client_name:contact||null,client_email:null,client_phone:phone||null,title:ttl});
   }
   btn.disabled=true; btn.textContent="Creating copy…";
   const today=new Date(), iso=x=>x.toISOString().slice(0,10);
