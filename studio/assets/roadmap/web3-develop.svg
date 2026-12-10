@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" preserveAspectRatio="xMidYMid slice">
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a1a12"/><stop offset=".55" stop-color="#15100d"/><stop offset="1" stop-color="#0c0a09"/></linearGradient>
+<linearGradient id="cu" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3c39d"/><stop offset="1" stop-color="#c2703f"/></linearGradient>
+<radialGradient id="gl" cx=".72" cy=".25" r=".7"><stop offset="0" stop-color="#e59a63" stop-opacity=".38"/><stop offset="1" stop-color="#e59a63" stop-opacity="0"/></radialGradient></defs>
+<rect width="640" height="400" fill="url(#bg)"/><rect width="640" height="400" fill="url(#gl)"/>
+<g fill="none" stroke="#e0a06a" stroke-opacity=".12"><path d="M-20 330C140 250 300 380 660 250"/><path d="M-20 360C160 280 320 400 660 290"/><path d="M-20 300C120 220 300 350 660 210"/></g>
+<g fill="none" stroke="url(#cu)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="130" y="80" width="380" height="240" rx="14"/><path d="M130 122h380"/><path d="M250 180l-46 40 46 40M390 180l46 40-46 40M344 164l-48 112"/><path d="M160 150h60M160 290h120M420 290h60"/></g>
+<g fill="url(#cu)"><circle cx="154" cy="101" r="5"/><circle cx="172" cy="101" r="5"/><circle cx="190" cy="101" r="5"/></g></svg>

@@ -5551,7 +5551,7 @@ body.client-view .site .req-card:hover .req-foot .arrow{transform:translateX(5px
           <div class="row">
             <div class="field"><label>Proposal Number</label><input type="text" id="f_pno" oninput="render()"></div>
             <div class="field"><label>Service Category</label>
-              <select id="f_category" onchange="render()">
+              <select id="f_category" onchange="render()" style="display:none">
                 <option>Website Development</option>
                 <option>Digital Marketing</option>
                 <option>Software Development</option>
@@ -5560,6 +5560,7 @@ body.client-view .site .req-card:hover .req-foot .arrow{transform:translateX(5px
                 <option>Mobile App Development</option>
                 <option>Custom Solution</option>
               </select>
+              <select id="f_ptype" onchange="ptypeChange(this.value)"><option value="marketing">Digital Marketing</option><option value="website">Website Development</option></select>
             </div>
           </div>
           <div class="row">
@@ -6291,10 +6292,194 @@ const DELIVERABLES = [
     { e:"🖥️", t:"Portfolio & Landing Page Updates", d:"Add project galleries, short case studies, and clear consultation or WhatsApp buttons." },
   ]},
 ];
+/* ===================== WEBSITE DEVELOPMENT TEMPLATE =====================
+   A second proposal type. Cover, About, Pricing, Terms layout, Selected Work and Accept are shared with
+   the digital marketing proposal; the services, deliverables, timeline, pricing lines and terms differ. */
+const WEB_SERVICE_PRESETS = [
+  { ico:"i-search",    t:"Website Strategy & Sitemap", d:"Agree the goals, audience, pages, and structure before any design work begins." },
+  { ico:"i-design",    t:"UI/UX Design", d:"Design a clean, on-brand interface for every key page, on desktop and mobile." },
+  { ico:"i-code",      t:"Responsive Website Development", d:"Build the approved designs into a fast, mobile-friendly website that is easy to update." },
+  { ico:"i-bulb",      t:"Content Writing & Page Copy", d:"Write clear page copy that explains your services and guides visitors to enquire." },
+  { ico:"i-handshake", t:"Lead Forms, WhatsApp & CRM Integration", d:"Add enquiry forms, click-to-call, and WhatsApp so every lead reaches your team." },
+  { ico:"i-globe",     t:"SEO Foundations", d:"Set up page titles, descriptions, headings, sitemap, and indexing so search engines can read the site." },
+  { ico:"i-rocket",    t:"Speed & Performance Optimisation", d:"Compress images and tune the build so pages load quickly on mobile networks." },
+  { ico:"i-chart",     t:"Analytics & Conversion Tracking", d:"Install Google Analytics 4 and track form submissions, calls, and WhatsApp clicks." },
+  { ico:"i-shield",    t:"Hosting, Domain & Security Setup", d:"Configure hosting, domain, SSL, backups, and basic security hardening." },
+  { ico:"i-cart",      t:"E-commerce Setup", d:"Set up products, cart, checkout, payment gateway, and order notifications." },
+  { ico:"i-layers",    t:"Content Management System", d:"Give your team an admin panel to update pages, images, and blog posts without a developer." },
+  { ico:"i-users",     t:"Training & Handover", d:"Walk your team through managing the site and hand over all logins and files." },
+  { ico:"i-clock",     t:"Post-Launch Support & Maintenance", d:"Fix issues after go-live and keep the site updated, backed up, and secure." },
+];
+Object.assign(REQ_DETAILS, {
+"website strategy & sitemap": `A website works when it is planned around what your customers need to find and what you want them to do next. Before any design begins, we agree on the purpose of the site, who it is for, and how its pages fit together.
+
+* Discovery: We review your business, services, competitors, and any existing website. We ask what a good enquiry looks like for you and which services matter most.
+* Sitemap and page plan: We prepare a sitemap listing every page, what each page must communicate, and the action it should lead to, such as an enquiry form, a call, or a WhatsApp message.
+* Sign-off: You approve the structure before design starts, so later stages build on an agreed plan and avoid rework.`,
+"ui/ux design": `Design decides whether a visitor stays, understands your offer, and trusts your business. We design each key page so it looks professional, reflects your brand, and makes the next step obvious.
+
+* Look and feel: We define colours, typography, imagery style, and layout principles based on your brand and audience, then present a homepage concept for your feedback.
+* Page designs: Once the direction is approved, we design the remaining key pages for both desktop and mobile, including service pages, about, portfolio, and contact.
+* Review rounds: You review the designs and request changes within the agreed revision rounds. Development begins only after you approve them.`,
+"responsive website development": `We turn the approved designs into a working website that loads quickly, adapts to every screen size, and is straightforward for your team to maintain.
+
+* Build: We develop each page to match the approved designs, with clean structure, consistent components, and layouts tested on phones, tablets, and desktops.
+* Functionality: We add the agreed features, such as enquiry forms, galleries, maps, click-to-call, and WhatsApp buttons, and connect them so enquiries reach the right person.
+* Quality checks: Before launch we test across common browsers and devices, check every link and form, and fix what we find.`,
+"content writing & page copy": `Good design needs clear words. We write page copy that explains what you do in plain language, answers the questions customers usually ask, and guides them towards getting in touch.
+
+* Inputs: We collect details about your services, process, experience, and customers through a short questionnaire or call.
+* Drafting: We write headlines, service descriptions, about-us content, and calls to action for each page in the sitemap, using a consistent tone.
+* Approval: You review and correct the drafts for accuracy before they go onto the site. Facts, prices, and claims are published only as you approve them.`,
+"lead forms, whatsapp & crm integration": `A website should make it easy to enquire and make sure no enquiry is missed. We set up the contact points on the site and connect them to where your team actually works.
+
+* Enquiry capture: We add enquiry forms with the fields you need, plus click-to-call and WhatsApp buttons placed where visitors are ready to act.
+* Routing: Form submissions are delivered to the agreed email address, and can be sent to a spreadsheet or your CRM where an integration is available.
+* Testing: We submit test enquiries through every form and button before launch and confirm they arrive at the agreed destination.`,
+"seo foundations": `Search engines need a well-structured site before they can show it to the right people. We build the technical and on-page basics into the website from day one.
+
+* On-page setup: We write page titles and meta descriptions, structure headings properly, add image descriptions, and use clean, readable page addresses.
+* Technical setup: We create the sitemap, configure indexing, connect Google Search Console, and make sure the site is mobile-friendly and secure.
+* Scope: This covers the foundations within the website build. Ongoing SEO, content marketing, and link building are separate services and can be quoted on request. Search rankings depend on many factors and cannot be guaranteed.`,
+"speed & performance optimisation": `Slow pages lose visitors, especially on mobile data. We tune the site so it loads quickly and feels responsive.
+
+* Optimisation: We compress and correctly size images, load heavy elements only when needed, and keep scripts and styles lean.
+* Measurement: We test key pages with standard tools such as Google PageSpeed Insights on both mobile and desktop and address the main issues they report.
+* Note: Final speed also depends on the hosting plan and any third-party tools added to the site, such as chat widgets or tracking scripts.`,
+"analytics & conversion tracking": `You should be able to see how many people visit the site, where they come from, and how many of them enquire. We set up tracking so those numbers are available from launch.
+
+* Setup: We install Google Analytics 4 and, where required, Google Tag Manager and Meta Pixel on your own accounts, so you keep ownership of the data.
+* Conversion events: We track the actions that matter, such as form submissions, call clicks, and WhatsApp clicks, and verify each one with test actions.
+* Handover: We show your team where to find the key reports and what each number means.`,
+"hosting, domain & security setup": `A website needs a reliable home. We set up the infrastructure it runs on and make sure the basics of security are in place.
+
+* Setup: We configure hosting, connect your domain, install an SSL certificate so the site runs on https, and set up business email records where required.
+* Protection: We enable regular backups and apply basic security measures such as strong admin access, updates, and spam protection on forms.
+* Ownership and costs: Hosting and domain are registered in your name wherever possible. Their fees are charged by the provider and are billed at actuals, with renewals due each year.`,
+"e-commerce setup": `For businesses selling online, we set up a store that makes it simple for customers to browse, pay, and receive confirmation, and simple for your team to manage orders.
+
+* Store setup: We configure product categories, product pages, cart, and checkout, and upload the agreed number of products with your images, prices, and descriptions.
+* Payments and shipping: We integrate a payment gateway such as Razorpay on your account, and set up shipping rules, taxes, and order notification emails.
+* Testing: We place test orders end to end, including payment and confirmation, before the store goes live. Gateway approval and transaction fees are set by the provider.`,
+"content management system": `You should not need a developer to change a phone number or add a project. We build the site on a content management system so your team can keep it current.
+
+* Editable content: Pages, images, service listings, portfolio items, and blog posts can be updated from a secure admin panel.
+* Roles: We create admin accounts for the people you nominate, with access appropriate to their role.
+* Guidance: We provide a short walkthrough of the common tasks so your team is confident making updates.`,
+"training & handover": `At the end of the project the website is yours. We make sure your team knows how to run it and has everything needed to do so.
+
+* Training: We run a walkthrough session covering how to update content, check enquiries, and read the basic reports.
+* Handover: We transfer admin logins, source files, and account access for hosting, domain, and analytics once the final payment is received.
+* Documentation: We share a short reference note covering logins, renewals, and who to contact for support.`,
+"post-launch support & maintenance": `Launch is the start of the website's working life. We stay available after go-live so small issues are handled quickly and the site remains healthy.
+
+* Launch support: For the agreed support period after go-live, we fix any bugs or display issues in the delivered scope at no extra cost.
+* Maintenance: Under an annual maintenance plan we handle software updates, backups, security checks, uptime monitoring, and minor content changes.
+* Scope: New pages, new features, and redesigns fall outside maintenance and are quoted separately before work begins.`
+});
+const WEB_DELIVERABLES = [
+  { cat:"Plan & Design", color:"#7c3aed", items:[
+    {e:"🧭", t:"Discovery & Requirements", d:"A short discovery to confirm goals, audience, pages, and features.", m:"We begin with a discovery session to understand your business, customers, and what the website must achieve.\n\n* What we cover: Goals, target audience, services to highlight, competitor references, and required features.\n* What you receive: A written summary of the agreed scope to guide design and development."},
+    {e:"🗺️", t:"Sitemap & Page Structure", d:"A page list and structure approved before design starts.", m:"We map every page of the website and how visitors move between them.\n\n* What you receive: A sitemap and an outline of the sections on each key page.\n* Why it matters: Agreeing the structure first keeps design and content focused and avoids rework."},
+    {e:"🎨", t:"Homepage Design Concept", d:"A homepage design that sets the look and feel for the whole site.", m:"We design the homepage first to establish the visual direction.\n\n* What you receive: A homepage design for desktop and mobile, covering colours, typography, and imagery style.\n* Your input: You review the concept and request changes within the agreed revision rounds."},
+    {e:"🖼️", t:"Inner Page Designs", d:"Designs for service, about, portfolio, and contact pages.", m:"Once the homepage direction is approved, we design the remaining key pages in the same style.\n\n* What is included: The inner pages listed in the agreed sitemap, for desktop and mobile.\n* Approval: Development starts only after you sign off the designs."},
+    {e:"✍️", t:"Page Content & Copy", d:"Headlines and page copy written from your inputs.", m:"We write clear page copy based on the details you share about your services and process.\n\n* What you receive: Headlines, service descriptions, about content, and calls to action for each page.\n* Approval: You review the copy for accuracy before it is published."}
+  ]},
+  { cat:"Build", color:"#0891b2", items:[
+    {e:"💻", t:"Responsive Development", d:"The approved designs built for phone, tablet, and desktop.", m:"We build each page to match the approved designs and adapt cleanly to every screen size.\n\n* What is included: All pages in the agreed sitemap, with consistent headers, footers, and navigation.\n* Checks: Layouts are tested on common phones, tablets, and desktop browsers."},
+    {e:"🧩", t:"Content Management Setup", d:"An admin panel to update pages, images, and posts.", m:"The website is built on a content management system so your team can update it without a developer.\n\n* What you can edit: Page text, images, service listings, portfolio items, and blog posts.\n* Access: Admin accounts are created for the people you nominate."},
+    {e:"📨", t:"Enquiry Forms & WhatsApp", d:"Forms, click-to-call, and WhatsApp buttons that reach your team.", m:"We add the contact points that turn visitors into enquiries.\n\n* What is included: Enquiry forms with the fields you need, click-to-call, and WhatsApp buttons.\n* Delivery: Submissions are sent to the agreed email address and tested before launch."},
+    {e:"🖼️", t:"Gallery / Portfolio Section", d:"A section to showcase projects, products, or case studies.", m:"We build a section to present your work, products, or case studies.\n\n* What is included: A gallery or portfolio layout with categories where needed, populated with the content you provide.\n* Updates: Your team can add new items from the admin panel."},
+    {e:"🔗", t:"Third-Party Integrations", d:"Maps, social links, chat, and other agreed tools.", m:"We connect the external tools listed in the agreed scope.\n\n* Typical integrations: Google Maps, social media links, live chat, payment gateway, or CRM where available.\n* Note: Subscription fees for third-party tools are paid directly to the provider."}
+  ]},
+  { cat:"Optimise & Test", color:"#16a34a", items:[
+    {e:"🔍", t:"On-Page SEO Setup", d:"Titles, descriptions, headings, sitemap, and indexing.", m:"We build search-engine basics into the site.\n\n* What is included: Page titles, meta descriptions, heading structure, image descriptions, XML sitemap, and Google Search Console setup.\n* Scope: Ongoing SEO and link building are separate services. Rankings cannot be guaranteed."},
+    {e:"⚡", t:"Speed Optimisation", d:"Image compression and tuning for fast loading.", m:"We tune the site so pages load quickly, especially on mobile.\n\n* What is included: Image compression, efficient loading of scripts and media, and caching where the hosting supports it.\n* Measurement: Key pages are checked with Google PageSpeed Insights."},
+    {e:"📊", t:"Analytics & Tracking", d:"Google Analytics 4 with enquiry tracking.", m:"We set up measurement on your own accounts so you own the data.\n\n* What is included: Google Analytics 4 and tracking for form submissions, call clicks, and WhatsApp clicks.\n* Verification: Each tracked action is tested before launch."},
+    {e:"📱", t:"Device & Browser Testing", d:"Checks across common phones, tablets, and browsers.", m:"Before launch we test the site the way your customers will use it.\n\n* What we test: Layout and functionality on common phones, tablets, and desktop browsers.\n* Outcome: Issues found are fixed before go-live."},
+    {e:"✅", t:"Pre-Launch Review", d:"A final check of links, forms, content, and settings.", m:"We run a final checklist before the site goes live.\n\n* What we check: Every link, form, image, page title, and redirect, plus SSL and backups.\n* Your sign-off: You review the finished site and approve it for launch."}
+  ]},
+  { cat:"Launch & Support", color:"#ea580c", items:[
+    {e:"🌐", t:"Domain, Hosting & SSL", d:"Hosting configured, domain connected, and https enabled.", m:"We set up where the website lives.\n\n* What is included: Hosting configuration, domain connection, and an SSL certificate.\n* Costs: Hosting and domain fees are charged by the provider and billed at actuals, with yearly renewals."},
+    {e:"🚀", t:"Go-Live", d:"Launch of the approved website on your domain.", m:"Once you approve the final site, we launch it on your domain.\n\n* What is included: Deployment, final checks on the live address, and submission of the sitemap to Google.\n* Timing: The launch date is agreed with you in advance."},
+    {e:"🎓", t:"Training & Handover", d:"A walkthrough for your team and transfer of all access.", m:"We make sure your team can run the site.\n\n* Training: A walkthrough covering content updates, enquiries, and basic reports.\n* Handover: Admin logins, source files, and account access are transferred on receipt of the final payment."},
+    {e:"🛡️", t:"Backups & Security", d:"Regular backups and basic security measures.", m:"We put basic protection in place from day one.\n\n* What is included: Scheduled backups, secure admin access, spam protection on forms, and software updates at launch.\n* Ongoing: Continued updates and monitoring are covered under a maintenance plan."},
+    {e:"🤝", t:"Post-Launch Support", d:"Bug fixes for the agreed period after go-live.", m:"We stay available after launch.\n\n* What is included: Fixes for bugs or display issues in the delivered scope during the agreed support period.\n* Beyond that: New pages, features, and ongoing maintenance are quoted separately."}
+  ]}
+];
+const WEB_TIMELINE = [
+  {n:'Discovery & Plan', dur:'Week 1', img:'assets/roadmap/web1-discovery.svg', d:'Understand the business, audience, and goals. Agree the sitemap, features, and content needed, and collect logins, brand assets, and references.', feats:[{ico:'i-search',t:'Requirements'},{ico:'i-layers',t:'Sitemap'}]},
+  {n:'Design', dur:'Weeks 2–3', img:'assets/roadmap/web2-design.svg', d:'Design the homepage concept, then the inner pages for desktop and mobile. Review together and refine within the agreed revision rounds until the designs are approved.', feats:[{ico:'i-design',t:'Homepage Concept'},{ico:'i-mobile',t:'Mobile Designs'},{ico:'i-bulb',t:'Page Copy'}]},
+  {n:'Development', dur:'Weeks 4–5', img:'assets/roadmap/web3-develop.svg', d:'Build the approved designs into a responsive website. Set up the content management system, enquiry forms, WhatsApp, and the agreed integrations.', feats:[{ico:'i-code',t:'Responsive Build'},{ico:'i-handshake',t:'Forms & WhatsApp'},{ico:'i-layers',t:'CMS Setup'}]},
+  {n:'Testing & Review', dur:'Week 6', img:'assets/roadmap/web4-test.svg', d:'Test on common devices and browsers, optimise speed, set up SEO basics and analytics, and walk through the finished site with you for final changes.', feats:[{ico:'i-mobile',t:'Device Testing'},{ico:'i-rocket',t:'Speed'},{ico:'i-chart',t:'Analytics'}]},
+  {n:'Launch & Handover', dur:'Week 7', img:'assets/roadmap/web5-launch.svg', d:'Connect the domain, enable SSL, and go live. Train your team, hand over all access, and begin the post-launch support period.', feats:[{ico:'i-globe',t:'Go-Live'},{ico:'i-users',t:'Training'},{ico:'i-shield',t:'Support'}]}
+];
+const WEB_TERMS = [
+  {ico:'doc',       t:'Proposal validity',        d:'This proposal is valid for 30 days from the date of issue.'},
+  {ico:'calendar',  t:'Project timeline',         d:'The timeline starts on receipt of the advance payment and the required content, logins, and brand assets. Delays in feedback or approvals extend the timeline accordingly.'},
+  {ico:'refresh',   t:'Revisions',                d:'Design includes two rounds of revisions per page. Changes requested after design approval, or additional rounds, will be billed separately.'},
+  {ico:'layers',    t:'Scope changes',            d:'Pages or features outside the agreed scope will be quoted and approved in writing before work begins.'},
+  {ico:'coins',     t:'Third-party costs',        d:'Domain, hosting, premium plugins, stock images, and payment gateway or other subscription fees are billed at actuals and renew as per the provider.'},
+  {ico:'laptop',    t:'Ownership & handover',     d:'On receipt of the final payment, the website, source files, and admin access are transferred to you.'},
+  {ico:'shield',    t:'Support & warranty',       d:'Bugs in the delivered scope are fixed at no cost for 30 days after go-live. Ongoing maintenance is available under an annual plan.'},
+  {ico:'lock',      t:'Confidentiality & Portfolio Use', d:'Stepstones Solutions may showcase the completed website for references and portfolio use. Confidential client information remains private.'}
+];
+const WEB_SECTIONS = {
+  requirements: { eyebrow:'Services Required', heading:'What [your website needs].', desc:"From our conversations, we've listed what this website project requires. Each box below is one part of the work — click any of them to see how we do it." },
+  deliverables: { eyebrow:'What We Deliver', heading:'Everything [your website includes].' },
+  timeline:     { eyebrow:'Project Timeline', heading:'From [brief to launch]', desc:'A clear, phased path from discovery to go-live.' },
+  pricing:      { heading:'Pricing', desc:'Project fee, yearly costs, and payment terms.' }
+};
+function ptypeIsWeb(){ return state.ptype === 'website'; }
+function svcPresets(){ return ptypeIsWeb() ? WEB_SERVICE_PRESETS : SERVICE_PRESETS; }
+function dlvDefault(){ return ptypeIsWeb() ? WEB_DELIVERABLES : DELIVERABLES; }
+// Content of each proposal type. Client details, cover, colours, selected work and the sender block are never touched.
+function ptypeContent(type){
+  const clone = x => JSON.parse(JSON.stringify(x));
+  const secs = makeDefaultSections();
+  if (type === 'website'){
+    secs.forEach(sc => { if (WEB_SECTIONS[sc.id]) Object.assign(sc, WEB_SECTIONS[sc.id]); });
+    return { ptype:'website', category:'Website Development', sections:secs,
+      req: WEB_SERVICE_PRESETS.filter(x => !/E-commerce/.test(x.t)).slice(0,10).map(x => ({ico:x.ico, t:x.t, d:x.d, color:''})),
+      deliverables: clone(WEB_DELIVERABLES), timeline: clone(WEB_TIMELINE), termsList: clone(WEB_TERMS),
+      prices: [ {d:'Website design & development', note:'Design, build, testing and launch of the agreed pages', bill:'once', a:0},
+                {d:'Content writing & page copy', note:'Copy for the agreed pages', bill:'once', a:0},
+                {d:'Domain, hosting & SSL', note:'First year, billed at actuals', bill:'once', a:0},
+                {d:'Annual maintenance plan', note:'Optional, from the second year', bill:'once', a:0} ],
+      pricing: {mode:'items', amt:0, bill:'once', label:'Total project fee'},
+      payHead: '50% advance · 30% on design approval · 20% before go-live',
+      payment: 'Work begins on receipt of the advance.\nThe website goes live after the final payment.\nDomain, hosting and maintenance renew yearly.',
+      solIntro: 'A complete website, from the first sitemap to go-live and handover. Here is everything included in the project.',
+      est: Object.assign({}, state.est||{}, {show:'off'}) };
+  }
+  return { ptype:'marketing', category:'Digital Marketing', sections:secs, req:[], deliverables: clone(DELIVERABLES), timeline: clone(ROADMAP_TIMELINE), termsList: clone(TERM_DEFAULTS),
+    prices:[], pricing:{mode:'items', amt:0, bill:'once', label:'Total package fee'},
+    payHead:'100% advance payment', payment:'One-time fees due before work starts.\nMonthly fees due before each billing month.', solIntro:'',
+    est: Object.assign({}, state.est||{}, {show:'auto'}) };
+}
+function ptypeApply(type){
+  const keepBg = {}; (state.sections||[]).forEach(sc => { keepBg[sc.id] = {bg:sc.bg, bgCustom:sc.bgCustom, gradFrom:sc.gradFrom, gradTo:sc.gradTo, gradAngle:sc.gradAngle}; });
+  const c = ptypeContent(type);
+  c.sections.forEach(sc => { if (keepBg[sc.id]) Object.assign(sc, keepBg[sc.id]); });
+  state.ptype = c.ptype;
+  loadFromObject(Object.assign(gatherData(), c));
+  render();
+  try{ if (typeof spMarkDirty === 'function' && typeof spDbMode === 'function' && spDbMode()) spMarkDirty(); }catch(_){}
+}
+function ptypeChange(type){
+  const cur = state.ptype || 'marketing'; const sel = document.getElementById('f_ptype');
+  if (type === cur) return;
+  const name = type === 'website' ? 'Website Development' : 'Digital Marketing';
+  if (!confirm('Switch this proposal to the ' + name + ' template?\n\nServices, deliverables, timeline, pricing lines and terms will be replaced with the ' + name + ' versions. Client details, cover, colours and selected work stay as they are.')){ if (sel) sel.value = cur; return; }
+  ptypeApply(type);
+  if (typeof showToast === 'function') showToast(name + ' template applied');
+}
+function ptypeSync(){ const sel = document.getElementById('f_ptype'); if (sel && sel !== document.activeElement) sel.value = state.ptype === 'website' ? 'website' : 'marketing'; }
+
 /* ===================== DELIVERABLES — per-proposal editable matrix ===================== */
 const DLV_COLORS=['#d6246a','#7c3aed','#16a34a','#ea580c','#2563eb','#0891b2','#dc2626','#9333ea','#ca8a04','#0d9488','#db2777','#4f46e5'];
-function dlvActive(){ return (state.deliverables && state.deliverables.length) ? state.deliverables : DELIVERABLES; }
-function dlvEnsure(){ if(!state.deliverables || !state.deliverables.length){ state.deliverables = JSON.parse(JSON.stringify(DELIVERABLES)); } return state.deliverables; }
+function dlvActive(){ return (state.deliverables && state.deliverables.length) ? state.deliverables : dlvDefault(); }
+function dlvEnsure(){ if(!state.deliverables || !state.deliverables.length){ state.deliverables = JSON.parse(JSON.stringify(dlvDefault())); } return state.deliverables; }
 // Full-details text -> intro paragraphs, points and highlighted client examples.
 //   plain lines            = intro paragraph
 //   * Label: text          = a point with a bold label
@@ -6413,7 +6598,7 @@ function dlvDelItem(gi,ii){ dlvEnsure(); var g=state.deliverables[gi]; if(g){ g.
 function dlvMove(gi,ii,dir){ dlvEnsure(); var g=state.deliverables[gi]; if(!g) return; var ni=ii+dir; if(ni<0||ni>=g.items.length) return; var t=g.items[ii]; g.items[ii]=g.items[ni]; g.items[ni]=t; renderDeliverEditor(); render(true); }
 function dlvAddGroup(){ dlvEnsure(); state.deliverables.push({cat:'New Category', color:DLV_COLORS[state.deliverables.length%DLV_COLORS.length], items:[{e:'✨',t:'New deliverable',d:'Describe what this includes.'}]}); renderDeliverEditor(); render(true); }
 function dlvDelGroup(gi){ dlvEnsure(); if(state.deliverables.length<=1){ alert('Keep at least one category.'); return; } state.deliverables.splice(gi,1); renderDeliverEditor(); render(true); }
-function dlvReset(){ if(!confirm('Reset the deliverables matrix to the default set? Your custom edits for this proposal will be lost.')) return; state.deliverables = JSON.parse(JSON.stringify(DELIVERABLES)); renderDeliverEditor(); render(true); }
+function dlvReset(){ if(!confirm('Reset the deliverables matrix to the default set? Your custom edits for this proposal will be lost.')) return; state.deliverables = JSON.parse(JSON.stringify(dlvDefault())); renderDeliverEditor(); render(true); }
 function jumpToItem(key, idx){
   var map={req:'reqList',scope:'scopeList',sol:'solList',timeline:'timelineList',price:'priceList'};
   var listId=map[key]; if(!listId) return false;
@@ -6486,7 +6671,7 @@ function bindEditJump(){
 function renderServiceChecklist(){
   const box=document.getElementById('svcChecklist'); if(!box) return;
   const have=new Set((state.req||[]).map(r=>(r.t||'').trim().toLowerCase()));
-  box.innerHTML = SERVICE_PRESETS.map((p,i)=>{
+  box.innerHTML = svcPresets().map((p,i)=>{
     const on=have.has(p.t.trim().toLowerCase());
     return `<label class="svc-item${on?' on':''}" title="${esc(p.d)}">
       <input type="checkbox" ${on?'checked':''} onchange="svcToggle(${i})">
@@ -6495,7 +6680,7 @@ function renderServiceChecklist(){
   }).join('');
 }
 function svcToggle(i){
-  const p=SERVICE_PRESETS[i]; if(!p) return;
+  const p=svcPresets()[i]; if(!p) return;
   const key=p.t.trim().toLowerCase();
   const idx=(state.req||[]).findIndex(r=>(r.t||'').trim().toLowerCase()===key);
   if(idx>=0){ state.req.splice(idx,1); } else { state.req.push({ico:p.ico,t:p.t,d:p.d}); }
@@ -6503,7 +6688,7 @@ function svcToggle(i){
 }
 function svcSelectAll(on){
   const have=new Set((state.req||[]).map(r=>(r.t||'').trim().toLowerCase()));
-  SERVICE_PRESETS.forEach(p=>{ const key=p.t.trim().toLowerCase();
+  svcPresets().forEach(p=>{ const key=p.t.trim().toLowerCase();
     if(on && !have.has(key)) state.req.push({ico:p.ico,t:p.t,d:p.d});
     if(!on){ const idx=state.req.findIndex(r=>(r.t||'').trim().toLowerCase()===key); if(idx>=0)state.req.splice(idx,1); }
   });
@@ -6953,8 +7138,8 @@ const TERM_DEFAULTS = [
   {ico:'handshake',t:'Termination',       d:'Either party may terminate the engagement with 30 days written notice; work completed up to that date will be invoiced.'},
   {ico:'lock',     t:'Confidentiality & Portfolio Use', d:'Stepstones Solutions may showcase completed work and client-provided testimonials for references, portfolio use, and advertising. Confidential client information remains private.'}
 ];
-function termsClone(){ return JSON.parse(JSON.stringify(TERM_DEFAULTS)); }
-function termsActive(){ return (state.termsList && state.termsList.length) ? state.termsList : TERM_DEFAULTS; }
+function termsClone(){ return JSON.parse(JSON.stringify((typeof ptypeIsWeb==='function' && ptypeIsWeb()) ? WEB_TERMS : TERM_DEFAULTS)); }
+function termsActive(){ return (state.termsList && state.termsList.length) ? state.termsList : ((typeof ptypeIsWeb==='function' && ptypeIsWeb()) ? WEB_TERMS : TERM_DEFAULTS); }
 function termsEnsure(){ if(!state.termsList || !state.termsList.length) state.termsList = termsClone(); return state.termsList; }
 function termsFromLine(line, i){
   var txt = String(line||'').replace(/^[-•*\d.)\s]+/,'').trim();
@@ -6992,7 +7177,7 @@ const ROADMAP_TIMELINE = [
       {n:'Optimise & Retarget',dur:'Days 36\u201360',img:'assets/roadmap/rm4-optimise.jpg',d:'Refine targeting, search terms, and creatives based on qualified enquiries and booked consultations. Retarget portfolio visitors and engaged audiences.',feats:[{ico:'i-rocket',t:'Retargeting'},{ico:'i-chart',t:'Optimisation'}]},
       {n:'Scale & Review',dur:'Days 61\u201390',img:'assets/roadmap/rm5-review.jpg',d:'Increase spend on campaigns that consistently drive qualified enquiries and consultations. Review enquiries, site visits, and projects won, then agree on the next 90-day plan.',feats:[{ico:'i-trophy',t:'Scale Spend'},{ico:'i-handshake',t:'90-Day Review'}]},
 ];
-function roadmapClone(){ return JSON.parse(JSON.stringify(ROADMAP_TIMELINE)); }
+function roadmapClone(){ return JSON.parse(JSON.stringify((typeof ptypeIsWeb==='function' && ptypeIsWeb()) ? WEB_TIMELINE : ROADMAP_TIMELINE)); }
 const SAMPLES = {
   citrine: { ...COMMON,
     pno:'CG-2026-101', category:'Software Development', theme:'citrine',
@@ -8233,6 +8418,7 @@ function getVal(id){ return document.getElementById(id)?.value || ''; }
 function decodeHtml(s){ if(!s) return ''; const d=document.createElement('div'); d.innerHTML=s; return d.textContent; }
 
 function loadFromObject(d){
+  state.ptype = (arguments[0] && arguments[0].ptype==='website') ? 'website' : 'marketing';
   setVal('f_pno',d.pno); setVal('f_pdate',d.pdate); setVal('f_pvalid',d.pvalid); setVal('f_category',d.category);
   setVal('f_company',d.company); setVal('f_initial',d.initial||(d.company||'').charAt(0));
   setVal('f_logoUrl',d.logoUrl||'');
@@ -8293,7 +8479,7 @@ function loadFromObject(d){
   state.work = swNorm(d.work);
   state.deliverables = (Array.isArray(d.deliverables)&&d.deliverables.length)
     ? d.deliverables.map(g=>({cat:decodeHtml(g.cat), color:g.color||'#d6246a', items:(g.items||[]).map(it=>{ const o={e:it.e||'\u2022', t:decodeHtml(it.t), d:decodeHtml(it.d)}; if(it.m) o.m=String(it.m); return o; })}))
-    : JSON.parse(JSON.stringify(DELIVERABLES));
+    : JSON.parse(JSON.stringify(dlvDefault()));
   renderItemLists();
 }
 
@@ -8519,7 +8705,7 @@ function gatherData(){
     prices:state.prices,
     currency:getVal('f_currency'), tax:parseFloat(getVal('f_tax'))||0, discount:parseFloat(getVal('f_discount'))||0,
     payment:getVal('f_payment'), payHead:getVal('f_payHead'), gstMode:getVal('f_gstMode')||'exclusive',
-    pricing: invPricing(),
+    pricing: invPricing(), ptype: state.ptype==='website'?'website':'marketing',
     years:getVal('f_years'), projects:getVal('f_projects'), clients:getVal('f_clients'),
     quote:getVal('f_quote'), quoteAuthor:getVal('f_quoteAuthor'), quoteRole:getVal('f_quoteRole'),
     ctaH:getVal('f_ctaH'), ctaSub:getVal('f_ctaSub'),
@@ -8586,6 +8772,7 @@ function invPay(id,v){ var e=document.getElementById(id); if(e) e.value=v; invTo
 
 /* ===================== RENDER ===================== */
 function render(skipItems){
+  try{ ptypeSync(); }catch(_){}
   try{ syncBoundDescs(); }catch(_){}
   try{ invSyncLeft(); }catch(_){}
   if(!skipItems) renderItemLists();
@@ -9837,7 +10024,7 @@ function renderSite(){
           <p class="lede reveal reveal-d-2" style="margin-top:18px;max-width:780px">${esc(d.solIntro||('Digital marketing deliverables for '+(d.company||'your business')+'.'))}</p>
 
           <div class="deliver-matrix reveal reveal-d-3">
-            ${(state.deliverables&&state.deliverables.length?state.deliverables:DELIVERABLES).map((g,gi)=>`
+            ${(state.deliverables&&state.deliverables.length?state.deliverables:dlvDefault()).map((g,gi)=>`
               <div class="dlv-group" style="--gc:${g.color}">
                 <div class="dlv-cat">${esc(g.cat)}</div>
                 <div class="dlv-grid">
@@ -11432,6 +11619,7 @@ init = async function init(){
       req:[], scope:[], sol:[], timeline:roadmapClone(), prices:[], work:{reels:[],posters:[]},
       solIntro:'', stack:'', quote:'', quoteAuthor:'', quoteRole:'',
     });
+    try{ if (new URLSearchParams(location.search).get('type') === 'website') ptypeApply('website'); }catch(e){ console.warn(e); }
     render();
     spAttachAutoSave();
     spSetStatus('draft');
