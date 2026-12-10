@@ -5349,6 +5349,60 @@ body:not(.client-view) #previewPane .site .hero-eyebrow:hover{outline:1.5px dash
   .site .est-sec .h-1{text-align:center !important}
   .site .est-sec .lede{text-align:center !important;margin-left:auto !important;margin-right:auto !important}
 }
+
+/* ===== Deliverable details popup (rich) ===== */
+html.dlv-open{overflow:hidden}
+.dlv-modal .dlv-card{width:min(470px,94vw);padding:0;overflow:hidden;display:flex;flex-direction:column;max-height:88vh;border-top:none}
+.dlv-modal .dlv-card.rich{width:min(680px,94vw)}
+.dlv-modal .dlv-hd{position:relative;padding:22px 26px 20px;background:linear-gradient(135deg,color-mix(in srgb,var(--gc) 92%,#000) 0%,var(--gc) 55%,color-mix(in srgb,var(--gc) 70%,#fff) 100%);color:#fff;flex:0 0 auto}
+.dlv-modal .dlv-hd::after{content:"";position:absolute;right:-40px;top:-60px;width:200px;height:200px;border-radius:50%;background:rgba(255,255,255,.12);pointer-events:none}
+.dlv-modal .dlv-x{top:14px;right:14px;background:rgba(255,255,255,.2);color:#fff;z-index:2}
+.dlv-modal .dlv-x:hover{background:rgba(255,255,255,.34)}
+.dlv-modal .dlv-hd-top{display:flex;align-items:center;gap:10px;margin-bottom:14px;padding-right:44px}
+.dlv-modal .dlv-cat-tag{background:rgba(255,255,255,.22);margin:0;backdrop-filter:blur(4px)}
+.dlv-modal .dlv-count{font-family:'Inter Tight',sans-serif;font-size:11.5px;font-weight:700;letter-spacing:.06em;opacity:.85}
+.dlv-modal .dlv-hd-main{display:flex;align-items:center;gap:14px;position:relative;z-index:1}
+.dlv-modal .dlv-big-ico{flex:0 0 60px;width:60px;height:60px;border-radius:16px;background:#fff;display:flex;align-items:center;justify-content:center;font-size:32px;margin:0;filter:none;box-shadow:0 8px 20px rgba(0,0,0,.18)}
+.dlv-modal .dlv-big-nm{color:#fff;margin:0;font-size:24px;line-height:1.18}
+.dlv-modal .dlv-bd{padding:22px 26px 8px;overflow-y:auto;flex:1 1 auto;-webkit-overflow-scrolling:touch}
+.dlv-modal .dlv-big-d{margin:0 0 12px;font-size:15px;line-height:1.68;color:#4a4a55}
+.dlv-modal .dlv-big-d.first{font-size:15.5px;color:#2b2b33}
+.dlv-modal .dlv-pts{display:flex;flex-direction:column;gap:10px;margin:16px 0 4px}
+.dlv-modal .dlv-pt{display:flex;gap:12px;align-items:flex-start;background:#f7f7fa;border:1px solid #ececf1;border-radius:14px;padding:13px 14px}
+.dlv-modal .dlv-pt-ic{flex:0 0 24px;width:24px;height:24px;border-radius:50%;background:color-mix(in srgb,var(--gc) 14%,#fff);color:var(--gc);display:flex;align-items:center;justify-content:center;margin-top:1px}
+.dlv-modal .dlv-pt-ic svg{width:13px;height:13px}
+.dlv-modal .dlv-pt b{display:block;font-family:'Inter Tight',sans-serif;font-size:13.5px;font-weight:800;color:#14141a;margin-bottom:3px;letter-spacing:-.005em}
+.dlv-modal .dlv-pt span{font-family:'Inter Tight',sans-serif;font-size:14px;line-height:1.6;color:#4a4a55}
+.dlv-modal .dlv-ex{margin:14px 0 4px;border-radius:16px;padding:15px 16px 16px;background:linear-gradient(135deg,color-mix(in srgb,var(--gc) 9%,#fff),color-mix(in srgb,var(--gc) 3%,#fff));border:1px solid color-mix(in srgb,var(--gc) 24%,transparent);border-left:4px solid var(--gc)}
+.dlv-modal .dlv-ex-h{display:flex;align-items:center;gap:8px;font-family:'Inter Tight',sans-serif;font-size:11.5px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--gc);margin-bottom:7px}
+.dlv-modal .dlv-ex-ic{width:18px;height:18px;display:inline-flex}
+.dlv-modal .dlv-ex-ic svg{width:18px;height:18px}
+.dlv-modal .dlv-ex-t{font-family:'Inter Tight',sans-serif;font-size:14.5px;line-height:1.65;color:#2b2b33}
+.dlv-modal .dlv-ft{display:flex;gap:10px;padding:14px 18px 16px;border-top:1px solid #efeff3;background:#fff;flex:0 0 auto}
+.dlv-modal .dlv-nav{flex:1 1 0;min-width:0;display:flex;align-items:center;gap:10px;border:1px solid #e6e6ec;background:#fff;border-radius:13px;padding:9px 13px;cursor:pointer;font-family:'Inter Tight',sans-serif;text-align:left;color:#14141a;transition:border-color .15s,background .15s,transform .15s}
+.dlv-modal .dlv-nav.next{justify-content:flex-end;text-align:right}
+.dlv-modal .dlv-nav i{font-style:normal;font-size:16px;color:var(--gc);flex:0 0 auto}
+.dlv-modal .dlv-nav span{min-width:0;font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.dlv-modal .dlv-nav small{display:block;font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#9a9aa6;margin-bottom:1px}
+.dlv-modal .dlv-nav:hover:not(:disabled){border-color:var(--gc);background:color-mix(in srgb,var(--gc) 5%,#fff)}
+.dlv-modal .dlv-nav:disabled{opacity:.35;cursor:default}
+@media (max-width:640px){
+  .dlv-modal{padding:0;align-items:flex-end}
+  .dlv-modal .dlv-card,.dlv-modal .dlv-card.rich{width:100%;max-height:92vh;border-radius:22px 22px 0 0;animation:dlvSheet .26s cubic-bezier(.2,.9,.3,1)}
+  .dlv-modal .dlv-hd{padding:18px 18px 16px}
+  .dlv-modal .dlv-big-ico{flex-basis:50px;width:50px;height:50px;font-size:27px;border-radius:14px}
+  .dlv-modal .dlv-big-nm{font-size:20px}
+  .dlv-modal .dlv-bd{padding:18px 18px 6px}
+  .dlv-modal .dlv-big-d,.dlv-modal .dlv-big-d.first{font-size:14.5px}
+  .dlv-modal .dlv-pt{padding:11px 12px;gap:10px}
+  .dlv-modal .dlv-ft{padding:10px 12px calc(12px + env(safe-area-inset-bottom,0px))}
+  .dlv-modal .dlv-nav{padding:8px 10px}
+  .dlv-modal .dlv-nav span{font-size:12px}
+}
+@keyframes dlvSheet{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+.dlv-ed-m{min-height:74px}
+.dlv-ed-prev{align-self:flex-start;border:1px solid #e2e2e8;background:#fff;border-radius:8px;padding:5px 10px;font-family:'Inter Tight',sans-serif;font-size:11.5px;font-weight:700;color:#4a4a55;cursor:pointer}
+.dlv-ed-prev:hover{border-color:var(--gc);color:var(--gc)}
 </style>
 </head>
 <body>
@@ -6045,20 +6099,64 @@ const DELIVERABLES = [
 const DLV_COLORS=['#d6246a','#7c3aed','#16a34a','#ea580c','#2563eb','#0891b2','#dc2626','#9333ea','#ca8a04','#0d9488','#db2777','#4f46e5'];
 function dlvActive(){ return (state.deliverables && state.deliverables.length) ? state.deliverables : DELIVERABLES; }
 function dlvEnsure(){ if(!state.deliverables || !state.deliverables.length){ state.deliverables = JSON.parse(JSON.stringify(DELIVERABLES)); } return state.deliverables; }
+// Full-details text -> intro paragraphs, points and highlighted client examples.
+//   plain lines            = intro paragraph
+//   * Label: text          = a point with a bold label
+//   * For <client>: text   = a highlighted example
+function dlvParse(txt){
+  var out={intro:[],pts:[]}; var para=[];
+  String(txt||'').replace(/\r/g,'').split('\n').forEach(function(raw){
+    var line=raw.trim();
+    if(!line){ if(para.length){ out.intro.push(para.join(' ')); para=[]; } return; }
+    var b=line.match(/^(?:[*\-•–]|\d+[.)])\s+(.*)$/);
+    if(!b){ if(out.pts.length){ out.pts[out.pts.length-1].x += ' '+line; } else para.push(line); return; }
+    if(para.length){ out.intro.push(para.join(' ')); para=[]; }
+    var body=b[1], lab='', c=body.indexOf(':');
+    if(c>0 && c<=64){ lab=body.slice(0,c).trim(); body=body.slice(c+1).trim(); }
+    out.pts.push({ l:lab, x:body, ex:/^for\b|\bexample\b/i.test(lab) });
+  });
+  if(para.length) out.intro.push(para.join(' '));
+  return out;
+}
+function dlvFlat(){ var a=[]; dlvActive().forEach(function(g,gi){ (g.items||[]).forEach(function(it,ii){ a.push([gi,ii]); }); }); return a; }
 function dlvInfo(gi,ii){
   var g=dlvActive()[gi]; if(!g) return; var it=g.items[ii]; if(!it) return;
   var m=document.getElementById('dlvModal');
-  if(!m){ m=document.createElement('div'); m.id='dlvModal'; m.className='dlv-modal'; m.addEventListener('click',function(e){ if(e.target===m) dlvClose(); }); document.body.appendChild(m); }
-  m.innerHTML='<div class="dlv-card" style="--gc:'+(g.color||'#d6246a')+'">'
-    +'<button class="dlv-x" onclick="dlvClose()" aria-label="Close">&times;</button>'
-    +'<div class="dlv-cat-tag">'+esc(g.cat)+'</div>'
-    +'<div class="dlv-big-ico">'+(it.e||'•')+'</div>'
-    +'<div class="dlv-big-nm">'+esc(it.t)+'</div>'
-    +'<div class="dlv-big-d">'+esc(it.d)+'</div>'
+  if(!m){
+    m=document.createElement('div'); m.id='dlvModal'; m.className='dlv-modal';
+    m.addEventListener('click',function(e){ if(e.target===m) dlvClose(); });
+    document.addEventListener('keydown',function(e){ var mm=document.getElementById('dlvModal'); if(!mm||!mm.classList.contains('show')) return; if(e.key==='Escape') dlvClose(); else if(e.key==='ArrowRight') dlvStep(1); else if(e.key==='ArrowLeft') dlvStep(-1); });
+    document.body.appendChild(m);
+  }
+  var flat=dlvFlat(), pos=0; flat.forEach(function(p,n){ if(p[0]===gi&&p[1]===ii) pos=n; });
+  m.dataset.pos=pos;
+  var P=dlvParse(it.m && String(it.m).trim() ? it.m : it.d);
+  var pts=P.pts.filter(function(x){return !x.ex;}), exs=P.pts.filter(function(x){return x.ex;});
+  var near=function(d){ var q=flat[pos+d]; if(!q) return null; return dlvActive()[q[0]].items[q[1]]; };
+  var pv=near(-1), nx=near(1);
+  var check='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  var spark='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l1.9 5.6a3 3 0 0 0 1.9 1.900L21.400 11.400l-5.600 1.900a3 3 0 0 0-1.900 1.900L12 20.800l-1.900-5.600a3 3 0 0 0-1.900-1.900L2.600 11.400l5.600-1.900a3 3 0 0 0 1.900-1.900z"/></svg>';
+  m.innerHTML='<div class="dlv-card'+((pts.length||exs.length||P.intro.join(' ').length>220)?' rich':'')+'" style="--gc:'+(g.color||'#d6246a')+'" role="dialog" aria-modal="true">'
+    +'<div class="dlv-hd">'
+      +'<button class="dlv-x" onclick="dlvClose()" aria-label="Close">&times;</button>'
+      +'<div class="dlv-hd-top"><span class="dlv-cat-tag">'+esc(g.cat)+'</span><span class="dlv-count">'+(pos+1)+' of '+flat.length+'</span></div>'
+      +'<div class="dlv-hd-main"><div class="dlv-big-ico">'+(it.e||'•')+'</div><div class="dlv-big-nm">'+esc(it.t)+'</div></div>'
+    +'</div>'
+    +'<div class="dlv-bd">'
+      + P.intro.map(function(t,n){ return '<p class="dlv-big-d'+(n?'':' first')+'">'+esc(t)+'</p>'; }).join('')
+      + (pts.length ? '<div class="dlv-pts">'+pts.map(function(x){ return '<div class="dlv-pt"><span class="dlv-pt-ic">'+check+'</span><div>'+(x.l?'<b>'+esc(x.l)+'</b>':'')+'<span>'+esc(x.x)+'</span></div></div>'; }).join('')+'</div>' : '')
+      + exs.map(function(x){ return '<div class="dlv-ex"><div class="dlv-ex-h"><span class="dlv-ex-ic">'+spark+'</span>'+esc(x.l)+'</div><div class="dlv-ex-t">'+esc(x.x)+'</div></div>'; }).join('')
+    +'</div>'
+    +'<div class="dlv-ft">'
+      +'<button class="dlv-nav" '+(pv?'':'disabled')+' onclick="dlvStep(-1)"><i>←</i><span><small>Previous</small>'+(pv?esc(pv.t):'')+'</span></button>'
+      +'<button class="dlv-nav next" '+(nx?'':'disabled')+' onclick="dlvStep(1)"><span><small>Next</small>'+(nx?esc(nx.t):'')+'</span><i>→</i></button>'
+    +'</div>'
     +'</div>';
   m.classList.add('show');
+  try{ document.documentElement.classList.add('dlv-open'); }catch(_){}
 }
-function dlvClose(){ var m=document.getElementById('dlvModal'); if(m) m.classList.remove('show'); }
+function dlvStep(d){ var m=document.getElementById('dlvModal'); if(!m) return; var flat=dlvFlat(); var q=flat[(parseInt(m.dataset.pos,10)||0)+d]; if(q) dlvInfo(q[0],q[1]); }
+function dlvClose(){ var m=document.getElementById('dlvModal'); if(m) m.classList.remove('show'); try{ document.documentElement.classList.remove('dlv-open'); }catch(_){} }
 function dlvCardClick(gi,ii){
   // Client microsite -> show details popup. Editor preview -> jump to that card's fields on the left.
   if(document.body.classList.contains('client-view')){ dlvInfo(gi,ii); return; }
@@ -6093,7 +6191,9 @@ function renderDeliverEditor(){
             +'<input class="dlv-ed-emoji" value="'+esc(it.e)+'" oninput="dlvSetItem('+gi+','+ii+',\'e\',this.value)" maxlength="6" title="Emoji / icon">'
             +'<div class="dlv-ed-fields">'
               +'<input class="dlv-ed-t" value="'+esc(it.t)+'" oninput="dlvSetItem('+gi+','+ii+',\'t\',this.value)" placeholder="Card title">'
-              +'<textarea class="dlv-ed-d" rows="2" oninput="dlvSetItem('+gi+','+ii+',\'d\',this.value)" placeholder="Details shown when the client clicks this card">'+esc(it.d)+'</textarea>'
+              +'<textarea class="dlv-ed-d" rows="2" oninput="dlvSetItem('+gi+','+ii+',\'d\',this.value)" placeholder="Short summary (shown in the popup when no full details are written)">'+esc(it.d)+'</textarea>'
+              +'<textarea class="dlv-ed-d dlv-ed-m" rows="4" oninput="dlvSetItem('+gi+','+ii+',\'m\',this.value)" placeholder="Full details for the popup (optional).&#10;Write the intro as a normal paragraph.&#10;* What we deliver: start a line with * for a point&#10;* For Client Name: a point starting with For becomes a highlighted example">'+esc(it.m||'')+'</textarea>'
+              +'<button type="button" class="dlv-ed-prev" onclick="dlvInfo('+gi+','+ii+')">Preview popup</button>'
             +'</div>'
             +'<div class="dlv-ed-ops">'
               +'<button title="Move up" onclick="dlvMove('+gi+','+ii+',-1)">↑</button>'
