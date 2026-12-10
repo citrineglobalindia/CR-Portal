@@ -10,6 +10,8 @@
   var to=m?'https://proposal.stepstones.in/'+m[1]:'https://crm.stepstones.in'+p;
   location.replace(to+location.search+location.hash);
 }catch(e){}})();</script>
+<script>/* /studio (no trailing slash) breaks relative files such as sp-config.js: always use /studio/ */
+if(location.pathname==='/studio'){ location.replace('/studio/'+location.search+location.hash); }</script>
 <script>/* Client links: never show the editor, not even for a moment while the proposal loads. */
 (function(){try{
   var p=location.pathname,h=location.hash||'',host=location.hostname;
@@ -11737,7 +11739,7 @@ async function spSaveToDB(silent){
       SP.proposalId = data.id;
       SP.mode = 'db-editor';
       // Update URL without reload so refresh keeps us editing
-      history.replaceState(null, '', './index.html?id=' + data.id);
+      history.replaceState(null, '', './?id=' + data.id);
     } else {
       // UPDATE
       const { error } = await SP.sb.from('sp_proposals').update(row).eq('id', SP.proposalId);
