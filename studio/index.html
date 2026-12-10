@@ -10949,6 +10949,7 @@ async function spSaveToDB(silent){
     const d = gatherData();
     const snap = JSON.stringify(d);
     const row = spProposalToRow({ id: SP.proposalId }, d);
+    row.updated_at = new Date().toISOString();   // keeps "last saved" and list order correct
     if (SP.mode === 'db-new'){
       // INSERT
       const { data, error } = await SP.sb.from('sp_proposals').insert(row).select().single();
