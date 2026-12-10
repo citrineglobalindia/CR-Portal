@@ -5581,7 +5581,7 @@ body.client-view .site .req-card:hover .req-foot .arrow{transform:translateX(5px
         <div class="acc-body">
           <div class="row">
             <div class="field"><label>Company Name</label><input type="text" id="f_company" oninput="render()"></div>
-            <div class="field"><label>Logo Initial</label><input type="text" id="f_initial" maxlength="2" oninput="render()"></div>
+            <div class="field"><label>Logo Initial</label><input type="text" id="f_initial" maxlength="2" placeholder="Leave empty for none" oninput="state.initialOff=!this.value.trim();render()"></div>
           </div>
           <div class="field">
             <label>Client Logo</label>
@@ -8426,7 +8426,7 @@ function decodeHtml(s){ if(!s) return ''; const d=document.createElement('div');
 function loadFromObject(d){
   state.ptype = (arguments[0] && arguments[0].ptype==='website') ? 'website' : 'marketing';
   setVal('f_pno',d.pno); setVal('f_pdate',d.pdate); setVal('f_pvalid',d.pvalid); setVal('f_category',d.category);
-  setVal('f_company',d.company); setVal('f_initial',d.initial||(d.company||'').charAt(0));
+  setVal('f_company',d.company); state.initialOff=!!d.noInitial; setVal('f_initial',d.noInitial?'':(d.initial||(d.company||'').charAt(0)));
   setVal('f_logoUrl',d.logoUrl||'');
   updateLogoPreview();
   state.heroImages = Array.isArray(d.heroImages)?d.heroImages.slice():[]; renderHeroList();
@@ -8689,7 +8689,7 @@ function gatherData(){
   return {
     pno:getVal('f_pno'), pdate:getVal('f_pdate'), pvalid:getVal('f_pvalid'),
     category:getVal('f_category'),
-    company:getVal('f_company'), initial:getVal('f_initial')||(getVal('f_company')||'').charAt(0).toUpperCase(),
+    company:getVal('f_company'), initial:state.initialOff?'':(getVal('f_initial')||(getVal('f_company')||'').charAt(0).toUpperCase()), noInitial:!!state.initialOff,
     logoUrl:getVal('f_logoUrl'),
     heroImages: Array.isArray(state.heroImages)?state.heroImages:[],
     est: state.est||{},
@@ -9897,7 +9897,7 @@ function renderSite(){
           <div class="hero-client-card reveal reveal-d-1">
             ${d.logoUrl
               ? `<img src="${esc(d.logoUrl)}" alt="${esc(d.company||'')} logo" />`
-              : `<div class="crest">${esc((d.initial||(d.company||'C').charAt(0)).toUpperCase())}</div>`}
+              : (d.noInitial ? '' : `<div class="crest">${esc((d.initial||(d.company||'C').charAt(0)).toUpperCase())}</div>`)}
             <div class="meta">
               <div class="lbl">Client</div>
               <div class="nm">${esc(d.company||'Client Company')}</div>
@@ -9999,7 +9999,7 @@ function renderSite(){
               <div class="client-card">
                 ${d.logoUrl
                   ? `<img class="logo-img" src="${esc(d.logoUrl)}" alt="${esc(d.company||'')} logo" />`
-                  : `<div class="crest">${esc((d.initial||(d.company||'C').charAt(0)).toUpperCase())}</div>`}
+                  : (d.noInitial ? '' : `<div class="crest">${esc((d.initial||(d.company||'C').charAt(0)).toUpperCase())}</div>`)}
                 <div class="nm">${esc(d.company||'Client Company')}</div>
                 <div class="ind">${esc(d.industry||'Industry')}</div>
                 <div class="ab">${esc(d.clientAbout||'')}</div>
