@@ -5322,10 +5322,12 @@ body.client-view .sp-restore{display:none}
 
 /* ===== section text editing: click-to-edit affordance + tidy panel ===== */
 body:not(.client-view) #previewPane .site section .eyebrow,
+body:not(.client-view) #previewPane .site section .tc-eyebrow,
 body:not(.client-view) #previewPane .site section .h-1,
 body:not(.client-view) #previewPane .site section .lede,
 body:not(.client-view) #previewPane .site .hero-eyebrow{cursor:pointer}
 body:not(.client-view) #previewPane .site section .eyebrow:hover,
+body:not(.client-view) #previewPane .site section .tc-eyebrow:hover,
 body:not(.client-view) #previewPane .site section .h-1:hover,
 body:not(.client-view) #previewPane .site section .lede:hover,
 body:not(.client-view) #previewPane .site .hero-eyebrow:hover{outline:1.5px dashed color-mix(in srgb,var(--acc,#c9962c) 75%,transparent);outline-offset:6px;border-radius:4px}
@@ -6168,7 +6170,7 @@ function bindEditJump(){
     var id = sec.id || (sec.classList.contains('footer-hero')?'cta':'');
     if(!id) return;
     var t=e.target;
-    var kind = t.closest('.hero-eyebrow') ? 'greeting' : t.closest('.eyebrow') ? 'eyebrow' : t.closest('.h-1') ? 'heading' : t.closest('.lede') ? 'desc' : t.closest('.discover-rich') ? 'rich' : '';
+    var kind = t.closest('.hero-eyebrow') ? 'greeting' : t.closest('.eyebrow, .tc-eyebrow') ? 'eyebrow' : t.closest('.h-1') ? 'heading' : t.closest('.lede') ? 'desc' : t.closest('.discover-rich') ? 'rich' : '';
     if(kind && secJumpField(id, kind)) return;
     openEditorFor(id);
   });
@@ -7714,11 +7716,11 @@ function renderSectionControlsHtml(sectionId){
   return `
     <div class="se-mount-block">
       <div class="se-mount-title">Section text · shown at the top of this section</div>
-      <div class="field"><label>Small label (above the heading)</label>
+      ${(sectionId==='pricing'||sectionId==='work') ? '' : `<div class="field"><label>Small label (above the heading)</label>
         <input type="text" data-sec-field="eyebrow" value="${esc(s.eyebrow)}"
           oninput="updateSection(${idx},'eyebrow',this.value);refreshSectionMount('${sectionId}')"
           placeholder="${esc(def.eyebrow||'')}">
-      </div>
+      </div>`}
       <div class="field"><label>Heading</label>
         <input type="text" data-sec-field="heading" value="${esc(s.heading)}"
           oninput="updateSection(${idx},'heading',this.value);refreshSectionMount('${sectionId}')"
