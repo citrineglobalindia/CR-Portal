@@ -10697,7 +10697,7 @@ function acErr(step, msg){ var e=document.getElementById('acErr'+step); if(e) e.
 function acCurrentStep(){ var a=document.querySelector('.accept-step.active'); return a ? parseInt(a.dataset.step,10) : 1; }
 function acSignaturePng(){
   // flatten onto white so the signature shows correctly in emails
-  var c=document.getElementById('sigCanvas'); if(!c) return acceptState.sigDataUrl||'';
+  var c=document.getElementById('sigCanvas'); if(!c || !c.width || !c.height) return acceptState.sigDataUrl||'';
   var o=document.createElement('canvas'); o.width=c.width; o.height=c.height; var g=o.getContext('2d');
   g.fillStyle='#ffffff'; g.fillRect(0,0,o.width,o.height); g.drawImage(c,0,0);
   return o.toDataURL('image/png');
@@ -10748,6 +10748,10 @@ acceptStep = function acceptStep(n){
     return;
   }
   SP_orig.acceptStep(n);
+  if (n === 2){
+    // the canvas can only be sized once this step is visible
+    setTimeout(function(){ var c=document.getElementById('sigCanvas'); if(c && (!c.width || !c.height || !acceptState.hasDraw)){ acceptState.hasDraw=false; acceptState.sigDataUrl=''; setupSigCanvas(); } }, 40);
+  }
 };
 
 /* preview pane scroll = use IntersectionObserver root */
