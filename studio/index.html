@@ -5504,6 +5504,9 @@ body.client-view .site .req-card:hover .req-foot .arrow{transform:translateX(5px
 
 .site .inv-toggle.is-one{grid-template-columns:1fr}
 .site .inv-toggle.is-one button{cursor:default}
+
+body:not(.client-view) #previewPane .site .accept-card{cursor:pointer}
+body:not(.client-view) #previewPane .site .accept-card:hover{outline:1.5px dashed color-mix(in srgb,var(--acc,#c9962c) 75%,transparent);outline-offset:4px}
 </style>
 </head>
 <body>
@@ -5878,6 +5881,9 @@ body.client-view .site .req-card:hover .req-foot .arrow{transform:translateX(5px
             <div class="field"><label>Your Email</label><input type="email" id="f_semail" oninput="render()"></div>
             <div class="field"><label>Your Phone</label><input type="tel" id="f_sphone" oninput="render()"></div>
           </div>
+          <div class="field"><label>Validity note (line under the three options)</label>
+            <textarea id="f_validNote" rows="2" placeholder="Leave empty for the automatic line. Use {date} to insert the Valid Until date." oninput="render()"></textarea>
+            <div class="se-tip">Example: This proposal is valid until {date}. Prices are in Indian Rupees and exclude 18% GST.</div></div>
           <div class="field" style="margin-top:6px"><label>Legacy CTA heading (optional override)</label>
             <input type="text" id="f_ctaH" placeholder="Ready to begin a remarkable journey?" oninput="render()">
           </div>
@@ -6677,6 +6683,7 @@ function bindEditJump(){
     var id = sec.id || (sec.classList.contains('footer-hero')?'cta':'');
     if(!id) return;
     var t=e.target;
+    if(t.closest('.accept-card') && secJumpEl(document.getElementById('f_validNote'))) return;
     var kind = t.closest('.hero-eyebrow') ? 'greeting' : t.closest('.est-badge') ? 'badge' : t.closest('.eyebrow, .tc-eyebrow') ? 'eyebrow' : t.closest('.h-1') ? 'heading' : t.closest('.lede') ? 'desc' : t.closest('.discover-rich') ? 'rich' : '';
     if(kind && secJumpField(id, kind)) return;
     openEditorFor(id);
@@ -8463,7 +8470,7 @@ function loadFromObject(d){
   setVal('f_payment',decodeHtml(d.payment));
   setVal('f_years',d.years); setVal('f_projects',d.projects); setVal('f_clients',d.clients);
   setVal('f_quote',decodeHtml(d.quote)); setVal('f_quoteAuthor',decodeHtml(d.quoteAuthor)); setVal('f_quoteRole',decodeHtml(d.quoteRole));
-  setVal('f_ctaH',decodeHtml(d.ctaH)); setVal('f_ctaSub',decodeHtml(d.ctaSub));
+  setVal('f_ctaH',decodeHtml(d.ctaH)); setVal('f_ctaSub',decodeHtml(d.ctaSub)); setVal('f_validNote', d.validNote||'');
   setVal('f_sender',decodeHtml(d.sender)); setVal('f_role',decodeHtml(d.role));
   setVal('f_semail',(!d.semail || /^hello@stepstones\.in$/i.test(String(d.semail).trim())) ? 'Sales@stepstones.in' : d.semail);
   setVal('f_sphone',(!d.sphone || String(d.sphone).replace(/\D/g,'')==='919000000000') ? '+91 77958 78999' : d.sphone);
@@ -8722,7 +8729,7 @@ function gatherData(){
     pricing: invPricing(), ptype: state.ptype==='website'?'website':'marketing',
     years:getVal('f_years'), projects:getVal('f_projects'), clients:getVal('f_clients'),
     quote:getVal('f_quote'), quoteAuthor:getVal('f_quoteAuthor'), quoteRole:getVal('f_quoteRole'),
-    ctaH:getVal('f_ctaH'), ctaSub:getVal('f_ctaSub'),
+    ctaH:getVal('f_ctaH'), ctaSub:getVal('f_ctaSub'), validNote:getVal('f_validNote'),
     sender:getVal('f_sender'), role:getVal('f_role'),
     semail:getVal('f_semail'), sphone:getVal('f_sphone'),
   };
@@ -10377,7 +10384,9 @@ function renderSite(){
 
           <div class="accept-card reveal reveal-d-4">
             <span class="acc-tag">Validity</span>
-            <span>This proposal is valid until <b>${fmtDate(d.pvalid)}</b>. All quoted figures in <b>${esc(d.currency==='₹'?'Indian Rupees (₹)':d.currency)}</b>, inclusive of taxes.</span>
+            <span data-validnote>${(d.validNote||'').trim()
+              ? esc(d.validNote.trim()).split('{date}').join('<b>'+fmtDate(d.pvalid)+'</b>').replace(/\n/g,'<br>')
+              : `This proposal is valid until <b>${fmtDate(d.pvalid)}</b>. All quoted figures in <b>${esc(d.currency==='₹'?'Indian Rupees (₹)':d.currency)}</b>, ${d.gstMode==='inclusive'?'inclusive of taxes':('exclusive of '+(Number(d.tax)||0)+'% GST')}.`}</span>
           </div>
         </div>
       </section>
