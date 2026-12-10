@@ -5182,6 +5182,118 @@
 @media (max-width:760px){ .site .footer-adv .fa-bottom .fa-by b{display:block;font-size:15.5px} }
 
 .ac-err{color:#d43c3c;font-size:13px;font-weight:600;min-height:18px;margin:8px 0 0}
+
+/* ============= SCHEDULE A CALL ============= */
+.call-modal{max-width:760px}
+.call-head-sub{font-size:12px;color:rgba(255,255,255,.66);margin-top:5px;font-family:'Manrope',sans-serif;letter-spacing:.01em}
+.call-steps{display:flex;background:#faf8f4;border-bottom:1px solid #e8e5dd}
+.call-steps .st{flex:1;padding:13px 10px;font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:#a09a8c;display:flex;align-items:center;justify-content:center;gap:8px;border-right:1px solid #e8e5dd}
+.call-steps .st:last-child{border-right:none}
+.call-steps .st i{font-style:normal;width:20px;height:20px;border-radius:50%;border:1px solid currentColor;display:inline-flex;align-items:center;justify-content:center;font-size:10px;letter-spacing:0}
+.call-steps .st.on{color:#0d0d0d;background:#fff}
+.call-steps .st.on i{background:#0d0d0d;border-color:#0d0d0d;color:#fff}
+.call-steps .st.done{color:#0d0d0d}
+.call-steps .st.done i{background:var(--client-accent,#d4a017);border-color:var(--client-accent,#d4a017);color:#fff}
+.call-step{display:none;animation:fadeInUp .4s cubic-bezier(.16,1,.3,1)}
+.call-step.active{display:block}
+.call-lbl{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.2em;text-transform:uppercase;font-weight:500;color:#7a7a7a;margin:22px 0 10px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.call-step .call-lbl:first-child{margin-top:0}
+.call-lbl small{font-family:'Manrope',sans-serif;letter-spacing:0;text-transform:none;font-size:13.5px;color:#0d0d0d;font-weight:600}
+.call-days-wrap{display:flex;align-items:stretch;gap:6px}
+.call-nav{flex:0 0 32px;border:1px solid #e8e5dd;background:#fff;font-size:20px;line-height:1;cursor:pointer;color:#0d0d0d;font-family:inherit;border-radius:10px}
+.call-nav:hover{background:#faf8f4}
+.call-days{display:flex;gap:8px;overflow-x:auto;scroll-behavior:smooth;scrollbar-width:none;padding:3px;flex:1;min-width:0}
+.call-days::-webkit-scrollbar{display:none}
+.call-day{flex:0 0 66px;border:1px solid #e8e5dd;background:#fff;border-radius:12px;padding:9px 4px 8px;text-align:center;cursor:pointer;font-family:'Manrope',sans-serif;transition:border-color .15s,background .15s,transform .15s;position:relative}
+.call-day .w{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#8a8170;font-weight:700}
+.call-day .n{font-size:22px;font-weight:700;color:#0d0d0d;line-height:1.25}
+.call-day .m{font-size:10.5px;color:#8a8170;font-weight:600}
+.call-day:hover:not(:disabled){border-color:var(--client-accent,#d4a017);transform:translateY(-1px)}
+.call-day.on{background:#0d0d0d;border-color:#0d0d0d}
+.call-day.on .n{color:#fff}
+.call-day.on .w,.call-day.on .m{color:rgba(255,255,255,.7)}
+.call-day.on::after{content:"";position:absolute;left:50%;bottom:-3px;width:22px;height:3px;margin-left:-11px;background:var(--client-accent,#d4a017);border-radius:2px}
+.call-day:disabled{opacity:.4;cursor:not-allowed;background:#f7f5f0}
+.call-day .few{display:block;font-size:9px;color:#c2571f;font-weight:700;margin-top:1px}
+.call-day.on .few{color:#ffd0b0}
+.call-grp{font-size:12px;font-weight:700;color:#5b5348;margin:14px 0 8px;display:flex;align-items:center;gap:8px}
+.call-grp:first-child{margin-top:0}
+.call-grp::after{content:"";flex:1;height:1px;background:#eee9dd}
+.call-slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px}
+.call-slot{border:1px solid #e8e5dd;background:#fff;border-radius:10px;padding:11px 6px;font-size:13.5px;font-weight:600;color:#0d0d0d;cursor:pointer;font-family:'Manrope',sans-serif;transition:border-color .15s,background .15s}
+.call-slot:hover:not(:disabled){border-color:var(--client-accent,#d4a017);background:#fffdf7}
+.call-slot.on{background:#0d0d0d;color:#fff;border-color:#0d0d0d;box-shadow:0 0 0 2px var(--client-accent,#d4a017)}
+.call-slot:disabled{color:#b9b3a6;background:#f7f5f0;text-decoration:line-through;cursor:not-allowed}
+.call-empty{font-size:13.5px;color:#7a7a7a;padding:18px 14px;border:1px dashed #dcd6c8;border-radius:12px;text-align:center;line-height:1.6}
+.call-loading{font-size:13px;color:#8a8170;padding:14px 0}
+.call-local{font-size:12.5px;color:#5b5348;margin-top:10px;min-height:18px}
+.call-modes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.call-mode{border:1px solid #e8e5dd;background:#fff;border-radius:12px;padding:12px;text-align:left;cursor:pointer;font-family:'Manrope',sans-serif;display:flex;gap:10px;align-items:center;transition:border-color .15s,background .15s}
+.call-mode svg{width:20px;height:20px;flex:0 0 20px;color:#5b5348}
+.call-mode b{display:block;font-size:13.5px;color:#0d0d0d;font-weight:700}
+.call-mode span span{display:block;font-size:11.5px;color:#8a8170;margin-top:1px}
+.call-mode:hover{border-color:var(--client-accent,#d4a017)}
+.call-mode.on{border-color:#0d0d0d;box-shadow:0 0 0 1px #0d0d0d;background:#faf8f4}
+.call-mode.on svg{color:var(--client-accent,#d4a017)}
+.call-actions{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:24px;padding-top:18px;border-top:1px solid #eee9dd}
+.call-pick{font-size:13px;color:#7a7a7a;line-height:1.45}
+.call-pick b{color:#0d0d0d;display:block;font-size:14px}
+.call-btn{padding:14px 28px;background:#0d0d0d;color:#fff;border:1px solid #0d0d0d;cursor:pointer;font-family:'DM Mono',monospace;font-size:11px;letter-spacing:.18em;text-transform:uppercase;font-weight:600;white-space:nowrap;transition:background .2s,border-color .2s}
+.call-btn:hover{background:var(--client-accent,#d4a017);border-color:var(--client-accent,#d4a017)}
+.call-btn:disabled{background:#e8e5dd;border-color:#e8e5dd;color:#a0a0a0;cursor:not-allowed}
+.call-btn.ghost{background:transparent;color:#5a5a5a;border-color:#e8e5dd}
+.call-btn.ghost:hover{background:#faf8f4;color:#0d0d0d;border-color:#e8e5dd}
+.call-summary{display:flex;justify-content:space-between;align-items:center;gap:12px;background:#faf8f4;border:1px solid #e8e5dd;border-left:3px solid var(--client-accent,#d4a017);padding:14px 16px;margin-bottom:20px}
+.call-summary b{display:block;font-size:15px;color:#0d0d0d;font-family:'Manrope',sans-serif}
+.call-summary span{font-size:12.5px;color:#7a7a7a}
+.call-summary button{background:none;border:none;color:#0d0d0d;font-size:12.5px;font-weight:700;text-decoration:underline;cursor:pointer;font-family:inherit;white-space:nowrap}
+.call-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.call-field{display:flex;flex-direction:column;margin-bottom:14px}
+.call-field label{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.2em;color:#7a7a7a;text-transform:uppercase;font-weight:500;margin-bottom:8px}
+.call-field label em{font-style:normal;letter-spacing:.06em;text-transform:none;color:#a09a8c}
+.call-field input,.call-field textarea{padding:13px 15px;border:1px solid #e8e5dd;background:#fff;color:#0d0d0d;font-size:15px;font-family:'Manrope',sans-serif;width:100%;box-sizing:border-box;border-radius:0}
+.call-field textarea{resize:vertical;min-height:96px;line-height:1.55}
+.call-field input:focus,.call-field textarea:focus{outline:none;border-color:var(--client-accent,#d4a017)}
+.call-topics{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.call-topic{border:1px solid #e8e5dd;background:#fff;border-radius:999px;padding:7px 13px;font-size:12.5px;font-weight:600;color:#5b5348;cursor:pointer;font-family:'Manrope',sans-serif;transition:all .15s}
+.call-topic:hover{border-color:var(--client-accent,#d4a017)}
+.call-topic.on{background:#0d0d0d;border-color:#0d0d0d;color:#fff}
+.call-count{font-size:11px;color:#a09a8c;text-align:right;margin-top:5px}
+.call-done{text-align:center;padding:6px 0 4px}
+.call-done-ic{width:68px;height:68px;border-radius:50%;background:var(--client-accent,#d4a017);color:#fff;display:flex;align-items:center;justify-content:center;margin:0 auto 18px;box-shadow:0 0 0 8px color-mix(in srgb,var(--client-accent,#d4a017) 16%,transparent)}
+.call-done-ic svg{width:32px;height:32px}
+.call-done .h{font-family:'Fraunces',serif;font-size:26px;font-weight:500;color:#0d0d0d;letter-spacing:-.01em}
+.call-done .s{font-size:14px;color:#5a5a5a;line-height:1.65;max-width:480px;margin:10px auto 0}
+.call-done-card{margin:22px auto 0;max-width:440px;text-align:left;background:#faf8f4;border:1px solid #e8e5dd;padding:4px 18px}
+.call-done-card div{display:flex;justify-content:space-between;gap:14px;padding:11px 0;border-bottom:1px solid #eee9dd;font-size:13.5px}
+.call-done-card div:last-child{border-bottom:none}
+.call-done-card span{color:#7a7a7a}
+.call-done-card b{color:#0d0d0d;text-align:right}
+.call-done-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:22px}
+.call-done-actions a,.call-done-actions button{text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.site button.cta-card{appearance:none;-webkit-appearance:none;font:inherit;width:100%}
+@media (max-width:760px){
+  .call-steps .st{padding:10px 4px;font-size:8.5px;letter-spacing:.1em;gap:5px}
+  .call-steps .st i{width:17px;height:17px;font-size:9px}
+  .call-head-sub{font-size:11px}
+  .call-nav{display:none}
+  .call-day{flex-basis:58px}
+  .call-day .n{font-size:20px}
+  .call-slots{grid-template-columns:repeat(3,1fr);gap:6px}
+  .call-slot{padding:10px 2px;font-size:12.5px}
+  .call-modes{grid-template-columns:1fr;gap:6px}
+  .call-mode{padding:10px 12px}
+  .call-row{grid-template-columns:1fr 1fr;gap:8px}
+  .call-field input,.call-field textarea{padding:11px 12px;font-size:14px}
+  .call-field label{font-size:9px;letter-spacing:.14em}
+  .call-actions{flex-direction:column;align-items:stretch;gap:10px;margin-top:18px}
+  .call-actions .call-btn{width:100%;padding:13px}
+  .call-actions .call-btn.ghost{order:2}
+  .call-pick{text-align:center}
+  .call-done .h{font-size:22px}
+  .call-done-actions{flex-direction:column}
+  .call-done-actions .call-btn{width:100%}
+}
 </style>
 </head>
 <body>
@@ -5630,6 +5742,75 @@
     </div>
     <div class="modal-body">
       <div class="showcase-grid" id="showcaseGrid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============= SCHEDULE A CALL MODAL ============= -->
+<div class="accept-modal-bg" id="callModalBg" onclick="if(event.target===this) closeCallModal()">
+  <div class="accept-modal call-modal" role="dialog" aria-modal="true" aria-labelledby="callTitle">
+    <div class="accept-modal-head">
+      <div><h3 id="callTitle">Schedule a Call</h3><div class="call-head-sub">30 minutes with the Stepstones team · times in India Standard Time</div></div>
+      <button class="close" onclick="closeCallModal()" aria-label="Close">×</button>
+    </div>
+    <div class="call-steps" id="callSteps">
+      <div class="st on" data-s="1"><i>1</i>Pick a time</div>
+      <div class="st" data-s="2"><i>2</i>Your details</div>
+      <div class="st" data-s="3"><i>3</i>Done</div>
+    </div>
+    <div class="accept-modal-body">
+      <!-- Step 1 -->
+      <div class="call-step active" data-step="1">
+        <div class="call-lbl">Choose a day <small id="callMonth"></small></div>
+        <div class="call-days-wrap">
+          <button class="call-nav" type="button" onclick="callScrollDays(-1)" aria-label="Earlier days">‹</button>
+          <div class="call-days" id="callDays"></div>
+          <button class="call-nav" type="button" onclick="callScrollDays(1)" aria-label="Later days">›</button>
+        </div>
+        <div class="call-lbl">Choose a time <small id="callDayLbl"></small></div>
+        <div id="callSlots"></div>
+        <div class="call-local" id="callLocal"></div>
+        <div class="call-lbl">How should we reach you?</div>
+        <div class="call-modes" id="callModes"></div>
+        <div class="ac-err" id="callErr1"></div>
+        <div class="call-actions">
+          <span class="call-pick" id="callPick">No time selected yet</span>
+          <button class="call-btn" type="button" onclick="callGo(2)">Continue →</button>
+        </div>
+      </div>
+      <!-- Step 2 -->
+      <div class="call-step" data-step="2">
+        <div class="call-summary"><div><b id="callSumWhen"></b><span id="callSumHow"></span></div><button type="button" onclick="callGo(1)">Change</button></div>
+        <div class="call-row">
+          <div class="call-field"><label for="call_name">Full name</label><input type="text" id="call_name" autocomplete="name" placeholder="Your name"></div>
+          <div class="call-field"><label for="call_email">Email</label><input type="email" id="call_email" autocomplete="email" placeholder="you@company.com"></div>
+        </div>
+        <div class="call-row">
+          <div class="call-field"><label for="call_phone" id="callPhoneLbl">Phone</label><input type="tel" id="call_phone" autocomplete="tel" placeholder="+91 98765 43210"></div>
+          <div class="call-field"><label for="call_company">Company</label><input type="text" id="call_company" autocomplete="organization" placeholder="Company name"></div>
+        </div>
+        <div class="call-field">
+          <label for="call_msg">What would you like to discuss? <em>(optional)</em></label>
+          <div class="call-topics" id="callTopics"></div>
+          <textarea id="call_msg" rows="4" maxlength="1500" placeholder="Add anything that will help us prepare for the call." oninput="callCount()"></textarea>
+          <div class="call-count" id="callCount">0 / 1500</div>
+        </div>
+        <div class="ac-err" id="callErr2"></div>
+        <div class="call-actions">
+          <button class="call-btn ghost" type="button" onclick="callGo(1)">← Back</button>
+          <button class="call-btn" type="button" id="callSubmitBtn" onclick="callSubmit()">Request this call</button>
+        </div>
+      </div>
+      <!-- Step 3 -->
+      <div class="call-step" data-step="3">
+        <div class="call-done">
+          <div class="call-done-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+          <div class="h" id="callDoneH">Call request sent</div>
+          <div class="s" id="callDoneS"></div>
+          <div class="call-done-card" id="callDoneCard"></div>
+          <div class="call-done-actions" id="callDoneActions"></div>
+        </div>
+      </div>
     </div>
   </div>
 </div>
@@ -9064,6 +9245,7 @@ function renderSite(){
         <a class="nav-m-link" href="#timeline">Timeline <span class="arr">→</span></a>
         <a class="nav-m-link" href="#pricing">Investment <span class="arr">→</span></a>
         <a class="nav-m-link" href="#terms">Terms <span class="arr">→</span></a>
+        <a class="nav-m-link" href="#cta" onclick="setTimeout(openCallModal,350)">Schedule a Call <span class="arr">→</span></a>
         <a class="nav-m-cta" href="#cta">Accept Proposal</a>
       </div>
 
@@ -9486,12 +9668,12 @@ function renderSite(){
               <div class="d">Review the terms, add your e-signature, and accept. We'll receive the signed acceptance instantly and kick off this week.</div>
               <div class="arrow">Accept Proposal →</div>
             </button>
-            <a class="cta-card" href="mailto:${esc(d.semail||'Sales@stepstones.in')}?subject=${encodeURIComponent('Schedule a call — '+(d.title||'')+' Proposal — '+(d.pno||''))}&body=${encodeURIComponent('Hi '+(d.sender||'Sadhan')+',\n\nWe\'d like to schedule a call to discuss the proposal. Please share a few time slots.\n\nThanks,\n'+(d.contact||''))}">
+            <button class="cta-card" type="button" onclick="openCallModal()">
               <div class="ix">02 · Discuss</div>
               <div class="t">Schedule a Call With Us</div>
-              <div class="d">Want to talk it through first? Send us a quick note and we'll set up a 30-minute call this week.</div>
-              <div class="arrow">Send a Calendar Request →</div>
-            </a>
+              <div class="d">Want to talk it through first? Pick a day and time that suits you, tell us what you'd like to cover, and we'll confirm a 30-minute call.</div>
+              <div class="arrow">Pick a Time →</div>
+            </button>
             <a class="cta-card" href="mailto:${esc(d.semail||'Sales@stepstones.in')}?subject=${encodeURIComponent('Questions on — '+(d.title||'')+' Proposal — '+(d.pno||''))}&body=${encodeURIComponent('Hi '+(d.sender||'Sadhan')+',\n\nA few questions about the proposal:\n\n1.\n2.\n3.\n\nThanks,\n'+(d.contact||''))}">
               <div class="ix">03 · Ask</div>
               <div class="t">Send Us Your Questions</div>
@@ -9756,6 +9938,188 @@ function attachFooterPillars(){
     });
   }, { root, threshold: 0.15 });
   obs.observe(hero);
+}
+
+// ============= SCHEDULE A CALL =============
+const CALL_CFG = { startMin:600, endMin:1140, step:30, closedDays:[0], leadMin:120, horizonDays:21, dur:30, offsetMin:330 };
+const CALL_MODES = {
+  phone:   ['Phone call',    'We call your number',        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>'],
+  video:   ['Video call',    'Google Meet link by email',  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="M16 10l6-3v10l-6-3z"/></svg>'],
+  whatsapp:['WhatsApp call', 'We call you on WhatsApp',    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 21l2.1-5.3A8.5 8.5 0 1 1 21 11.5z"/><path d="M9 9.5c0 3 2.5 5.500 5.500 5.500"/></svg>']
+};
+const CALL_TOPICS = ['Scope & deliverables','Pricing & payment terms','Timeline','Customising the plan','Getting started'];
+const CALL_DOW = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const CALL_DOWL = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const CALL_MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const CALL_MONL = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const callState = { cfg:CALL_CFG, taken:{}, day:null, slot:null, mode:'phone', step:1, busy:false, loading:false, topics:{}, result:null };
+
+function callLive(){ return (typeof SP !== 'undefined' && SP.mode === 'db-client' && SP.proposalId && SP.sb); }
+function callEl(id){ return document.getElementById(id); }
+function callKey(dt){ return dt.getUTCFullYear()+'-'+String(dt.getUTCMonth()+1).padStart(2,'0')+'-'+String(dt.getUTCDate()).padStart(2,'0'); }
+function callSlotMs(key, mins){ const p = key.split('-').map(Number); return Date.UTC(p[0], p[1]-1, p[2], 0, mins) - callState.cfg.offsetMin*60000; }
+function callFmtTime(mins){ const h = Math.floor(mins/60), m = mins%60; return ((h%12)||12)+':'+String(m).padStart(2,'0')+' '+(h<12?'AM':'PM'); }
+function callSlotsFor(key){
+  const c = callState.cfg, out = [], min = Date.now()+c.leadMin*60000, max = Date.now()+(c.horizonDays+1)*86400000;
+  for (let m = c.startMin; m + c.dur <= c.endMin; m += c.step){
+    const ms = callSlotMs(key, m); if (ms < min || ms > max) continue;
+    const iso = new Date(ms).toISOString();
+    out.push({ ms:ms, mins:m, iso:iso, taken:!!callState.taken[iso] });
+  }
+  return out;
+}
+function callDays(){
+  const c = callState.cfg, out = [];
+  const ist = new Date(Date.now() + c.offsetMin*60000);
+  for (let i = 0; i <= c.horizonDays; i++){
+    const dt = new Date(Date.UTC(ist.getUTCFullYear(), ist.getUTCMonth(), ist.getUTCDate()+i));
+    const key = callKey(dt), dow = dt.getUTCDay(), closed = c.closedDays.indexOf(dow) >= 0;
+    const slots = closed ? [] : callSlotsFor(key);
+    out.push({ key:key, dt:dt, dow:dow, closed:closed, free:slots.filter(function(x){return !x.taken;}).length, total:slots.length });
+  }
+  return out;
+}
+function callDayLabel(key, long){ const p = key.split('-').map(Number); const dt = new Date(Date.UTC(p[0],p[1]-1,p[2])); return long ? (CALL_DOWL[dt.getUTCDay()]+', '+p[2]+' '+CALL_MONL[p[1]-1]) : (CALL_DOW[dt.getUTCDay()]+', '+p[2]+' '+CALL_MON[p[1]-1]); }
+function callWhenText(){ const sl = callState.slot; if (!sl) return ''; return callDayLabel(callState.day, false)+' · '+callFmtTime(sl.mins)+' IST'; }
+
+function openCallModal(){
+  const d = (typeof gatherData === 'function') ? gatherData() : {};
+  setVal('call_name', d.contact||''); setVal('call_email', d.email||''); setVal('call_phone', d.phone||''); setVal('call_company', d.company||''); setVal('call_msg', '');
+  callState.slot = null; callState.day = null; callState.mode = 'phone'; callState.busy = false; callState.topics = {}; callState.result = null;
+  ['callErr1','callErr2'].forEach(function(id){ const e = callEl(id); if (e) e.textContent = ''; });
+  const btn = callEl('callSubmitBtn'); if (btn){ btn.disabled = false; btn.textContent = 'Request this call'; }
+  callCount();
+  callGo(1, true);
+  callEl('callModalBg').classList.add('show');
+  callRenderPick();
+  if (callLive()){
+    callState.loading = true; callRenderPick();
+    callInvoke({ action:'slots' }).then(function(j){
+      callState.loading = false;
+      if (j && j.ok){ callState.taken = {}; (j.taken||[]).forEach(function(t){ callState.taken[new Date(t).toISOString()] = 1; }); if (j.config) callState.cfg = Object.assign({}, CALL_CFG, j.config); }
+      callState.day = null; callRenderPick();
+    });
+  }
+}
+function closeCallModal(){ callEl('callModalBg').classList.remove('show'); }
+document.addEventListener('keydown', function(e){ if (e.key === 'Escape'){ const m = callEl('callModalBg'); if (m && m.classList.contains('show')) closeCallModal(); } });
+
+async function callInvoke(body){
+  try{
+    const r = await SP.sb.functions.invoke('proposal-call', { body: body });
+    if (r.error){ let j = null; try{ j = await r.error.context.json(); }catch(_e){} return j || { error:'We could not reach the server. Please check your connection and try again.' }; }
+    return r.data;
+  }catch(_e){ return { error:'We could not reach the server. Please check your connection and try again.' }; }
+}
+
+function callRenderPick(){
+  const days = callDays();
+  if (!callState.day || !days.some(function(x){ return x.key === callState.day && x.free; })){
+    const first = days.find(function(x){ return x.free > 0; });
+    callState.day = first ? first.key : null; callState.slot = null;
+  }
+  const dEl = callEl('callDays');
+  dEl.innerHTML = days.map(function(x){
+    const off = x.closed || !x.free;
+    const few = (!off && x.free <= 3) ? '<span class="few">'+x.free+' left</span>' : '';
+    return '<button type="button" class="call-day'+(x.key===callState.day?' on':'')+'" data-k="'+x.key+'" '+(off?'disabled title="'+(x.closed?'Closed':'Fully booked')+'"':'')+' onclick="callPickDay(\''+x.key+'\')"><div class="w">'+CALL_DOW[x.dow]+'</div><div class="n">'+x.dt.getUTCDate()+'</div><div class="m">'+CALL_MON[x.dt.getUTCMonth()]+'</div>'+few+'</button>';
+  }).join('');
+  const sEl = callEl('callSlots');
+  if (callState.loading){ sEl.innerHTML = '<div class="call-loading">Checking available times…</div>'; }
+  else if (!callState.day){ sEl.innerHTML = '<div class="call-empty">No open times in the next three weeks.<br>Please email us and we will find a time that works.</div>'; }
+  else {
+    const slots = callSlotsFor(callState.day);
+    const groups = [['Morning',0,720],['Afternoon',720,960],['Evening',960,1440]];
+    sEl.innerHTML = groups.map(function(g){
+      const list = slots.filter(function(x){ return x.mins >= g[1] && x.mins < g[2]; });
+      if (!list.length) return '';
+      return '<div class="call-grp">'+g[0]+'</div><div class="call-slots">'+list.map(function(x){
+        return '<button type="button" class="call-slot'+(callState.slot && callState.slot.iso===x.iso?' on':'')+'" '+(x.taken?'disabled title="Already booked"':'')+' onclick="callPickSlot(\''+x.iso+'\')">'+callFmtTime(x.mins)+'</button>';
+      }).join('')+'</div>';
+    }).join('') || '<div class="call-empty">No times left on this day. Please choose another day.</div>';
+  }
+  const p = callState.day ? callState.day.split('-').map(Number) : null;
+  callEl('callDayLbl').textContent = callState.day ? '— '+callDayLabel(callState.day, true) : '';
+  callEl('callMonth').textContent = p ? '— '+CALL_MONL[p[1]-1]+' '+p[0] : '';
+  callEl('callModes').innerHTML = Object.keys(CALL_MODES).map(function(k){ const m = CALL_MODES[k]; return '<button type="button" class="call-mode'+(callState.mode===k?' on':'')+'" onclick="callPickMode(\''+k+'\')">'+m[2]+'<span><b>'+m[0]+'</b><span>'+m[1]+'</span></span></button>'; }).join('');
+  const sl = callState.slot;
+  callEl('callPick').innerHTML = sl ? '<b>'+callWhenText()+'</b>'+callState.cfg.dur+' minutes · '+CALL_MODES[callState.mode][0] : 'No time selected yet';
+  let local = '';
+  if (sl){
+    const dt = new Date(sl.ms);
+    if (dt.getTimezoneOffset() !== -callState.cfg.offsetMin){
+      let tz = ''; try{ tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; }catch(_e){}
+      local = 'That is '+dt.toLocaleString([], { weekday:'short', day:'numeric', month:'short', hour:'numeric', minute:'2-digit' })+' in your time zone'+(tz?' ('+tz.replace(/_/g,' ')+')':'')+'.';
+    }
+  }
+  callEl('callLocal').textContent = local;
+  const on = dEl.querySelector('.call-day.on'); if (on && dEl.scrollWidth > dEl.clientWidth){ const want = on.offsetLeft - dEl.offsetLeft - 8; if (want < dEl.scrollLeft || want > dEl.scrollLeft + dEl.clientWidth - 80) dEl.scrollLeft = want; }
+}
+function callScrollDays(dir){ const e = callEl('callDays'); e.scrollLeft += dir * Math.max(200, e.clientWidth * 0.8); }
+function callPickDay(k){ callState.day = k; callState.slot = null; callEl('callErr1').textContent = ''; callRenderPick(); }
+function callPickSlot(iso){ const sl = callSlotsFor(callState.day).find(function(x){ return x.iso === iso; }); if (!sl || sl.taken) return; callState.slot = sl; callEl('callErr1').textContent = ''; callRenderPick(); }
+function callPickMode(k){ callState.mode = k; callRenderPick(); }
+function callCount(){ const t = callEl('call_msg'); const c = callEl('callCount'); if (t && c) c.textContent = t.value.length+' / 1500'; }
+function callTopic(i){
+  const t = CALL_TOPICS[i], ta = callEl('call_msg'), line = '• '+t;
+  if (callState.topics[i]){ delete callState.topics[i]; ta.value = ta.value.split('\n').filter(function(l){ return l.trim() !== line; }).join('\n'); }
+  else { callState.topics[i] = 1; ta.value = (ta.value && !/\n$/.test(ta.value) ? ta.value+'\n' : ta.value)+line+'\n'; }
+  callRenderTopics(); callCount();
+}
+function callRenderTopics(){ callEl('callTopics').innerHTML = CALL_TOPICS.map(function(t,i){ return '<button type="button" class="call-topic'+(callState.topics[i]?' on':'')+'" onclick="callTopic('+i+')">'+t.replace(/&/g,'&amp;')+'</button>'; }).join(''); }
+
+function callGo(n, silent){
+  if (n === 2 && !silent){
+    if (!callState.slot){ callEl('callErr1').textContent = 'Please choose a day and a time for the call.'; return; }
+    callEl('callSumWhen').textContent = callDayLabel(callState.day, true)+' · '+callFmtTime(callState.slot.mins)+' IST';
+    callEl('callSumHow').textContent = callState.cfg.dur+' minutes · '+CALL_MODES[callState.mode][0];
+    callEl('callPhoneLbl').innerHTML = callState.mode === 'video' ? 'Phone <em>(optional)</em>' : (callState.mode === 'whatsapp' ? 'WhatsApp number' : 'Phone');
+    callRenderTopics();
+  }
+  callState.step = n;
+  document.querySelectorAll('#callModalBg .call-step').forEach(function(x){ x.classList.toggle('active', x.dataset.step == String(n)); });
+  document.querySelectorAll('#callSteps .st').forEach(function(x){ const k = parseInt(x.dataset.s,10); x.classList.toggle('on', k === n); x.classList.toggle('done', k < n); });
+  const box = document.querySelector('#callModalBg .accept-modal'); if (box) box.scrollTop = 0;
+  if (n === 2 && !silent){ const f = callEl('call_name'); if (f && !f.value) setTimeout(function(){ f.focus(); }, 60); }
+}
+
+function callSubmit(){
+  if (callState.busy) return;
+  const err = callEl('callErr2'); err.textContent = '';
+  const name = callEl('call_name').value.trim(), email = callEl('call_email').value.trim(), phone = callEl('call_phone').value.trim(), company = callEl('call_company').value.trim(), msg = callEl('call_msg').value.trim();
+  if (name.length < 2){ err.textContent = 'Please enter your name.'; callEl('call_name').focus(); return; }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){ err.textContent = 'Please enter a valid email address.'; callEl('call_email').focus(); return; }
+  if (callState.mode !== 'video' && phone.replace(/\D/g,'').length < 7){ err.textContent = 'Please enter a phone number we can call.'; callEl('call_phone').focus(); return; }
+  if (!callState.slot){ callGo(1, true); callEl('callErr1').textContent = 'Please choose a day and a time for the call.'; return; }
+  const info = { name:name, email:email, phone:phone, when:callDayLabel(callState.day, true)+' · '+callFmtTime(callState.slot.mins)+' IST', mode:CALL_MODES[callState.mode][0] };
+  if (!callLive()){ callState.result = { preview:true }; callDone(info); return; }
+  let tz = ''; try{ tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; }catch(_e){}
+  const btn = callEl('callSubmitBtn'); callState.busy = true; btn.disabled = true; btn.textContent = 'Sending…';
+  callInvoke({ action:'book', proposal_id:SP.proposalId, name:name, email:email, phone:phone, company:company, mode:callState.mode, slot_at:callState.slot.iso, message:msg, tz:tz, link:location.href }).then(function(j){
+    callState.busy = false; btn.disabled = false; btn.textContent = 'Request this call';
+    if (j && j.ok){ callState.result = j; callDone(info); return; }
+    if (j && j.code === 'slot_taken'){ callState.taken[callState.slot.iso] = 1; callState.slot = null; callGo(1, true); callRenderPick(); callEl('callErr1').textContent = 'That time was just taken. Please pick another one.'; return; }
+    err.textContent = (j && j.error) || 'Something went wrong. Please try again.';
+  });
+}
+function callDone(info){
+  const r = callState.result || {};
+  callEl('callDoneH').textContent = r.preview ? 'Preview only' : 'Call request sent';
+  callEl('callDoneS').textContent = r.preview
+    ? 'This is how the confirmation looks. Requests are only sent from the shared client link.'
+    : 'Thank you, '+info.name+'. We will confirm your call by email'+(r.emailed && r.emailed.customer ? ' — a copy of your request is on its way to '+info.email : '')+'.';
+  callEl('callDoneCard').innerHTML = [['When', info.when], ['Duration', callState.cfg.dur+' minutes'], ['Call type', info.mode], ['Status', r.preview ? 'Not sent' : 'Awaiting confirmation']].map(function(x){ return '<div><span>'+x[0]+'</span><b>'+String(x[1]).replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</b></div>'; }).join('');
+  let a = '';
+  if (r.gcal) a += '<a class="call-btn" target="_blank" rel="noopener" href="'+String(r.gcal).replace(/&/g,'&amp;').replace(/"/g,'&quot;')+'">Add to Google Calendar</a>';
+  if (r.ics) a += '<button type="button" class="call-btn ghost" onclick="callIcs()">Download calendar file</button>';
+  a += '<button type="button" class="call-btn ghost" onclick="closeCallModal()">Close</button>';
+  callEl('callDoneActions').innerHTML = a;
+  callGo(3, true);
+}
+function callIcs(){
+  const r = callState.result; if (!r || !r.ics) return;
+  const blob = new Blob([r.ics], { type:'text/calendar;charset=utf-8' }); const u = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = u; a.download = 'call-with-stepstones.ics'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){ URL.revokeObjectURL(u); }, 2000);
 }
 
 // ============= ADVANCED ACCEPT FLOW =============

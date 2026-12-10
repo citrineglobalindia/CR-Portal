@@ -1072,6 +1072,49 @@ button{font-family:inherit;cursor:pointer}
 .pcard .met{font-size:11px;color:var(--muted);font-weight:700}
 .pcard .met b{display:block;color:var(--ink);font-size:14px}
 .pcard .pc-f{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;border-top:1px solid var(--line2);font-size:11px}
+
+/* ===== Call requests ===== */
+.cq-badge{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--red);color:#fff;font-size:10.5px;font-weight:800;margin-left:5px;vertical-align:1px}
+.cq-banner{display:flex;align-items:center;gap:14px;background:var(--amber-tint);border:1px solid color-mix(in srgb,var(--amber) 35%,transparent);border-radius:16px;padding:14px 18px;margin-bottom:16px;cursor:pointer;transition:transform .16s ease,box-shadow .16s ease}
+.cq-banner:hover{transform:translateY(-1px);box-shadow:0 8px 22px rgba(10,18,32,.08)}
+.cq-bic{width:38px;height:38px;border-radius:12px;background:#fff;color:var(--amber);display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.cq-banner b{display:block;font-size:14px}.cq-banner div span{font-size:12px;color:var(--muted)}
+.cq-go{margin-left:auto;font-weight:800;font-size:12.5px;color:var(--amber);white-space:nowrap}
+.cq-stats{display:grid;grid-template-columns:repeat(3,1fr) 1.6fr;gap:14px;margin-bottom:16px}
+.cq-stat{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px;min-width:0}
+.cq-stat span{display:block;font-size:11.5px;color:var(--muted);font-weight:700}
+.cq-stat b{display:block;font-size:24px;font-weight:800;letter-spacing:-.4px;margin-top:4px}
+.cq-stat.wide b{font-size:16px;margin-top:8px;letter-spacing:-.2px}
+.cq-stat i{display:block;font-style:normal;font-size:12px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cq-filters{display:flex;gap:4px;background:var(--panel2);padding:4px;border-radius:11px;flex-wrap:wrap}
+.cq-filters button{border:0;background:transparent;padding:7px 11px;border-radius:8px;font-size:11.5px;font-weight:700;color:var(--muted);display:inline-flex;gap:6px;align-items:center}
+.cq-filters button em{font-style:normal;font-size:10.5px;background:#fff;border-radius:7px;padding:1px 6px;color:var(--muted)}
+.cq-filters button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(10,18,32,.1)}
+.cq-filters button.on em{background:var(--tint);color:var(--green-ink)}
+.cq-card{display:flex;gap:16px;align-items:flex-start;border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px;background:#fff;transition:box-shadow .16s ease,border-color .16s ease}
+.cq-card:hover{box-shadow:0 8px 24px rgba(10,18,32,.07)}
+.cq-card.new{border-left:4px solid var(--amber)}
+.cq-card.confirmed,.cq-card.rescheduled{border-left:4px solid var(--green)}
+.cq-card.completed,.cq-card.cancelled{opacity:.78}
+.cq-date{flex:0 0 62px;text-align:center;background:var(--panel2);border-radius:13px;padding:9px 4px}
+.cq-date .m{display:block;font-size:10.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--green)}
+.cq-date b{display:block;font-size:24px;font-weight:800;line-height:1.15}
+.cq-date .w{display:block;font-size:11px;color:var(--muted);font-weight:700}
+.cq-main{flex:1;min-width:0}
+.cq-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.cq-top>b{font-size:14.5px;letter-spacing:-.2px}
+.cq-mode{font-size:11px;font-weight:700;color:var(--muted);background:var(--panel2);border-radius:8px;padding:3px 8px}
+.cq-who{margin-top:5px;font-size:13px}
+.cq-prop{display:inline-block;margin-top:3px;font-size:12px;color:var(--green);font-weight:700;cursor:pointer}
+.cq-prop:hover{text-decoration:underline}
+.cq-msg{margin-top:9px;background:var(--panel2);border-radius:11px;padding:10px 12px;font-size:12.5px;line-height:1.55;color:var(--ink2);border-left:3px solid var(--line)}
+.cq-contact{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.cq-contact a{font-size:11.5px;font-weight:700;color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:5px 10px;background:#fff;text-decoration:none}
+.cq-contact a:hover{border-color:var(--green);color:var(--green)}
+.cq-acts{flex:0 0 150px;display:flex;flex-direction:column;gap:7px}
+.cq-acts .btn{justify-content:center;width:100%;text-align:center;text-decoration:none}
+.cq-danger{color:var(--red)!important}
+@media(max-width:900px){.cq-stats{grid-template-columns:1fr 1fr}.cq-card{flex-wrap:wrap}.cq-acts{flex:1 1 100%;flex-direction:row;flex-wrap:wrap}.cq-acts .btn{width:auto;flex:1 1 auto}}
 </style>
 </head>
 <body>
@@ -2593,7 +2636,7 @@ function clientName(id){ const c=CLIENTS.find(x=>x.id===id); return c?(c.company
 
 /* ============ PROPOSALS ============ */
 const PROP_ST={draft:["Draft","n"],sent:["Sent","b"],viewed:["Viewed","b"],accepted:["Accepted","g"],rejected:["Rejected","r"],expired:["Expired","a"],superseded:["Superseded","n"]};
-let PROPS=[], SP_PROPS=[], SP_EVENTS=[], PROP_SEL=null, PROP_TAB="all", PROP_Q="";
+let PROPS=[], SP_PROPS=[], SP_EVENTS=[], SP_CALLS=[], PROP_SEL=null, PROP_TAB="all", PROP_Q="", CALL_F="open";
 async function viewProposals(c){
   c.innerHTML=`<div class="ph"><div class="ph-ic">${IC.proposals}</div><div><h1>Proposals</h1><div class="psub">Turn your strategy into the next client partnership.</div></div><div class="ph-r"><button class="btn ghost" onclick="studioFrame('studio/')">✦ Proposal Studio</button>${canStaff()?`<button class="btn" onclick="propNew()"><span>${IC.plus}</span> New proposal</button>`:""}</div></div><div id="prop-body"><div class="psub">Loading…</div></div>`;
   if(!CLIENTS.length){ const {data}=await sb.from("cr_profiles").select("id,company,full_name,username").eq("role","client"); CLIENTS=data||[]; }
@@ -2602,7 +2645,7 @@ async function viewProposals(c){
   try{ const sp=await sb.from("sp_proposals").select("*").order("updated_at",{ascending:false}); SP_PROPS=sp.data||[];
     const ids=SP_PROPS.map(p=>p.id); SP_EVENTS=[]; if(ids.length){ const ev=await sb.from("sp_proposal_events").select("*").in("proposal_id",ids); SP_EVENTS=ev.data||[]; }
     for(const p of SP_PROPS){ if(spIsAccepted(p.id)&&p.status!=="accepted"){ try{ await sb.from("sp_proposals").update({status:"accepted"}).eq("id",p.id); p.status="accepted"; await spAutoConvert(p); }catch(_){ } } }
-   }catch(_){ SP_PROPS=[]; SP_EVENTS=[]; } if(!PROP_SEL&&PROPS.length)PROP_SEL=PROPS[0].id;
+   }catch(_){ SP_PROPS=[]; SP_EVENTS=[]; } await callsLoad(); if(!PROP_SEL&&PROPS.length)PROP_SEL=PROPS[0].id;
   propRender();
 }
 function propRender(){
@@ -2610,9 +2653,13 @@ function propRender(){
   const tot=PROPS.length, await_=PROPS.filter(p=>["sent","viewed"].includes(p.status)).length, acc=PROPS.filter(p=>p.status==="accepted").length;
   const decided=PROPS.filter(p=>["accepted","rejected"].includes(p.status)).length; const rate=decided?Math.round(acc/decided*100):0;
   const tabs=[["all","All proposals"],["draft","Drafts"],["sent","Sent"],["viewed","Viewed"],["accepted","Accepted"]];
+  const newCalls=SP_CALLS.filter(c=>c.status==="new").length;
+  tabs.push(["calls","Call requests"+(newCalls?` <span class="cq-badge">${newCalls}</span>`:"")]);
+  if(PROP_TAB==="calls"){ b.innerHTML=`<div class="utabs" style="margin-top:0">${tabs.map(([k,l])=>`<button class="${PROP_TAB===k?'on':''}" onclick="PROP_TAB='${k}';propRender()">${l}</button>`).join("")}</div>`+callsView(); return; }
+  const callsBanner=newCalls?`<div class="cq-banner" onclick="PROP_TAB='calls';CALL_F='new';propRender()"><span class="cq-bic">${CALL_IC.phone}</span><div><b>${newCalls} new call request${newCalls>1?'s':''}</b><span>Clients are waiting for you to confirm a time.</span></div><span class="cq-go">Review →</span></div>`:"";
   let rows=PROPS.filter(p=>PROP_TAB==="all"||p.status===PROP_TAB);
   if(PROP_Q)rows=rows.filter(p=>((p.title||"")+clientName(p.client_id)).toLowerCase().includes(PROP_Q.toLowerCase()));
-  b.innerHTML=`<div class="stat-row">${psStat(IC.proposals,"#2563eb","Total proposals",tot,delta(9))}${psStat('<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 11v2a1 1 0 0 0 1 1h3l4 3V7L7 10H4a1 1 0 0 0-1 1z"/></svg>',"#2563eb","Awaiting response",String(await_).padStart(2,"0"),delta(0))}${psStat(IC.approvals,"#2563eb","Accepted",String(acc).padStart(2,"0"),delta(12))}${psStat(IC.reports,"#2563eb","Acceptance rate",rate+"%",delta(5))}</div>
+  b.innerHTML=`${callsBanner}<div class="stat-row">${psStat(IC.proposals,"#2563eb","Total proposals",tot,delta(9))}${psStat('<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 11v2a1 1 0 0 0 1 1h3l4 3V7L7 10H4a1 1 0 0 0-1 1z"/></svg>',"#2563eb","Awaiting response",String(await_).padStart(2,"0"),delta(0))}${psStat(IC.approvals,"#2563eb","Accepted",String(acc).padStart(2,"0"),delta(12))}${psStat(IC.reports,"#2563eb","Acceptance rate",rate+"%",delta(5))}</div>
    <div class="utabs">${tabs.map(([k,l])=>`<button class="${PROP_TAB===k?'on':''}" onclick="PROP_TAB='${k}';propRender()">${l}</button>`).join("")}</div>
    <div class="lp"><div class="card pad"><div class="card-h"><h3 class="sec-title">Proposals (${rows.length})</h3><div class="filterbar" style="margin:0"><div class="search2"><span>${IC.search}</span><input placeholder="Search proposals…" value="${esc(PROP_Q)}" oninput="PROP_Q=this.value;propRender()"/></div></div></div>
      <table class="tbl"><thead><tr><th>Proposal</th><th>Client</th><th>Value</th><th>Status</th></tr></thead><tbody>${rows.map(p=>{const st=PROP_ST[p.status]||["Draft","n"];const val=p.total_recurring>0?money(p.total_recurring)+" / mo":(p.total_onetime>0?money(p.total_onetime)+" one-time":"—");return `<tr class="rowlink ${PROP_SEL===p.id?'sel':''}" onclick="PROP_SEL='${p.id}';propRender()"><td><div class="cell-lead"><span class="av2" style="width:30px;height:30px;border-radius:9px;background:var(--tint);color:var(--green)">${IC.proposals}</span><b>${esc(p.title||"Proposal")}</b></div></td><td>${esc(clientName(p.client_id))}</td><td>${val}</td><td><span class="status ${st[1]}">${st[0]}</span></td></tr>`;}).join("")||`<tr><td colspan="4" class="psub" style="text-align:center;padding:24px">No proposals.</td></tr>`}</tbody></table>
@@ -2638,6 +2685,101 @@ async function propPreview(){
     <div class="btnrow"><button class="btn ghost" onclick="propPDF('${p.id}')"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 21h14"/></svg> Download PDF</button><button class="btn" onclick="propOpen('${p.id}')">Open proposal ↗</button></div>
    </div></div>`;
 }
+/* ===== Call requests (from the proposal microsite) ===== */
+const CALL_ST={new:["New","a"],confirmed:["Confirmed","g"],rescheduled:["Rescheduled","b"],completed:["Completed","n"],cancelled:["Cancelled","r"]};
+const CALL_MODE={phone:"Phone call",video:"Video call",whatsapp:"WhatsApp call"};
+const CALL_IC={phone:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.500 19.500 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.200 2 2 0 0 1 4.100 2h3a2 2 0 0 1 2 1.700c.1 1 .4 1.900.7 2.800a2 2 0 0 1-.5 2.100L8.100 9.900a16 16 0 0 0 6 6l1.300-1.300a2 2 0 0 1 2.100-.4c.9.3 1.800.6 2.800.7a2 2 0 0 1 1.700 2z"/></svg>'};
+const CALL_TZ="Asia/Kolkata";
+function callD(d,o){ return new Date(d).toLocaleDateString("en-IN",Object.assign({timeZone:CALL_TZ},o)); }
+function callT(d){ return new Date(d).toLocaleTimeString("en-IN",{timeZone:CALL_TZ,hour:"numeric",minute:"2-digit",hour12:true}).toUpperCase(); }
+function callWhen(c){ return callD(c.slot_at,{weekday:"short",day:"numeric",month:"short"})+", "+callT(c.slot_at)+" IST"; }
+function callOpen(c){ return ["new","confirmed","rescheduled"].includes(c.status); }
+async function callsLoad(){ try{ const r=await sb.from("sp_call_requests").select("*").order("slot_at",{ascending:true}); SP_CALLS=r.data||[]; }catch(_){ SP_CALLS=[]; } }
+async function callsRefresh(){ await callsLoad(); propRender(); toast("Call requests refreshed"); }
+function callsView(){
+  const now=Date.now(), open=SP_CALLS.filter(callOpen);
+  const n={open:open.length,new:SP_CALLS.filter(c=>c.status==="new").length,upcoming:open.filter(c=>c.status!=="new").length,completed:SP_CALLS.filter(c=>c.status==="completed").length,cancelled:SP_CALLS.filter(c=>c.status==="cancelled").length,all:SP_CALLS.length};
+  const filters=[["open","Open"],["new","New"],["upcoming","Confirmed"],["completed","Completed"],["cancelled","Cancelled"],["all","All"]];
+  let rows=SP_CALLS.filter(c=>CALL_F==="all"?true:CALL_F==="open"?callOpen(c):CALL_F==="upcoming"?(callOpen(c)&&c.status!=="new"):c.status===CALL_F);
+  rows=rows.slice().sort((a,b)=>{ const oa=callOpen(a),ob=callOpen(b); if(oa!==ob)return oa?-1:1; const d=new Date(a.slot_at)-new Date(b.slot_at); return oa?d:-d; });
+  const next=open.filter(c=>c.status!=="new"&&new Date(c.slot_at).getTime()>now-18e5).sort((a,b)=>new Date(a.slot_at)-new Date(b.slot_at))[0];
+  const today=open.filter(c=>callD(c.slot_at,{})===callD(now,{})).length;
+  return `<div class="cq-stats">
+     <div class="cq-stat"><span>Awaiting your reply</span><b>${n.new}</b></div>
+     <div class="cq-stat"><span>Confirmed &amp; upcoming</span><b>${n.upcoming}</b></div>
+     <div class="cq-stat"><span>Calls today</span><b>${today}</b></div>
+     <div class="cq-stat wide"><span>Next call</span><b>${next?esc(callWhen(next)):"—"}</b>${next?`<i>${esc(next.name)}${next.company?" · "+esc(next.company):""}</i>`:""}</div>
+   </div>
+   <div class="card pad"><div class="card-h"><h3 class="sec-title">Call requests (${rows.length})</h3><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><div class="cq-filters">${filters.map(([k,l])=>`<button class="${CALL_F===k?'on':''}" onclick="CALL_F='${k}';propRender()">${l}<em>${n[k]}</em></button>`).join("")}</div><button class="btn ghost sm" onclick="callsRefresh()">↻ Refresh</button></div></div>
+   <div class="sub1" style="margin:-4px 0 14px">Requests come from the “Schedule a Call” button on shared proposals. Working hours offered to clients: Monday–Saturday, 10 AM–7 PM IST, 30-minute slots.</div>
+   ${rows.map(callCard).join("")||`<div class="empty" style="padding:34px 0"><div class="ei">${CALL_IC.phone}</div><div>No call requests here yet.</div></div>`}
+   </div>`;
+}
+function callCard(c){
+  const st=CALL_ST[c.status]||["New","a"], when=new Date(c.slot_at), end=new Date(when.getTime()+(c.duration_min||30)*6e4);
+  const past=when.getTime()<Date.now(), p=SP_PROPS.find(x=>x.id===c.proposal_id);
+  const ph=(c.phone||"").replace(/[^\d+]/g,""), wa=ph.replace(/\D/g,""), waNum=wa.length===10?"91"+wa:wa;
+  const gcal="https://calendar.google.com/calendar/render?action=TEMPLATE&text="+encodeURIComponent("Call: "+c.name+(c.company?" ("+c.company+")":""))+"&dates="+when.toISOString().replace(/[-:]/g,"").slice(0,15)+"Z/"+end.toISOString().replace(/[-:]/g,"").slice(0,15)+"Z&details="+encodeURIComponent((CALL_MODE[c.mode]||"Call")+(c.phone?" · "+c.phone:"")+(c.message?"\n\n"+c.message:""))+(c.meet_link?"&location="+encodeURIComponent(c.meet_link):"");
+  let acts="";
+  if(c.status==="new") acts=`<button class="btn sm" onclick="callConfirm('${c.id}')">Confirm</button><button class="btn ghost sm" onclick="callResched('${c.id}')">Reschedule</button><button class="btn ghost sm cq-danger" onclick="callCancel('${c.id}')">Decline</button>`;
+  else if(callOpen(c)) acts=`<button class="btn sm" onclick="callManage('${c.id}','complete',{},'Marked as completed')">Mark completed</button><button class="btn ghost sm" onclick="callResched('${c.id}')">Reschedule</button><a class="btn ghost sm" target="_blank" rel="noopener" href="${esc(gcal)}">Add to my calendar</a><button class="btn ghost sm cq-danger" onclick="callCancel('${c.id}')">Cancel</button>`;
+  else acts=`<button class="btn ghost sm" onclick="callManage('${c.id}','reopen',{},'Request reopened')">Reopen</button><button class="btn ghost sm cq-danger" onclick="callDelete('${c.id}')">Delete</button>`;
+  return `<div class="cq-card ${c.status} ${past&&callOpen(c)?'past':''}">
+    <div class="cq-date"><span class="m">${esc(callD(c.slot_at,{month:"short"}))}</span><b>${esc(callD(c.slot_at,{day:"numeric"}))}</b><span class="w">${esc(callD(c.slot_at,{weekday:"short"}))}</span></div>
+    <div class="cq-main">
+      <div class="cq-top"><b>${esc(callT(when))} – ${esc(callT(end))} IST</b><span class="status ${st[1]}">${st[0]}</span><span class="cq-mode">${esc(CALL_MODE[c.mode]||"Call")}</span>${past&&callOpen(c)?'<span class="status r">Time passed</span>':''}</div>
+      <div class="cq-who"><b>${esc(c.name)}</b>${c.company?` · ${esc(c.company)}`:""}</div>
+      ${p?`<a class="cq-prop" onclick="spDetail('${p.id}')">✦ ${esc(p.title||p.pno||"Proposal")}${p.pno?` · ${esc(p.pno)}`:""}</a>`:""}
+      ${c.message?`<div class="cq-msg">${esc(c.message).replace(/\n/g,"<br>")}</div>`:""}
+      ${c.original_slot_at?`<div class="sub1" style="margin-top:6px">Client originally asked for ${esc(callD(c.original_slot_at,{weekday:"short",day:"numeric",month:"short"})+", "+callT(c.original_slot_at))} IST</div>`:""}
+      ${c.meet_link?`<div class="sub1" style="margin-top:6px">Meeting link: <a class="linkg" target="_blank" rel="noopener" href="${esc(c.meet_link)}">${esc(c.meet_link)}</a></div>`:""}
+      ${c.staff_note?`<div class="sub1" style="margin-top:6px">Your note to the client: ${esc(c.staff_note)}</div>`:""}
+      <div class="cq-contact">${ph?`<a href="tel:${esc(ph)}">${esc(c.phone)}</a>`:""}${waNum?`<a target="_blank" rel="noopener" href="https://wa.me/${esc(waNum)}">WhatsApp</a>`:""}<a href="mailto:${esc(c.email)}">${esc(c.email)}</a><span class="sub1">Requested ${fmtDT(c.created_at)}${c.handled_by_name?` · last updated by ${esc(c.handled_by_name)}`:""}</span></div>
+    </div>
+    <div class="cq-acts">${acts}</div>
+  </div>`;
+}
+function callsForProposal(pid){
+  const list=SP_CALLS.filter(c=>c.proposal_id===pid).sort((a,b)=>new Date(b.slot_at)-new Date(a.slot_at)); if(!list.length)return "";
+  return `<div class="card-h" style="margin:4px 0 8px"><h3 class="sec-title" style="font-size:13.5px">Call requests</h3><a class="linkg" onclick="closeModal();PROP_TAB='calls';CALL_F='all';propRender()">Manage →</a></div>${list.map(c=>{const st=CALL_ST[c.status]||["New","a"];return `<div class="kv2"><span class="k">${esc(callWhen(c))}</span><span class="sub1">${esc(c.name)} · ${esc(CALL_MODE[c.mode]||"Call")}</span><b><span class="status ${st[1]}">${st[0]}</span></b></div>`;}).join("")}<div style="height:10px"></div>`;
+}
+function callHead(c){ return `<div class="card pad" style="background:var(--panel2);margin-bottom:14px"><b>${esc(c.name)}</b>${c.company?` <span class="sub1">· ${esc(c.company)}</span>`:""}<div style="margin-top:4px">${esc(callWhen(c))} · ${esc(CALL_MODE[c.mode]||"Call")}</div>${c.message?`<div class="sub1" style="margin-top:6px">“${esc(c.message)}”</div>`:""}</div>`; }
+function callNotifyBox(label){ return `<label style="display:flex;gap:8px;align-items:center;font-size:12.5px;margin:4px 0 14px;cursor:pointer"><input type="checkbox" id="cq-notify" checked style="width:16px;height:16px"/> ${label}</label>`; }
+function callConfirm(id){ const c=SP_CALLS.find(x=>x.id===id); if(!c)return;
+  sheet("Confirm call",`${callHead(c)}
+   <div class="fld2"><label>Meeting link ${c.mode==="video"?"":"(optional)"}</label><input id="cq-meet" class="inp" placeholder="https://meet.google.com/abc-defg-hij" value="${esc(c.meet_link||"")}"/>${c.mode==="video"?'<div class="sub1" style="margin-top:4px">The client chose a video call. Paste your Google Meet or Zoom link so it goes into their invite.</div>':''}</div>
+   <div class="fld2"><label>Note to client (optional)</label><textarea id="cq-note" class="inp" rows="3" placeholder="Anything they should know or prepare before the call.">${esc(c.staff_note||"")}</textarea></div>
+   ${callNotifyBox("Email the client a confirmation with a calendar invite")}
+   <button class="btn block" id="cq-go" onclick="callManage('${id}','confirm',{meet_link:v('cq-meet').trim(),note:v('cq-note').trim(),notify:document.getElementById('cq-notify').checked},'Call confirmed')">Confirm this call</button>`,{icon:CALL_IC.phone});
+}
+function callLocalInput(d){ const x=new Date(d); x.setMinutes(x.getMinutes()-x.getTimezoneOffset()); return x.toISOString().slice(0,16); }
+function callResched(id){ const c=SP_CALLS.find(x=>x.id===id); if(!c)return;
+  sheet("Reschedule call",`${callHead(c)}
+   <div class="fld2"><label>New date and time (your local time)</label><input id="cq-when" type="datetime-local" class="inp" step="900" min="${callLocalInput(Date.now())}" value="${callLocalInput(c.slot_at)}"/></div>
+   <div class="fld2"><label>Meeting link (optional)</label><input id="cq-meet" class="inp" placeholder="https://meet.google.com/abc-defg-hij" value="${esc(c.meet_link||"")}"/></div>
+   <div class="fld2"><label>Note to client (optional)</label><textarea id="cq-note" class="inp" rows="3" placeholder="For example: I am in a meeting at that time, could we do this instead?">${esc(c.staff_note||"")}</textarea></div>
+   ${callNotifyBox("Email the client the new time with a calendar invite")}
+   <button class="btn block" id="cq-go" onclick="callReschedSave('${id}')">Save new time</button>`,{icon:CALL_IC.phone});
+}
+function callReschedSave(id){ const w=v("cq-when"); const d=w?new Date(w):null; if(!d||isNaN(d.getTime())){toast("Pick the new date and time",true);return;} if(d.getTime()<Date.now()){toast("That time is in the past",true);return;}
+  callManage(id,"reschedule",{slot_at:d.toISOString(),meet_link:v("cq-meet").trim(),note:v("cq-note").trim(),notify:document.getElementById("cq-notify").checked},"Call rescheduled"); }
+function callCancel(id){ const c=SP_CALLS.find(x=>x.id===id); if(!c)return; const isNew=c.status==="new";
+  sheet(isNew?"Decline call request":"Cancel call",`${callHead(c)}
+   <div class="fld2"><label>Note to client (optional)</label><textarea id="cq-note" class="inp" rows="3" placeholder="A short reason, or suggest another way to reach you."></textarea></div>
+   ${callNotifyBox("Email the client that this call is cancelled")}
+   <button class="btn block" id="cq-go" style="background:var(--red)" onclick="callManage('${id}','cancel',{note:v('cq-note').trim(),notify:document.getElementById('cq-notify').checked},'Call cancelled')">${isNew?"Decline request":"Cancel this call"}</button>`,{icon:CALL_IC.phone});
+}
+async function callManage(id,op,extra,msg){
+  const btn=document.getElementById("cq-go"); if(btn){ if(btn.disabled)return false; btn.disabled=true; btn.dataset.t=btn.textContent; btn.textContent="Saving…"; }
+  let j=null;
+  try{ const r=await sb.functions.invoke("proposal-call",{body:Object.assign({action:"manage",id:id,op:op},extra||{})}); j=r.data; if(r.error){ try{ j=await r.error.context.json(); }catch(_){ j={error:r.error.message}; } } }catch(e){ j={error:e.message}; }
+  if(!j||!j.ok){ if(btn){btn.disabled=false;btn.textContent=btn.dataset.t;} toast((j&&j.error)||"Could not update the call request",true); return false; }
+  const i=SP_CALLS.findIndex(c=>c.id===id); if(i>=0)SP_CALLS[i]=j.row;
+  closeModal(); propRender();
+  toast((msg||"Saved")+(j.emailed?(j.emailed.customer?" · client emailed":" · but the email could not be sent"):""),!!(j.emailed&&!j.emailed.customer));
+  return true;
+}
+async function callDelete(id){ if(!confirm("Delete this call request permanently? This cannot be undone."))return; const {error}=await sb.from("sp_call_requests").delete().eq("id",id); if(error){toast(error.message,true);return;} SP_CALLS=SP_CALLS.filter(c=>c.id!==id); propRender(); toast("Call request deleted"); }
 function spEv(id){ return SP_EVENTS.filter(e=>e.proposal_id===id); }
 function spIsViewed(id){ return spEv(id).some(e=>e.event_type==='view'); }
 function spIsAccepted(id){ return spEv(id).some(e=>e.event_type==='accept'); }
@@ -2655,6 +2797,7 @@ async function spDetail(id){
       <div class="tl ${acc?'':'off'}"><div class="d">${acc?'✓':'3'}</div><b>Accepted</b><span>${acc?fmtD(acc.created_at):'—'}</span></div>
     </div>
     ${acc?`<div class="card pad" style="background:var(--panel2);margin-bottom:12px"><div class="sub1">Accepted by</div><b>${esc(acc.signer_name||'Client')}</b>${acc.signer_email?` <span class="sub1">· ${esc(acc.signer_email)}</span>`:''}<div class="sub1" style="margin-top:4px">${fmtDT(acc.created_at)}</div>${acc.signature_data&&acc.signature_data.startsWith('data:image')?`<img src="${esc(acc.signature_data)}" style="max-height:70px;margin-top:8px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:4px">`:(acc.signature_data?`<div style="font-family:cursive;font-size:22px;margin-top:6px">${esc(acc.signature_data.slice(0,40))}</div>`:'')}</div>`:''}
+    ${callsForProposal(id)}
     <div class="btnrow"><button class="btn ghost" onclick="spPDF('${id}')">⬇ ${acc?'Accepted ':''}proposal PDF</button>${p.share_token?`<button class="btn ghost" onclick="studioMicrosite('${p.share_token}')">Open microsite</button>`:''}</div>
     <div class="card-h" style="margin:18px 0 8px"><h3 class="sec-title" style="font-size:13.5px">Payment</h3></div>
     ${(inv.data||[]).length?(inv.data||[]).map(i=>`<div class="kv2"><span class="k">${esc(i.invoice_no||'Invoice')}</span><b>${money(i.total)} · ${esc(i.status)}</b></div>`).join(""):'<div class="sub1" style="margin-bottom:8px">No invoice raised for this proposal yet.</div>'}
