@@ -11039,6 +11039,91 @@ async function spNextPno(){
   } catch(e){ /* fall back to 110 */ }
   return prefix + next;
 }
+/* ============ Viewing analytics (shared client link only) ============
+   Records how a client reads the proposal: visits, time per section, scroll depth,
+   device and key actions. Never runs in the editor, inside the CRM, for signed-in
+   staff, or in a browser that opened a link with ?preview (remembered on that device). */
+const SP_TRK = { on:false, sid:null, vid:null, sec:0, scroll:0, sections:{}, events:[], last:Date.now(), sent:'', dev:{} };
+function spTrackUuid(){ try{ if (crypto.randomUUID) return crypto.randomUUID(); }catch(_){} return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c){ var r = Math.random()*16|0; return (c==='x' ? r : (r&0x3|0x8)).toString(16); }); }
+function spTrackAllowed(){
+  try{
+    const q = new URLSearchParams(location.search);
+    if (q.has('preview') || q.has('notrack')){ try{ localStorage.setItem('sp_notrack','1'); }catch(_){} return false; }
+    if (q.has('track')){ try{ localStorage.removeItem('sp_notrack'); }catch(_){} }
+    if (localStorage.getItem('sp_notrack') === '1') return false;
+  }catch(_){}
+  try{ if (window.top !== window.self) return false; }catch(_){ return false; }
+  return true;
+}
+function spTrackDevice(){
+  const ua = navigator.userAgent || '';
+  const mobile = /Mobi|iPhone|iPod|Android.+Mobile/i.test(ua);
+  const tablet = !mobile && (/iPad|Tablet|Android/i.test(ua) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(ua)));
+  const os = /Windows/i.test(ua) ? 'Windows' : /Android/i.test(ua) ? 'Android' : /iPhone|iPod/i.test(ua) ? 'iOS' : (/iPad/i.test(ua) || (tablet && /Macintosh/.test(ua))) ? 'iPadOS' : /Mac OS X|Macintosh/i.test(ua) ? 'macOS' : /CrOS/i.test(ua) ? 'ChromeOS' : /Linux/i.test(ua) ? 'Linux' : 'Other';
+  const br = /Edg\//.test(ua) ? 'Edge' : /OPR\/|Opera/.test(ua) ? 'Opera' : /SamsungBrowser/.test(ua) ? 'Samsung Internet' : /FBAN|FBAV|Instagram/.test(ua) ? 'Facebook / Instagram app' : /WhatsApp/.test(ua) ? 'WhatsApp' : /Chrome\/|CriOS/.test(ua) ? 'Chrome' : /Firefox\/|FxiOS/.test(ua) ? 'Firefox' : /Safari\//.test(ua) ? 'Safari' : 'Other';
+  let tz = ''; try{ tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; }catch(_){}
+  let ref = ''; try{ if (document.referrer){ const h = new URL(document.referrer).hostname; if (h && h !== location.hostname) ref = h; } }catch(_){}
+  return { device: mobile ? 'Mobile' : tablet ? 'Tablet' : 'Desktop', os: os, browser: br, screen: (screen.width||0)+'x'+(screen.height||0), lang: (navigator.language||'').slice(0,20), tz: tz, ref: ref };
+}
+function spTrackEvent(t, v){
+  if (!SP_TRK.on) return;
+  SP_TRK.last = Date.now();
+  if (SP_TRK.events.length >= 150) return;
+  SP_TRK.events.push({ t: String(t).slice(0,24), v: String(v == null ? '' : v).slice(0,80), at: SP_TRK.sec });
+  clearTimeout(SP_TRK.evT); SP_TRK.evT = setTimeout(function(){ spTrackSend(false); }, 1500);
+}
+function spTrackSend(final){
+  if (!SP_TRK.on || !SP.proposalId) return;
+  const body = JSON.stringify({ p_proposal: SP.proposalId, p_sid: SP_TRK.sid, p_data: Object.assign({ vid: SP_TRK.vid, sec: SP_TRK.sec, scroll: SP_TRK.scroll, sections: SP_TRK.sections, events: SP_TRK.events }, SP_TRK.dev) });
+  if (body === SP_TRK.sent) return;
+  SP_TRK.sent = body;
+  try{ fetch(SP_CFG.URL + '/rest/v1/rpc/sp_track', { method:'POST', keepalive:true, headers:{ 'Content-Type':'application/json', apikey: SP_CFG.KEY, Authorization: 'Bearer ' + SP_CFG.KEY }, body: body }).catch(function(){}); }catch(_){}
+}
+function spTrackTick(){
+  if (document.visibilityState !== 'visible') return;
+  if (Date.now() - SP_TRK.last > 60000) return;                 // idle for a minute: stop counting
+  SP_TRK.sec++;
+  const mid = window.innerHeight * 0.45; let cur = '';
+  document.querySelectorAll('.site section[id]').forEach(function(el){ if (cur) return; const r = el.getBoundingClientRect(); if (r.top <= mid && r.bottom > mid) cur = el.id; });
+  if (!cur){ const f = document.querySelector('.site .footer-hero'); if (f){ const r = f.getBoundingClientRect(); if (r.top <= mid && r.bottom > mid) cur = 'footer'; } }
+  if (cur) SP_TRK.sections[cur] = (SP_TRK.sections[cur] || 0) + 1;
+  const root = document.querySelector('.site');
+  if (root){ const r = root.getBoundingClientRect(); if (r.height > 0){ const pct = Math.round(Math.max(0, Math.min(1, (window.innerHeight - r.top) / r.height)) * 100); if (pct > SP_TRK.scroll) SP_TRK.scroll = pct; } }
+  if (SP_TRK.sec % 10 === 0) spTrackSend(false);
+}
+function spTrackWrap(name, fn){ try{ const orig = window[name]; if (typeof orig !== 'function') return; window[name] = function(){ try{ fn.apply(null, arguments); }catch(_){} return orig.apply(this, arguments); }; }catch(_){} }
+async function spTrackStart(){
+  if (SP_TRK.on || !spTrackAllowed() || !SP.proposalId) return false;
+  try{ const r = await SP.sb.auth.getSession(); if (r && r.data && r.data.session) return false; }catch(_){}
+  SP_TRK.sid = spTrackUuid();
+  try{ SP_TRK.vid = localStorage.getItem('sp_vid'); if (!SP_TRK.vid){ SP_TRK.vid = spTrackUuid(); localStorage.setItem('sp_vid', SP_TRK.vid); } }catch(_){ SP_TRK.vid = SP_TRK.sid; }
+  SP_TRK.dev = spTrackDevice();
+  SP_TRK.on = true;
+  ['scroll','pointermove','pointerdown','touchstart','keydown','wheel'].forEach(function(ev){ window.addEventListener(ev, function(){ SP_TRK.last = Date.now(); }, { passive:true, capture:true }); });
+  setInterval(spTrackTick, 1000);
+  document.addEventListener('visibilitychange', function(){ if (document.hidden) spTrackSend(true); else SP_TRK.last = Date.now(); });
+  window.addEventListener('pagehide', function(){ spTrackSend(true); });
+  // key actions
+  spTrackWrap('dlvInfo', function(gi, ii){ const g = dlvActive()[gi]; const it = g && g.items[ii]; if (it) spTrackEvent('card', it.t); });
+  spTrackWrap('openAcceptModal', function(){ spTrackEvent('accept_open', ''); });
+  spTrackWrap('openCallModal', function(){ spTrackEvent('call_open', ''); });
+  spTrackWrap('swOpen', function(kind){ spTrackEvent('work_open', kind==='reel'?'Video':kind==='poster'?'Poster':kind==='site'?'Website':String(kind||'')); });
+  spTrackWrap('tlSelect', function(i){ const d = gatherData(); const ph = (d.timeline||[])[i]; spTrackEvent('roadmap', ph ? ph.n : ('Phase ' + (i+1))); });
+  spTrackWrap('callDone', function(){ if (callState.result && callState.result.ok) spTrackEvent('call_requested', callState.slot ? callState.slot.iso : ''); });
+  spTrackWrap('buildDone', function(){ spTrackEvent('accepted', ''); });
+  document.addEventListener('click', function(e){
+    const a = e.target.closest && e.target.closest('.site a[href]'); if (!a) return;
+    const h = a.getAttribute('href') || '';
+    if (/^mailto:/i.test(h)) spTrackEvent('contact', 'Email');
+    else if (/^tel:/i.test(h)) spTrackEvent('contact', 'Phone');
+    else if (/wa\.me|whatsapp/i.test(h)) spTrackEvent('contact', 'WhatsApp');
+    else if (h.charAt(0) === '#' && h.length > 1) spTrackEvent('jump', h.slice(1));
+    else if (/^https?:/i.test(h)) spTrackEvent('link', h.replace(/^https?:\/\//,'').slice(0,60));
+  }, true);
+  spTrackSend(true);
+  return true;
+}
+
 /* ============ NEW init ============ */
 init = async function init(){
   // Run original init's prep work (theme picker etc.) — but skip its routing logic
@@ -11077,8 +11162,9 @@ init = async function init(){
     loadFromObject(row.payload || {});
     document.body.classList.add('client-view');
     renderSite(); attachReveal(); attachHeroParallax(); setupScrollProg();
-    // Track view (anon insert allowed by RLS)
-    try {
+    // Track the view, unless this is staff or a preview (see spTrackAllowed)
+    let tracked = false; try { tracked = await spTrackStart(); } catch(e) {}
+    if (tracked) try {
       await SP.sb.from('sp_proposal_events').insert({
         proposal_id: row.id,
         event_type: 'view',

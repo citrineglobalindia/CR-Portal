@@ -1129,6 +1129,44 @@ button{font-family:inherit;cursor:pointer}
 .sp-ib{width:30px;height:30px;border-radius:9px;border:1px solid var(--line);background:#fff;color:var(--muted);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:all .16s ease}
 .sp-ib:hover{border-color:var(--green);color:var(--green);background:var(--tint)}
 .sp-ib.del:hover{border-color:var(--red);color:var(--red);background:var(--red-tint)}
+
+/* ===== Proposal analytics + duplicate ===== */
+.sheet.wide{width:min(940px,96vw)}
+.sp-acts{flex-wrap:wrap;justify-content:flex-end}
+.sp-ib.an{position:relative}
+.sp-ib.an i{position:absolute;top:-6px;right:-6px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--green);color:#fff;font-size:9.5px;font-weight:800;font-style:normal;display:flex;align-items:center;justify-content:center}
+.an-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.an-head>div:first-child{flex:1;min-width:180px}.an-head b{font-size:15px}
+.an-score{width:120px;height:8px;border-radius:5px;background:var(--panel2);overflow:hidden}
+.an-score i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,#60a5fa,#f59e0b,#ef4444)}
+.an-tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.an-tiles>div{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:#fff;min-width:0}
+.an-tiles span{display:block;font-size:11px;font-weight:700;color:var(--muted)}
+.an-tiles b{display:block;font-size:22px;font-weight:800;letter-spacing:-.4px;margin-top:3px}
+.an-tiles i{display:block;font-style:normal;font-size:11px;color:var(--muted);margin-top:2px}
+.an-tips{display:flex;flex-direction:column;gap:8px}
+.an-tip{border-radius:12px;padding:11px 13px;font-size:12.5px;line-height:1.55;border:1px solid var(--line);border-left-width:4px;background:#fff}
+.an-tip.r{border-left-color:var(--red);background:var(--red-tint)}.an-tip.a{border-left-color:var(--amber);background:var(--amber-tint)}.an-tip.g{border-left-color:var(--green);background:var(--tint)}.an-tip.b{border-left-color:var(--blue);background:var(--blue-tint)}
+.an-bars{display:flex;flex-direction:column;gap:8px}
+.an-bar{display:grid;grid-template-columns:150px minmax(0,1fr) 64px 96px;gap:10px;align-items:center;font-size:12px}
+.an-bar>div{height:10px;border-radius:6px;background:var(--panel2);overflow:hidden}
+.an-bar>div i{display:block;height:100%;border-radius:6px;background:var(--green)}
+.an-bar b{text-align:right}.an-bar em{font-style:normal;color:var(--muted);font-size:11px;text-align:right}
+.an-chips{display:flex;flex-wrap:wrap;gap:8px}
+.an-chips span{border:1px solid var(--line);border-radius:10px;padding:7px 11px;font-size:12px;background:#fff}
+.an-visits{display:flex;flex-direction:column;gap:8px}
+.an-visit{border:1px solid var(--line);border-radius:13px;padding:11px 13px;background:#fff}
+.an-v1{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:12px}.an-v1 span{color:var(--muted)}
+.an-del{margin-left:auto;border:0;background:transparent;color:var(--faint);font-size:13px;width:24px;height:24px;border-radius:7px}.an-del:hover{background:var(--red-tint);color:var(--red)}
+.an-v2{display:flex;gap:8px;flex-wrap:wrap;margin-top:7px;font-size:12px}
+.an-v2 span{background:var(--panel2);border-radius:8px;padding:4px 9px}.an-v2 span.act{background:var(--tint);color:var(--green-ink);font-weight:700}
+.an-v3{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}.an-v3 i{font-style:normal;font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:7px;padding:2px 7px}
+.an-note{margin-top:18px;font-size:11.5px;line-height:1.6;color:var(--muted);background:var(--panel2);border-radius:12px;padding:11px 13px}.an-note b{color:var(--ink)}
+.dup-opts{display:flex;flex-direction:column;gap:8px}
+.dup-opt{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:13px;padding:12px 13px;cursor:pointer;background:#fff}
+.dup-opt:has(input:checked){border-color:var(--green);background:var(--tint)}
+.dup-opt input{margin-top:3px;width:16px;height:16px}.dup-opt b{display:block;font-size:13px}.dup-opt span{display:block;font-size:11.5px;color:var(--muted);margin-top:2px;line-height:1.5}
+@media(max-width:700px){.an-tiles{grid-template-columns:1fr 1fr}.an-bar{grid-template-columns:110px minmax(0,1fr) 54px}.an-bar em{display:none}}
 </style>
 </head>
 <body>
@@ -2650,7 +2688,7 @@ function clientName(id){ const c=CLIENTS.find(x=>x.id===id); return c?(c.company
 
 /* ============ PROPOSALS ============ */
 const PROP_ST={draft:["Draft","n"],sent:["Sent","b"],viewed:["Viewed","b"],accepted:["Accepted","g"],rejected:["Rejected","r"],expired:["Expired","a"],superseded:["Superseded","n"]};
-let PROPS=[], SP_PROPS=[], SP_EVENTS=[], SP_CALLS=[], PROP_SEL=null, PROP_TAB="all", PROP_Q="", CALL_F="open";
+let PROPS=[], SP_PROPS=[], SP_EVENTS=[], SP_CALLS=[], SP_SESS=[], PROP_SEL=null, PROP_TAB="all", PROP_Q="", CALL_F="open";
 async function viewProposals(c){
   c.innerHTML=`<div class="ph"><div class="ph-ic">${IC.proposals}</div><div><h1>Proposals</h1><div class="psub">Turn your strategy into the next client partnership.</div></div><div class="ph-r"><button class="btn ghost" onclick="studioFrame('studio/')">✦ Proposal Studio</button>${canStaff()?`<button class="btn" onclick="propNew()"><span>${IC.plus}</span> New proposal</button>`:""}</div></div><div id="prop-body"><div class="psub">Loading…</div></div>`;
   if(!CLIENTS.length){ const {data}=await sb.from("cr_profiles").select("id,company,full_name,username").eq("role","client"); CLIENTS=data||[]; }
@@ -2659,7 +2697,7 @@ async function viewProposals(c){
   try{ const sp=await sb.from("sp_proposals").select("*").order("updated_at",{ascending:false}); SP_PROPS=sp.data||[];
     const ids=SP_PROPS.map(p=>p.id); SP_EVENTS=[]; if(ids.length){ const ev=await sb.from("sp_proposal_events").select("*").in("proposal_id",ids); SP_EVENTS=ev.data||[]; }
     for(const p of SP_PROPS){ if(spIsAccepted(p.id)&&p.status!=="accepted"){ try{ await sb.from("sp_proposals").update({status:"accepted"}).eq("id",p.id); p.status="accepted"; await spAutoConvert(p); }catch(_){ } } }
-   }catch(_){ SP_PROPS=[]; SP_EVENTS=[]; } await callsLoad(); if(!PROP_SEL&&PROPS.length)PROP_SEL=PROPS[0].id;
+   }catch(_){ SP_PROPS=[]; SP_EVENTS=[]; } await callsLoad(); await sessLoad(); if(!PROP_SEL&&PROPS.length)PROP_SEL=PROPS[0].id;
   propRender();
 }
 function propRender(){
@@ -2679,7 +2717,7 @@ function propRender(){
      <table class="tbl"><thead><tr><th>Proposal</th><th>Client</th><th>Value</th><th>Status</th></tr></thead><tbody>${rows.map(p=>{const st=PROP_ST[p.status]||["Draft","n"];const val=p.total_recurring>0?money(p.total_recurring)+" / mo":(p.total_onetime>0?money(p.total_onetime)+" one-time":"—");return `<tr class="rowlink ${PROP_SEL===p.id?'sel':''}" onclick="PROP_SEL='${p.id}';propRender()"><td><div class="cell-lead"><span class="av2" style="width:30px;height:30px;border-radius:9px;background:var(--tint);color:var(--green)">${IC.proposals}</span><b>${esc(p.title||"Proposal")}</b></div></td><td>${esc(clientName(p.client_id))}</td><td>${val}</td><td><span class="status ${st[1]}">${st[0]}</span></td></tr>`;}).join("")||`<tr><td colspan="4" class="psub" style="text-align:center;padding:24px">No proposals.</td></tr>`}</tbody></table>
      <div class="card-h" style="margin:22px 0 0"><h3 class="sec-title" style="font-size:16px">Reusable templates</h3><span class="sub1">Create proposals faster with branded templates.</span></div>
      <div class="tplrow">${[["Digital Marketing",IC.reports],["Website Development",IC.projects],["Social Media",IC.assets]].map(t=>`<div class="tpl" onclick="propNew()"><span class="ti">${t[1]}</span><b>${t[0]}</b><span style="margin-left:auto;color:var(--faint)">›</span></div>`).join("")}</div>
-     ${SP_PROPS&&SP_PROPS.length?`<div class="card-h" style="margin:22px 0 0"><h3 class="sec-title" style="font-size:16px">✦ Proposal Studio — sent &amp; accepted</h3><a class="linkg" onclick="studioFrame('studio/')">Open studio ↗</a></div><table class="tbl"><thead><tr><th>Proposal</th><th>Client</th><th>Value</th><th>Status</th><th>Accepted</th><th></th></tr></thead><tbody>${SP_PROPS.map(p=>{const st=spStatus(p);const acc=spAcceptEv(p.id);return `<tr class="rowlink" onclick="spDetail('${p.id}')"><td><div class="cell-lead"><span class="av2" style="width:28px;height:28px;border-radius:8px;background:#fdf3d0;color:#b4740f">✦</span><b>${esc(p.title||p.pno||"Proposal")}</b></div></td><td>${esc(p.client_company||"—")}</td><td>${p.total?money(p.total,p.currency):"—"}</td><td><span class="status ${st[1]}">${st[0]}</span></td><td>${acc?esc(acc.signer_name||'Client')+' · '+fmtD(acc.created_at):'—'}</td><td style="text-align:right"><div class="sp-acts" onclick="event.stopPropagation()"><a class="linkg" onclick="spDetail('${p.id}')">Details</a>${canStaff()?`<button class="sp-ib" title="Edit proposal" aria-label="Edit proposal" onclick="studioOpen('${p.id}')"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.500 3.500a2.120 2.120 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button><button class="sp-ib del" title="Delete proposal" aria-label="Delete proposal" onclick="spDelete('${p.id}')"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg></button>`:""}</div></td></tr>`;}).join("")}</tbody></table><div class="sub1" style="margin-top:8px">Click a proposal to see its timeline, download the accepted PDF, and raise an invoice. Use the pencil to edit it in the Studio, or the bin to delete it.</div>`:""}
+     ${SP_PROPS&&SP_PROPS.length?`<div class="card-h" style="margin:22px 0 0"><h3 class="sec-title" style="font-size:16px">✦ Proposal Studio — sent &amp; accepted</h3><a class="linkg" onclick="studioFrame('studio/')">Open studio ↗</a></div><table class="tbl"><thead><tr><th>Proposal</th><th>Client</th><th>Value</th><th>Status</th><th>Accepted</th><th></th></tr></thead><tbody>${SP_PROPS.map(p=>{const st=spStatus(p);const acc=spAcceptEv(p.id);return `<tr class="rowlink" onclick="spDetail('${p.id}')"><td><div class="cell-lead"><span class="av2" style="width:28px;height:28px;border-radius:8px;background:#fdf3d0;color:#b4740f">✦</span><div style="min-width:0"><b>${esc(p.title||p.pno||"Proposal")}</b>${(()=>{const ss=sessFor(p.id);const bits=[p.title&&p.pno?esc(p.pno):"",ss.length?ss.length+" visit"+(ss.length>1?"s":"")+" · "+fmtDur(ss.reduce((a,x)=>a+(x.active_sec||0),0)):""].filter(Boolean);return bits.length?`<div class="sub1" style="font-weight:500;margin-top:2px">${bits.join(" · ")}</div>`:"";})()}</div></div></td><td>${esc(p.client_company||"—")}</td><td>${p.total?money(p.total,p.currency):"—"}</td><td><span class="status ${st[1]}">${st[0]}</span></td><td>${acc?esc(acc.signer_name||'Client')+' · '+fmtD(acc.created_at):'—'}</td><td style="text-align:right"><div class="sp-acts" onclick="event.stopPropagation()"><a class="linkg" onclick="spDetail('${p.id}')">Details</a>${canStaff()?`<button class="sp-ib an" title="Viewing analytics" aria-label="Viewing analytics" onclick="spAnalytics('${p.id}')"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>${sessFor(p.id).length?`<i>${sessFor(p.id).length}</i>`:""}</button><button class="sp-ib" title="Duplicate proposal" aria-label="Duplicate proposal" onclick="spDuplicate('${p.id}')"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button><button class="sp-ib" title="Edit proposal" aria-label="Edit proposal" onclick="studioOpen('${p.id}')"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.500 3.500a2.120 2.120 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button><button class="sp-ib del" title="Delete proposal" aria-label="Delete proposal" onclick="spDelete('${p.id}')"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg></button>`:""}</div></td></tr>`;}).join("")}</tbody></table><div class="sub1" style="margin-top:8px">Click a proposal to see its timeline, download the accepted PDF, and raise an invoice. Use the icons to see viewing analytics, duplicate it, edit it in the Studio, or delete it.</div>`:""}
      </div>
      <div class="card pad" id="prop-prev"></div></div>`;
   propPreview();
@@ -2809,6 +2847,129 @@ async function spDeleteGo(id){
   SP_PROPS=SP_PROPS.filter(p=>p.id!==id); SP_EVENTS=SP_EVENTS.filter(e=>e.proposal_id!==id); SP_CALLS=SP_CALLS.filter(c=>c.proposal_id!==id);
   closeModal(); propRender(); toast("Proposal deleted");
 }
+/* ===== Proposal viewing analytics + duplicate ===== */
+const AN_SEC={hero:"Cover",requirements:"Requirements",discover:"About the business",deliverables:"What we deliver",timeline:"Roadmap",estimations:"Projected results",pricing:"Pricing",terms:"Terms & conditions",work:"Selected work",whyus:"Why us",cta:"Accept & next steps",footer:"Footer"};
+const AN_ORDER=["hero","requirements","discover","deliverables","timeline","estimations","pricing","terms","work","cta","footer"];
+async function sessLoad(){ try{ const r=await sb.from("sp_proposal_sessions").select("*").order("started_at",{ascending:false}).limit(3000); SP_SESS=r.data||[]; }catch(_){ SP_SESS=[]; } }
+function sessFor(id){ return SP_SESS.filter(s=>s.proposal_id===id); }
+function fmtDur(n){ n=Math.round(n||0); if(n<60)return n+"s"; const m=Math.floor(n/60), r=n%60; if(m<60)return m+"m"+(r?" "+r+"s":""); return Math.floor(m/60)+"h "+(m%60)+"m"; }
+function anAgo(d){ const s=(Date.now()-new Date(d).getTime())/1000; if(s<90)return "just now"; if(s<3600)return Math.round(s/60)+" min ago"; if(s<86400)return Math.round(s/3600)+" hr ago"; const dd=Math.round(s/86400); return dd+" day"+(dd>1?"s":"")+" ago"; }
+function anStats(id){
+  const ss=sessFor(id), p=SP_PROPS.find(x=>x.id===id)||{}, accepted=spIsAccepted(id);
+  const st={ss,visits:ss.length,uniq:new Set(ss.map(x=>x.visitor_id||x.id)).size,total:ss.reduce((a,x)=>a+(x.active_sec||0),0),scroll:ss.reduce((a,x)=>Math.max(a,x.max_scroll||0),0),last:ss.length?ss.map(x=>x.last_seen).sort().pop():null,sec:{},cards:{},ev:{},dev:{},hours:{},days:new Set()};
+  ss.forEach(x=>{
+    Object.keys(x.sections||{}).forEach(k=>{ const v=Number(x.sections[k])||0; const o=st.sec[k]||(st.sec[k]={t:0,n:0}); o.t+=v; if(v>=2)o.n++; });
+    const seen={}; (x.events||[]).forEach(e=>{ if(e.t==="card")st.cards[e.v]=(st.cards[e.v]||0)+1; if(!seen[e.t]){ seen[e.t]=1; st.ev[e.t]=(st.ev[e.t]||0)+1; } });
+    st.dev[x.device||"Unknown"]=(st.dev[x.device||"Unknown"]||0)+1;
+    const h=Number(new Date(x.started_at).toLocaleString("en-GB",{timeZone:"Asia/Kolkata",hour:"2-digit",hour12:false})); if(!isNaN(h))st.hours[h]=(st.hours[h]||0)+1;
+    st.days.add(new Date(x.started_at).toLocaleDateString("en-GB",{timeZone:"Asia/Kolkata"}));
+  });
+  st.avg=st.visits?st.total/st.visits:0;
+  const score=Math.min(100,Math.round(Math.min(st.visits,4)*9+Math.min(st.total/60,6)*6+st.scroll*0.14+(st.ev.accept_open?10:0)+(st.ev.call_open?6:0)+Math.min(Object.keys(st.cards).length,4)*2));
+  st.score=accepted?100:score; st.level=accepted?["Accepted","g"]:!st.visits?["Not opened","n"]:score>=60?["Hot","r"]:score>=30?["Warm","a"]:["Cold","b"];
+  // follow-up suggestions
+  const tips=[], secs=Object.keys(st.sec).filter(k=>k!=="hero"&&k!=="footer").sort((a,b)=>st.sec[b].t-st.sec[a].t), top=secs[0];
+  const hrs=Object.keys(st.hours).sort((a,b)=>st.hours[b]-st.hours[a]); const hr=hrs.length?Number(hrs[0]):null; const hrTxt=hr==null?"":((hr%12)||12)+(hr<12?" AM":" PM");
+  const idle=st.last?Math.floor((Date.now()-new Date(st.last).getTime())/864e5):0;
+  if(accepted) tips.push(["g","Accepted. Use the sections they spent longest on as talking points for kickoff."]);
+  else if(!st.visits) tips.push(["a",p.share_token?"The link has not been opened yet. Resend it on WhatsApp or call to check it reached them.":"This proposal has not been shared yet. Send it from the Studio to start tracking."]);
+  else {
+    if(st.ev.accept_open) tips.push(["r","They opened the Accept form but did not finish. Call now: they were about to sign and something stopped them."]);
+    if(st.ev.call_open&&!st.ev.call_requested) tips.push(["a","They opened Schedule a Call without booking. Offer two specific time slots yourself."]);
+    if(st.ev.call_requested) tips.push(["g","They requested a call. Confirm it in the Call requests tab."]);
+    if(top&&st.sec[top].t>=20) tips.push(["b","Most attention went to “"+(AN_SEC[top]||top)+"” ("+fmtDur(st.sec[top].t)+"). "+(top==="pricing"?"Lead your follow-up with budget: payment options, phasing, or what can be adjusted.":top==="deliverables"?"They are checking scope in detail: walk them through what is included.":top==="timeline"?"Timing matters to them: confirm the start date and first-month milestones.":top==="terms"?"They are reading the terms closely: ask if any clause needs clarifying.":top==="work"?"They are judging your past work: send two or three more relevant samples.":"Open your follow-up with this topic.")]);
+    if(!st.sec.pricing||st.sec.pricing.t<3) tips.push(["a","Nobody has reached Pricing yet. Mention the investment directly in your follow-up message."]);
+    const cardTop=Object.keys(st.cards).sort((a,b)=>st.cards[b]-st.cards[a]).slice(0,3); if(cardTop.length) tips.push(["b","Services they opened for details: "+cardTop.join(", ")+". Reference these when you follow up."]);
+    if(st.visits>=3||st.days.size>=2) tips.push(["g","Viewed "+st.visits+" times"+(st.days.size>=2?" across "+st.days.size+" days":"")+(st.uniq>1?" on "+st.uniq+" devices (it may have been shared internally)":"")+". That is real interest."]);
+    if(idle>=3) tips.push(["a","No activity for "+idle+" days. Send a short reminder"+(hrTxt?" around "+hrTxt+", when they usually read it":"")+"."]);
+    else if(hrTxt&&st.visits>=2) tips.push(["b","They usually open it around "+hrTxt+" IST. That is a good time to message or call."]);
+    if((st.dev.Mobile||0)>st.visits/2) tips.push(["b","Mostly viewed on a phone. Keep follow-ups short and send them on WhatsApp."]);
+    if(st.visits&&st.avg<20&&st.scroll<40) tips.push(["a","Visits were very short (average "+fmtDur(st.avg)+"). They may not have read it: offer a 10-minute walkthrough call."]);
+  }
+  st.tips=tips; return st;
+}
+function anEvents(x){ const c={}; (x.events||[]).forEach(e=>{c[e.t]=(c[e.t]||0)+1;}); const out=[]; if(c.card)out.push("Opened "+c.card+" service card"+(c.card>1?"s":"")); if(c.accept_open)out.push("Opened Accept form"); if(c.accepted)out.push("Accepted"); if(c.call_open)out.push("Opened Schedule a Call"); if(c.call_requested)out.push("Requested a call"); if(c.work_open)out.push("Viewed "+c.work_open+" work sample"+(c.work_open>1?"s":"")); if(c.roadmap)out.push("Explored the roadmap"); if(c.contact)out.push("Tapped a contact link"); return out; }
+function spAnalytics(id){
+  const p=SP_PROPS.find(x=>x.id===id); if(!p)return; const st=anStats(id);
+  const maxT=Math.max(1,...Object.values(st.sec).map(o=>o.t));
+  const keys=AN_ORDER.filter(k=>st.sec[k]).concat(Object.keys(st.sec).filter(k=>!AN_ORDER.includes(k)));
+  const devIc={Mobile:"📱",Tablet:"📲",Desktop:"💻"};
+  const link=p.slug?"https://proposal.stepstones.in/"+p.slug:"";
+  sheet("Viewing analytics",`
+   <div class="an-head"><div><b>${esc(p.title||p.pno||"Proposal")}</b><div class="sub1">${esc([p.pno,p.client_company].filter(Boolean).join(" · "))}</div></div><span class="status ${st.level[1]}">${st.level[0]}</span><div class="an-score" title="Engagement score"><i style="width:${st.score}%"></i></div><button class="btn ghost sm" onclick="anRefresh('${id}')">↻ Refresh</button></div>
+   <div class="an-tiles">
+     <div><span>Visits</span><b>${st.visits}</b><i>${st.uniq} device${st.uniq===1?"":"s"}</i></div>
+     <div><span>Total time</span><b>${fmtDur(st.total)}</b><i>avg ${fmtDur(st.avg)} per visit</i></div>
+     <div><span>Read up to</span><b>${st.scroll}%</b><i>of the proposal</i></div>
+     <div><span>Last viewed</span><b style="font-size:16px">${st.last?anAgo(st.last):"—"}</b><i>${st.last?fmtDT(st.last):"not opened yet"}</i></div>
+   </div>
+   <div class="sheet-sec">What to do next</div>
+   <div class="an-tips">${st.tips.map(t=>`<div class="an-tip ${t[0]}">${esc(t[1])}</div>`).join("")||'<div class="sub1">No suggestions yet.</div>'}</div>
+   ${st.visits?`
+   <div class="sheet-sec">Time spent on each section</div>
+   <div class="an-bars">${keys.map(k=>`<div class="an-bar"><span>${esc(AN_SEC[k]||k)}</span><div><i style="width:${Math.max(2,Math.round(st.sec[k].t/maxT*100))}%"></i></div><b>${fmtDur(st.sec[k].t)}</b><em>${st.sec[k].n} of ${st.visits} visit${st.visits>1?"s":""}</em></div>`).join("")}</div>
+   <div class="sheet-sec">What they did</div>
+   <div class="an-chips">
+     <span><b>${st.ev.card||0}</b> visit${(st.ev.card||0)===1?"":"s"} opened service details</span>
+     <span><b>${st.ev.accept_open||0}</b> opened the Accept form</span>
+     <span><b>${st.ev.call_open||0}</b> opened Schedule a Call</span>
+     <span><b>${st.ev.work_open||0}</b> viewed work samples</span>
+     <span><b>${st.ev.contact||0}</b> tapped email / phone / WhatsApp</span>
+     ${Object.keys(st.dev).map(k=>`<span>${devIc[k]||"🖥"} <b>${st.dev[k]}</b> on ${esc(k.toLowerCase())}</span>`).join("")}
+   </div>
+   ${Object.keys(st.cards).length?`<div class="sub1" style="margin-top:10px">Service details opened: ${Object.keys(st.cards).sort((a,b)=>st.cards[b]-st.cards[a]).map(k=>`<b style="color:var(--ink)">${esc(k)}</b> ×${st.cards[k]}`).join(" · ")}</div>`:""}
+   <div class="sheet-sec">Every visit</div>
+   <div class="an-visits">${st.ss.map(x=>{ const secs=Object.keys(x.sections||{}).filter(k=>x.sections[k]>=2).sort((a,b)=>x.sections[b]-x.sections[a]).slice(0,5); const ev=anEvents(x);
+     return `<div class="an-visit"><div class="an-v1"><b>${fmtDT(x.started_at)}</b><span>${devIc[x.device]||"🖥"} ${esc([x.device,x.os,x.browser].filter(Boolean).join(" · "))}</span>${x.tz&&x.tz!=="Asia/Kolkata"&&x.tz!=="Asia/Calcutta"?`<span>${esc(x.tz.replace(/_/g," "))}</span>`:""}${x.referrer?`<span>from ${esc(x.referrer)}</span>`:""}<button class="an-del" title="Remove this visit (for example, if it was you)" onclick="anDelete('${x.id}','${id}')">✕</button></div>
+       <div class="an-v2"><span><b>${fmtDur(x.active_sec)}</b> reading</span><span>read up to <b>${x.max_scroll||0}%</b></span>${ev.map(e=>`<span class="act">${esc(e)}</span>`).join("")}</div>
+       ${secs.length?`<div class="an-v3">${secs.map(k=>`<i>${esc(AN_SEC[k]||k)} ${fmtDur(x.sections[k])}</i>`).join("")}</div>`:""}</div>`; }).join("")}</div>`:""}
+   <div class="an-note"><b>Keep your own views out of these numbers.</b> ${link?`Open <a class="linkg" target="_blank" rel="noopener" href="${esc(link)}?preview=1">this preview link</a> once on each phone or computer you use. That browser is then never counted, for any proposal.`:"Once the proposal is shared, a preview link appears here."} Views from inside this portal are never counted. Tracking starts from proposals opened after this feature was added.</div>
+  `,{icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>'});
+  const sh=document.querySelector("#modal .sheet"); if(sh)sh.classList.add("wide");
+}
+async function anRefresh(id){ await sessLoad(); spAnalytics(id); propRender(); toast("Analytics refreshed"); }
+async function anDelete(sid,id){ if(!confirm("Remove this visit from the analytics? This cannot be undone."))return; const {error}=await sb.from("sp_proposal_sessions").delete().eq("id",sid); if(error){toast(error.message,true);return;} SP_SESS=SP_SESS.filter(x=>x.id!==sid); spAnalytics(id); propRender(); toast("Visit removed"); }
+
+async function spNextPnoCrm(){ const year=new Date().getFullYear(), prefix="STS-"+year+"-PSL-"; let max=109; try{ const {data}=await sb.from("sp_proposals").select("pno").ilike("pno",prefix+"%"); (data||[]).forEach(r=>{ const m=(r.pno||"").match(/PSL-(\d+)\s*$/); if(m){ const n=parseInt(m[1],10); if(!isNaN(n)&&n>max)max=n; } }); }catch(_){ } return prefix+(max+1); }
+function spDeepReplace(o,a,b){ if(typeof o==="string") return (/^(data:|https?:)/.test(o)?o:o.split(a).join(b)); if(Array.isArray(o)) return o.map(x=>spDeepReplace(x,a,b)); if(o&&typeof o==="object"){ const r={}; Object.keys(o).forEach(k=>{ r[k]=spDeepReplace(o[k],a,b); }); return r; } return o; }
+function spDuplicate(id){
+  const p=SP_PROPS.find(x=>x.id===id); if(!p)return; const old=((p.payload&&p.payload.company)||p.client_company||"").trim();
+  sheet("Duplicate proposal",`<div class="card pad" style="background:var(--panel2);margin-bottom:14px"><b>${esc(p.title||p.pno||"Proposal")}</b><div class="sub1" style="margin-top:4px">${esc([p.pno,p.client_company,p.total?money(p.total,p.currency):""].filter(Boolean).join(" · "))}</div></div>
+   <div class="fld2"><label>Who is the copy for?</label>
+     <div class="dup-opts">
+       <label class="dup-opt"><input type="radio" name="dup-kind" value="same" checked onchange="dupKind()"><div><b>Same client</b><span>A new version for ${esc(old||"this client")}. Everything is copied as it is.</span></div></label>
+       <label class="dup-opt"><input type="radio" name="dup-kind" value="new" onchange="dupKind()"><div><b>A different client</b><span>Use this proposal as a template. Client details are cleared and the old company name is replaced everywhere in the text.</span></div></label>
+     </div></div>
+   <div id="dup-new" style="display:none">
+     <div class="fld2"><label>New client company name</label><input id="dup-company" class="inp" placeholder="e.g. Urban Nest Interiors"/></div>
+     <div class="g2"><div class="fld2"><label>Contact person (optional)</label><input id="dup-contact" class="inp"/></div><div class="fld2"><label>Phone (optional)</label><input id="dup-phone" class="inp"/></div></div>
+     ${old?`<div class="sub1" style="margin:-2px 0 12px">Every mention of “${esc(old)}” will become the new name. Check the examples in the text afterwards, since they were written for the original client.</div>`:""}
+   </div>
+   <button class="btn block" id="dup-go" onclick="spDuplicateGo('${id}')">Create copy and open in Studio</button>
+   <div class="sub1" style="margin-top:8px">The copy gets the next proposal number, today’s date, Draft status and its own link. Views, signatures and call requests are not copied.</div>`,
+   {icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>'});
+}
+function dupKind(){ const k=(document.querySelector('input[name="dup-kind"]:checked')||{}).value; const b=document.getElementById("dup-new"); if(b)b.style.display=k==="new"?"":"none"; if(k==="new"){ const i=document.getElementById("dup-company"); if(i)i.focus(); } }
+async function spDuplicateGo(id){
+  const p=SP_PROPS.find(x=>x.id===id); if(!p)return; const kind=(document.querySelector('input[name="dup-kind"]:checked')||{}).value||"same";
+  const btn=document.getElementById("dup-go"); if(btn.disabled)return;
+  let d=JSON.parse(JSON.stringify(p.payload||{})); const old=(d.company||p.client_company||"").trim();
+  const row={owner_id:SESSION.user.id,title:p.title,client_company:p.client_company,client_name:p.client_name,client_email:p.client_email,client_phone:p.client_phone,currency:p.currency,total:p.total,status:"draft"};
+  if(kind==="new"){
+    const nw=v("dup-company").trim(); if(nw.length<2){ toast("Enter the new client's company name",true); document.getElementById("dup-company").focus(); return; }
+    if(old&&old!==nw) d=spDeepReplace(d,old,nw);
+    const contact=v("dup-contact").trim(), phone=v("dup-phone").trim();
+    Object.assign(d,{company:nw,initial:nw.charAt(0).toUpperCase(),logoUrl:"",contact:contact,contactRole:"",email:"",phone:phone,address:"",gst:"",clientWeb:"",clientAbout:""});
+    Object.assign(row,{client_company:nw,client_name:contact||null,client_email:null,client_phone:phone||null,title:(old&&p.title&&p.title.indexOf(old)>=0)?p.title.split(old).join(nw):(d.title||("Proposal for "+nw))});
+  }
+  btn.disabled=true; btn.textContent="Creating copy…";
+  const today=new Date(), iso=x=>x.toISOString().slice(0,10);
+  d.pno=await spNextPnoCrm(); d.pdate=iso(today); d.pvalid=iso(new Date(today.getTime()+30*864e5));
+  row.pno=d.pno; row.payload=d;
+  const {data,error}=await sb.from("sp_proposals").insert(row).select().single();
+  if(error||!data){ btn.disabled=false; btn.textContent="Create copy and open in Studio"; toast(error?error.message:"Could not duplicate this proposal",true); return; }
+  SP_PROPS.unshift(data); closeModal(); propRender(); toast("Copy created as "+data.pno); studioOpen(data.id);
+}
 function spEv(id){ return SP_EVENTS.filter(e=>e.proposal_id===id); }
 function spIsViewed(id){ return spEv(id).some(e=>e.event_type==='view'); }
 function spIsAccepted(id){ return spEv(id).some(e=>e.event_type==='accept'); }
@@ -2827,7 +2988,7 @@ async function spDetail(id){
     </div>
     ${acc?`<div class="card pad" style="background:var(--panel2);margin-bottom:12px"><div class="sub1">Accepted by</div><b>${esc(acc.signer_name||'Client')}</b>${acc.signer_email?` <span class="sub1">· ${esc(acc.signer_email)}</span>`:''}<div class="sub1" style="margin-top:4px">${fmtDT(acc.created_at)}</div>${acc.signature_data&&acc.signature_data.startsWith('data:image')?`<img src="${esc(acc.signature_data)}" style="max-height:70px;margin-top:8px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:4px">`:(acc.signature_data?`<div style="font-family:cursive;font-size:22px;margin-top:6px">${esc(acc.signature_data.slice(0,40))}</div>`:'')}</div>`:''}
     ${callsForProposal(id)}
-    <div class="btnrow"><button class="btn ghost" onclick="spPDF('${id}')">⬇ ${acc?'Accepted ':''}proposal PDF</button>${p.share_token?`<button class="btn ghost" onclick="studioMicrosite('${p.share_token}')">Open microsite</button>`:''}${canStaff()?`<button class="btn ghost" onclick="closeModal();studioOpen('${id}')">Edit proposal</button><button class="btn ghost cq-danger" style="margin-left:auto" onclick="spDelete('${id}')">Delete</button>`:''}</div>
+    <div class="btnrow" style="flex-wrap:wrap"><button class="btn ghost" onclick="spPDF('${id}')">⬇ ${acc?'Accepted ':''}proposal PDF</button>${p.share_token?`<button class="btn ghost" onclick="studioMicrosite('${p.share_token}')">Open microsite</button>`:''}${canStaff()?`<button class="btn ghost" onclick="spAnalytics('${id}')">Analytics</button><button class="btn ghost" onclick="spDuplicate('${id}')">Duplicate</button><button class="btn ghost" onclick="closeModal();studioOpen('${id}')">Edit proposal</button><button class="btn ghost cq-danger" style="margin-left:auto" onclick="spDelete('${id}')">Delete</button>`:''}</div>
     <div class="card-h" style="margin:18px 0 8px"><h3 class="sec-title" style="font-size:13.5px">Payment</h3></div>
     ${(inv.data||[]).length?(inv.data||[]).map(i=>`<div class="kv2"><span class="k">${esc(i.invoice_no||'Invoice')}</span><b>${money(i.total)} · ${esc(i.status)}</b></div>`).join(""):'<div class="sub1" style="margin-bottom:8px">No invoice raised for this proposal yet.</div>'}
     <button class="btn block" onclick="spInvoiceForm('${id}')">${(inv.data||[]).length?'Raise another invoice':'Create invoice &amp; collect payment'}</button>
