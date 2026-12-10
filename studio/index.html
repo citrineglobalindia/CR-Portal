@@ -11063,7 +11063,31 @@ function spTrackDevice(){
   const br = /Edg\//.test(ua) ? 'Edge' : /OPR\/|Opera/.test(ua) ? 'Opera' : /SamsungBrowser/.test(ua) ? 'Samsung Internet' : /FBAN|FBAV|Instagram/.test(ua) ? 'Facebook / Instagram app' : /WhatsApp/.test(ua) ? 'WhatsApp' : /Chrome\/|CriOS/.test(ua) ? 'Chrome' : /Firefox\/|FxiOS/.test(ua) ? 'Firefox' : /Safari\//.test(ua) ? 'Safari' : 'Other';
   let tz = ''; try{ tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; }catch(_){}
   let ref = ''; try{ if (document.referrer){ const h = new URL(document.referrer).hostname; if (h && h !== location.hostname) ref = h; } }catch(_){}
-  return { device: mobile ? 'Mobile' : tablet ? 'Tablet' : 'Desktop', os: os, browser: br, screen: (screen.width||0)+'x'+(screen.height||0), lang: (navigator.language||'').slice(0,20), tz: tz, ref: ref };
+  const pick = function(re){ const m = ua.match(re); return m ? String(m[1]).replace(/_/g,'.') : ''; };
+  const osv = os === 'Android' ? pick(/Android ([\d.]+)/) : (os === 'iOS' || os === 'iPadOS') ? pick(/OS (\d+[_\d]*) like Mac/) : os === 'macOS' ? pick(/Mac OS X (\d+[_\d]*)/) : os === 'Windows' ? pick(/Windows NT ([\d.]+)/) : '';
+  const brv = br === 'Edge' ? pick(/Edg\/(\d+)/) : br === 'Samsung Internet' ? pick(/SamsungBrowser\/(\d+)/) : br === 'Firefox' ? pick(/(?:Firefox|FxiOS)\/(\d+)/) : br === 'Safari' ? pick(/Version\/(\d+[.\d]*)/) : br === 'Opera' ? pick(/OPR\/(\d+)/) : pick(/(?:Chrome|CriOS)\/(\d+)/);
+  let model = /iPhone/.test(ua) ? 'iPhone' : /iPad/.test(ua) ? 'iPad' : /iPod/.test(ua) ? 'iPod' : '';
+  if (!model && os === 'Android'){ const m = ua.match(/Android [\d.]+; ([^;)]+?)(?: Build|\))/); if (m && m[1].trim() !== 'K') model = m[1].trim(); }
+  let net = ''; try{ const c = navigator.connection || navigator.mozConnection || navigator.webkitConnection; if (c) net = (c.effectiveType || c.type || ''); }catch(_){}
+  return { device: mobile ? 'Mobile' : tablet ? 'Tablet' : 'Desktop', os: os, browser: br, screen: (screen.width||0)+'x'+(screen.height||0), lang: (navigator.language||'').slice(0,20), tz: tz, ref: ref,
+           osv: osv, brv: brv, model: model, net: String(net).slice(0,20), viewport: (window.innerWidth||0)+'x'+(window.innerHeight||0) };
+}
+// Extra detail gathered after the first beacon: approximate location and the exact phone model where the browser shares it.
+function spTrackEnrich(){
+  try{
+    fetch('/api/geo', { cache:'no-store' }).then(function(r){ return r.ok ? r.json() : null; }).then(function(g){
+      if (g && (g.city || g.country)){ SP_TRK.dev.city = String(g.city||'').slice(0,80); SP_TRK.dev.region = String(g.region||'').slice(0,40); SP_TRK.dev.country = String(g.country||'').slice(0,8); spTrackSend(false); }
+    }).catch(function(){});
+  }catch(_){}
+  try{
+    const u = navigator.userAgentData;
+    if (u && u.getHighEntropyValues) u.getHighEntropyValues(['model','platformVersion']).then(function(v){
+      let ch = false;
+      if (v && v.model && !SP_TRK.dev.model){ SP_TRK.dev.model = String(v.model).slice(0,60); ch = true; }
+      if (v && v.platformVersion){ let pv = String(v.platformVersion); if (SP_TRK.dev.os === 'Windows'){ const mj = parseInt(pv,10); pv = mj >= 13 ? '11' : mj > 0 ? '10' : SP_TRK.dev.osv; } else if (SP_TRK.dev.os === 'Android' || SP_TRK.dev.os === 'macOS' || SP_TRK.dev.os === 'ChromeOS'){ pv = pv.split('.').slice(0,2).join('.').replace(/\.0$/,''); } else pv = SP_TRK.dev.osv; if (pv && pv !== SP_TRK.dev.osv){ SP_TRK.dev.osv = pv.slice(0,30); ch = true; } }
+      if (ch) spTrackSend(false);
+    }).catch(function(){});
+  }catch(_){}
 }
 function spTrackEvent(t, v){
   if (!SP_TRK.on) return;
@@ -11121,6 +11145,7 @@ async function spTrackStart(){
     else if (/^https?:/i.test(h)) spTrackEvent('link', h.replace(/^https?:\/\//,'').slice(0,60));
   }, true);
   spTrackSend(true);
+  spTrackEnrich();
   return true;
 }
 

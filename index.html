@@ -2854,13 +2854,15 @@ async function sessLoad(){ try{ const r=await sb.from("sp_proposal_sessions").se
 function sessFor(id){ return SP_SESS.filter(s=>s.proposal_id===id); }
 function fmtDur(n){ n=Math.round(n||0); if(n<60)return n+"s"; const m=Math.floor(n/60), r=n%60; if(m<60)return m+"m"+(r?" "+r+"s":""); return Math.floor(m/60)+"h "+(m%60)+"m"; }
 function anAgo(d){ const s=(Date.now()-new Date(d).getTime())/1000; if(s<90)return "just now"; if(s<3600)return Math.round(s/60)+" min ago"; if(s<86400)return Math.round(s/3600)+" hr ago"; const dd=Math.round(s/86400); return dd+" day"+(dd>1?"s":"")+" ago"; }
+function anPlace(x){ if(!x.city&&!x.country)return ""; let cn=x.country||""; try{ if(cn&&cn.length===2)cn=new Intl.DisplayNames(["en"],{type:"region"}).of(cn)||cn; }catch(_){ } return [x.city,x.region&&x.region!==x.city?x.region:"",cn].filter(Boolean).join(", "); }
+function anDevice(x){ const winV=x.os==="Windows"&&x.os_version==="10.0"?"10/11":x.os_version; return [x.device,x.model&&x.model!==x.device?x.model:"",[x.os,winV].filter(Boolean).join(" "),[x.browser,x.browser_version].filter(Boolean).join(" ")].filter(Boolean).join(" · "); }
 function anStats(id){
   const ss=sessFor(id), p=SP_PROPS.find(x=>x.id===id)||{}, accepted=spIsAccepted(id);
-  const st={ss,visits:ss.length,uniq:new Set(ss.map(x=>x.visitor_id||x.id)).size,total:ss.reduce((a,x)=>a+(x.active_sec||0),0),scroll:ss.reduce((a,x)=>Math.max(a,x.max_scroll||0),0),last:ss.length?ss.map(x=>x.last_seen).sort().pop():null,sec:{},cards:{},ev:{},dev:{},hours:{},days:new Set()};
+  const st={ss,visits:ss.length,uniq:new Set(ss.map(x=>x.visitor_id||x.id)).size,total:ss.reduce((a,x)=>a+(x.active_sec||0),0),scroll:ss.reduce((a,x)=>Math.max(a,x.max_scroll||0),0),last:ss.length?ss.map(x=>x.last_seen).sort().pop():null,sec:{},cards:{},ev:{},dev:{},places:{},hours:{},days:new Set()};
   ss.forEach(x=>{
     Object.keys(x.sections||{}).forEach(k=>{ const v=Number(x.sections[k])||0; const o=st.sec[k]||(st.sec[k]={t:0,n:0}); o.t+=v; if(v>=2)o.n++; });
     const seen={}; (x.events||[]).forEach(e=>{ if(e.t==="card")st.cards[e.v]=(st.cards[e.v]||0)+1; if(!seen[e.t]){ seen[e.t]=1; st.ev[e.t]=(st.ev[e.t]||0)+1; } });
-    st.dev[x.device||"Unknown"]=(st.dev[x.device||"Unknown"]||0)+1;
+    st.dev[x.device||"Unknown"]=(st.dev[x.device||"Unknown"]||0)+1; const pl=anPlace(x); if(pl)st.places[pl]=(st.places[pl]||0)+1;
     const h=Number(new Date(x.started_at).toLocaleString("en-GB",{timeZone:"Asia/Kolkata",hour:"2-digit",hour12:false})); if(!isNaN(h))st.hours[h]=(st.hours[h]||0)+1;
     st.days.add(new Date(x.started_at).toLocaleDateString("en-GB",{timeZone:"Asia/Kolkata"}));
   });
@@ -2883,6 +2885,7 @@ function anStats(id){
     if(st.visits>=3||st.days.size>=2) tips.push(["g","Viewed "+st.visits+" times"+(st.days.size>=2?" across "+st.days.size+" days":"")+(st.uniq>1?" on "+st.uniq+" devices (it may have been shared internally)":"")+". That is real interest."]);
     if(idle>=3) tips.push(["a","No activity for "+idle+" days. Send a short reminder"+(hrTxt?" around "+hrTxt+", when they usually read it":"")+"."]);
     else if(hrTxt&&st.visits>=2) tips.push(["b","They usually open it around "+hrTxt+" IST. That is a good time to message or call."]);
+    const cities=Object.keys(st.places); if(cities.length>=2) tips.push(["b","Opened from "+cities.length+" places ("+cities.slice(0,3).join("; ")+"). More than one person is probably reviewing it: ask who else is involved in the decision."]);
     if((st.dev.Mobile||0)>st.visits/2) tips.push(["b","Mostly viewed on a phone. Keep follow-ups short and send them on WhatsApp."]);
     if(st.visits&&st.avg<20&&st.scroll<40) tips.push(["a","Visits were very short (average "+fmtDur(st.avg)+"). They may not have read it: offer a 10-minute walkthrough call."]);
   }
@@ -2916,14 +2919,15 @@ function spAnalytics(id){
      <span><b>${st.ev.work_open||0}</b> viewed work samples</span>
      <span><b>${st.ev.contact||0}</b> tapped email / phone / WhatsApp</span>
      ${Object.keys(st.dev).map(k=>`<span>${devIc[k]||"🖥"} <b>${st.dev[k]}</b> on ${esc(k.toLowerCase())}</span>`).join("")}
+     ${Object.keys(st.places).sort((a,b)=>st.places[b]-st.places[a]).map(k=>`<span>📍 <b>${st.places[k]}</b> from ${esc(k)}</span>`).join("")}
    </div>
    ${Object.keys(st.cards).length?`<div class="sub1" style="margin-top:10px">Service details opened: ${Object.keys(st.cards).sort((a,b)=>st.cards[b]-st.cards[a]).map(k=>`<b style="color:var(--ink)">${esc(k)}</b> ×${st.cards[k]}`).join(" · ")}</div>`:""}
    <div class="sheet-sec">Every visit</div>
    <div class="an-visits">${st.ss.map(x=>{ const secs=Object.keys(x.sections||{}).filter(k=>x.sections[k]>=2).sort((a,b)=>x.sections[b]-x.sections[a]).slice(0,5); const ev=anEvents(x);
-     return `<div class="an-visit"><div class="an-v1"><b>${fmtDT(x.started_at)}</b><span>${devIc[x.device]||"🖥"} ${esc([x.device,x.os,x.browser].filter(Boolean).join(" · "))}</span>${x.tz&&x.tz!=="Asia/Kolkata"&&x.tz!=="Asia/Calcutta"?`<span>${esc(x.tz.replace(/_/g," "))}</span>`:""}${x.referrer?`<span>from ${esc(x.referrer)}</span>`:""}<button class="an-del" title="Remove this visit (for example, if it was you)" onclick="anDelete('${x.id}','${id}')">✕</button></div>
+     return `<div class="an-visit"><div class="an-v1"><b>${fmtDT(x.started_at)}</b><span>${devIc[x.device]||"🖥"} ${esc(anDevice(x))}</span>${anPlace(x)?`<span>📍 ${esc(anPlace(x))}</span>`:(x.tz?`<span>🕒 ${esc(x.tz.replace(/_/g," "))}</span>`:"")}${x.network?`<span>${esc(String(x.network).toUpperCase())} network</span>`:""}${x.screen?`<span>screen ${esc(x.screen)}</span>`:""}${x.referrer?`<span>from ${esc(x.referrer)}</span>`:""}<button class="an-del" title="Remove this visit (for example, if it was you)" onclick="anDelete('${x.id}','${id}')">✕</button></div>
        <div class="an-v2"><span><b>${fmtDur(x.active_sec)}</b> reading</span><span>read up to <b>${x.max_scroll||0}%</b></span>${ev.map(e=>`<span class="act">${esc(e)}</span>`).join("")}</div>
        ${secs.length?`<div class="an-v3">${secs.map(k=>`<i>${esc(AN_SEC[k]||k)} ${fmtDur(x.sections[k])}</i>`).join("")}</div>`:""}</div>`; }).join("")}</div>`:""}
-   <div class="an-note"><b>Keep your own views out of these numbers.</b> ${link?`Open <a class="linkg" target="_blank" rel="noopener" href="${esc(link)}?preview=1">this preview link</a> once on each phone or computer you use. That browser is then never counted, for any proposal.`:"Once the proposal is shared, a preview link appears here."} Views from inside this portal are never counted. Tracking starts from proposals opened after this feature was added.</div>
+   <div class="an-note"><b>Keep your own views out of these numbers.</b> ${link?`Open <a class="linkg" target="_blank" rel="noopener" href="${esc(link)}?preview=1">this preview link</a> once on each phone or computer you use. That browser is then never counted, for any proposal.`:"Once the proposal is shared, a preview link appears here."} Views from inside this portal are never counted. Location is approximate (city level, from the network; a VPN or mobile network can show a nearby city) and no permission pop-up is shown to the client.</div>
   `,{icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>'});
   const sh=document.querySelector("#modal .sheet"); if(sh)sh.classList.add("wide");
 }
