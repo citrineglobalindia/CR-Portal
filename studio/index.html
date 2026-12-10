@@ -18,7 +18,7 @@ if(location.pathname==='/studio'){ location.replace('/studio/'+location.search+l
   var client=/^\/proposal\/[^\/]+\/?$/.test(p)||h.indexOf('#t=')===0||h.indexOf('#p=')===0||(/^proposal\./i.test(host)&&/^\/[A-Za-z0-9][A-Za-z0-9-]*\/?$/.test(p)&&!/^\/(studio|proposal|index)\/?$/i.test(p));
   if(!client)return;
   document.documentElement.className+=' sp-boot';
-  document.title='Proposal · Stepstones Solutions';
+  document.title='Stepstones Proposal';
   setTimeout(function(){ try{ var d=document.documentElement; if(d.className.indexOf('sp-boot')<0||(document.body&&document.body.classList.contains('client-view')))return;
     document.body.innerHTML='<div style="color:#fff;background:#0b0b0d;min-height:100vh;display:flex;align-items:center;justify-content:center;font-family:system-ui,sans-serif;text-align:center;padding:24px"><div><div style="font-size:20px;font-weight:700;margin-bottom:8px">This proposal is taking too long to load</div><div style="opacity:.7">Please check your connection and refresh the page.</div></div></div>';
     d.className=d.className.replace(/\bsp-boot\b/g,''); }catch(e){} },20000);
@@ -32,7 +32,12 @@ html.sp-boot body::after{content:"";position:fixed;left:50%;top:50%;width:38px;h
 </style>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>Stepstones — Proposal Studio</title>
+<title>Stepstones Proposal</title>
+<meta property="og:title" content="Stepstones Proposal">
+<meta property="og:site_name" content="Stepstones Solutions">
+<meta property="og:description" content="Your proposal from Stepstones Solutions. Open to view the details, pricing and next steps.">
+<meta name="description" content="Your proposal from Stepstones Solutions. Open to view the details, pricing and next steps.">
+<meta property="og:type" content="website">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800;900&family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..900&family=Instrument+Serif:ital@0;1&family=Manrope:wght@300..800&family=Space+Grotesk:wght@400;500;600;700&family=Bebas+Neue&family=Anton&family=Caveat:wght@500;700&family=DM+Mono:wght@400;500&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -11579,6 +11584,7 @@ init = async function init(){
   }
 
   // db-editor / db-new / standalone — admin editor view
+  try{ document.title = 'Stepstones — Proposal Studio'; }catch(_){}
   if (SP.mode === 'db-editor' || SP.mode === 'db-new'){
     const me = await spRequireAuth();
     if (!me) return;
@@ -11875,7 +11881,7 @@ async function spEnsureShareToken(){
 
 /* Public home for client links. Used automatically once the subdomain's DNS is live; until then links stay on the current site. */
 const SP_PUBLIC_HOST = 'proposal.stepstones.in';
-function spPublicBase(){ return SP.pubOk ? ('https://' + SP_PUBLIC_HOST + '/') : (location.origin + '/proposal/'); }
+function spPublicBase(){ return (SP.pubOk || /(^|\.)stepstones\.in$/i.test(location.hostname)) ? ('https://' + SP_PUBLIC_HOST + '/') : (location.origin + '/proposal/'); }
 function spCheckPublicHost(){
   if (SP.pubChecked) return Promise.resolve(SP.pubOk);
   if (location.hostname === SP_PUBLIC_HOST){ SP.pubOk = true; SP.pubChecked = true; return Promise.resolve(true); }
