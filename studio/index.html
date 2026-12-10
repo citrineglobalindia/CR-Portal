@@ -5588,7 +5588,7 @@ body.client-view .site .req-card:hover .req-foot .arrow{transform:translateX(5px
                   <label class="lu-btn primary">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3h7v7M10 14L21 3M19 14v7H3V5h7"/></svg>
                     Upload File
-                    <input type="file" accept="image/*" style="display:none" onchange="handleLogoUpload(this)">
+                    <input type="file" accept="image/*,.webp,.avif" style="display:none" onchange="handleLogoUpload(this)">
                   </label>
                   <button type="button" class="lu-btn danger" onclick="clearLogo()" title="Remove logo">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6l-12 12"/></svg>
@@ -5606,7 +5606,7 @@ body.client-view .site .req-card:hover .req-foot .arrow{transform:translateX(5px
               <label class="lu-btn primary">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3h7v7M10 14L21 3M19 14v7H3V5h7"/></svg>
                 Upload Images
-                <input type="file" accept="image/*" multiple style="display:none" onchange="heroAddFiles(this)">
+                <input type="file" accept="image/*,.webp,.avif" multiple style="display:none" onchange="heroAddFiles(this)">
               </label>
             </div>
             <div id="heroList" style="display:flex;flex-wrap:wrap;gap:8px"></div>
@@ -6698,13 +6698,13 @@ function renderWorkEditor(){
             +'</div>'; }).join('')+'</div>'
         : '<div class="sw-ed-empty">Nothing uploaded yet.</div>')
       + (swCanLib()
-          ? '<label class="add-btn sw-ed-up">'+(kind==='reel'?'+ Upload videos':kind==='site'?'+ Add website (choose its cover photo)':'+ Upload posters')+'<input type="file" multiple accept="'+(kind==='reel'?'video/*':'image/*')+'" style="display:none" onchange="'+(kind==='site'?'swPickSite(this)':'swPick(this)')+'"></label>'
+          ? '<label class="add-btn sw-ed-up">'+(kind==='reel'?'+ Upload videos':kind==='site'?'+ Add website (choose its cover photo)':'+ Upload posters')+'<input type="file" multiple accept="'+(kind==='reel'?'video/*':'image/*,.webp,.avif')+'" style="display:none" onchange="'+(kind==='site'?'swPickSite(this)':'swPick(this)')+'"></label>'
           : '<div class="sw-ed-empty">Sign in to the portal to upload and use your media library.</div>');
   };
   box.innerHTML = (SW.busy?'<div class="sw-ed-busy">'+esc(SW.busy)+'</div>':'')
     + (swCanLib() ? '<div class="sw-ig"><label>Import from Instagram</label><div class="sw-ig-row"><input type="url" id="swIgUrl" placeholder="Paste a post or reel link (instagram.com/reel/\u2026)" value="'+esc(SW.igUrl||'')+'" oninput="SW.igUrl=this.value" onkeydown="if(event.key===\'Enter\'){event.preventDefault();swIgImport();}"><button type="button" onclick="swIgImport()"'+(SW.busy?' disabled':'')+'>Import</button></div>'
         + '<div class="sw-ig-help">Works for posts from Instagram accounts connected in the portal'+(SW.igAccounts&&SW.igAccounts.length?': <b>'+SW.igAccounts.map(esc).join('</b>, <b>')+'</b>':'')+'. Videos go to Video Content, images to Posters. For anything else, download the file and use Upload below.</div></div>' : '')
-    + (swCanLib() ? '<div class="sw-drop" ondragover="event.preventDefault();this.classList.add(\'drag\')" ondragleave="this.classList.remove(\'drag\')" ondrop="swDrop(event)" onclick="this.querySelector(\'input\').click()"><b>Drop videos or images here</b><span>or click to choose \u00b7 videos go to Video Content, images to Posters \u00b7 videos up to '+SW_MAX_MB+' MB</span><input type="file" multiple accept="video/*,image/*" style="display:none" onclick="event.stopPropagation()" onchange="swPick(this)"></div>' : '')
+    + (swCanLib() ? '<div class="sw-drop" ondragover="event.preventDefault();this.classList.add(\'drag\')" ondragleave="this.classList.remove(\'drag\')" ondrop="swDrop(event)" onclick="this.querySelector(\'input\').click()"><b>Drop videos or images here</b><span>or click to choose \u00b7 videos go to Video Content, images to Posters \u00b7 JPG, PNG or WebP \u00b7 videos up to '+SW_MAX_MB+' MB</span><input type="file" multiple accept="video/*,image/*,.webp,.avif" style="display:none" onclick="event.stopPropagation()" onchange="swPick(this)"></div>' : '')
     + '<div id="swProg">'+swProgHtml()+'</div>'
     + '<div class="row"><div class="field"><label>Videos row title</label><input type="text" value="'+esc(w.reelsTitle)+'" oninput="swState().reelsTitle=this.value;render(true)"></div>'
     + '<div class="field"><label>Posters row title</label><input type="text" value="'+esc(w.postersTitle)+'" oninput="swState().postersTitle=this.value;render(true)"></div></div>'
@@ -6816,13 +6816,19 @@ function swProgHtml(){
 function swProgRender(){ var el=document.getElementById('swProg'); if(el) el.innerHTML=swProgHtml(); }
 function swPick(input){ var f=Array.prototype.slice.call(input.files||[]); input.value=''; swEnqueue(f); }
 function swDrop(e){ e.preventDefault(); e.currentTarget.classList.remove('drag'); swEnqueue(Array.prototype.slice.call((e.dataTransfer&&e.dataTransfer.files)||[])); }
+// Images: JPG, PNG, WebP, AVIF, GIF. Some computers report no file type for .webp, so the extension is checked too.
+var SW_IMG_EXT={jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',webp:'image/webp',avif:'image/avif',gif:'image/gif'};
+var SW_VID_EXT={mp4:'video/mp4',m4v:'video/mp4',mov:'video/quicktime',webm:'video/webm'};
+function swFileExt(f){ return String((f&&f.name)||'').split('.').pop().toLowerCase(); }
+function swFileMime(f){ return (f&&f.type) || SW_IMG_EXT[swFileExt(f)] || SW_VID_EXT[swFileExt(f)] || ''; }
+function swFileKind(f){ var t=swFileMime(f); return /^video\//.test(t)?'reel':/^image\//.test(t)?'poster':''; }
 function swEnqueue(files, forceKind){
   if(!files.length) return;
   if(!swCanLib()){ showToast('Sign in to upload'); return; }
   files.forEach(function(f){
-    var kind=/^video\//.test(f.type)?'reel':/^image\//.test(f.type)?'poster':'';
+    var kind=swFileKind(f);
     if(forceKind==='site') kind = kind==='poster' ? 'site' : '';
-    var bad = !kind ? (forceKind==='site'?'Cover must be an image':'Not a video or image') : (f.size>SW_MAX_MB*1048576 ? ('Over '+SW_MAX_MB+' MB') : '');
+    var bad = !kind ? (forceKind==='site'?'Cover must be an image (JPG, PNG or WebP)':'Not a video or image') : (f.size>SW_MAX_MB*1048576 ? ('Over '+SW_MAX_MB+' MB') : '');
     SW.queue.push({file:f, name:f.name, size:f.size, kind:kind, pct:0, status:bad?'error':'wait', msg:bad});
   });
   swProgRender();
@@ -6898,7 +6904,7 @@ async function swRunQueue(){
         q.status='up'; q.pct=0; swProgRender();
       }
       var ext=(file.name.split('.').pop()||'bin').toLowerCase().replace(/[^a-z0-9]/g,''), base='work/'+kind+'/'+Date.now()+'-'+Math.random().toString(36).slice(2,8), path=base+'.'+ext;
-      await swXhrUpload(path, file, file.type, function(p){ q.pct=Math.min(99,Math.round(p*100)); var now=Date.now(); if(now-lastTick>120){ lastTick=now; swProgRender(); } });
+      await swXhrUpload(path, file, swFileMime(file)||'application/octet-stream', function(p){ q.pct=Math.min(99,Math.round(p*100)); var now=Date.now(); if(now-lastTick>120){ lastTick=now; swProgRender(); } });
       q.status='thumb'; swProgRender();
       var url=SP.sb.storage.from('cr-logos').getPublicUrl(path).data.publicUrl, thumb='';
       if(kind==='reel'){
@@ -8372,7 +8378,7 @@ function renderItemLists(){
       <div class="tl-img-ed">
         <div class="tl-img-prev"${t.img?` style="background-image:url('${esc(t.img)}')"`:''}>${t.img?'':'No image'}</div>
         <div class="tl-img-ctl">
-          <label class="tl-img-up">Upload image<input type="file" accept="image/*" style="display:none" onchange="tlImgFile(${i}, this)"></label>
+          <label class="tl-img-up">Upload image<input type="file" accept="image/*,.webp,.avif" style="display:none" onchange="tlImgFile(${i}, this)"></label>
           <input type="text" value="${esc(t.img||'')}" placeholder="…or paste image URL" oninput="tlSetImg(${i}, this.value)">
           ${t.img?`<button type="button" class="tl-img-clr" onclick="tlSetImg(${i},'');renderItemLists()">Clear</button>`:''}
         </div>
@@ -8462,7 +8468,7 @@ async function heroAddFiles(input){
   state.heroImages = Array.isArray(state.heroImages)?state.heroImages:[];
   if(typeof showToast==='function') showToast('Adding image'+(files.length>1?'s':'')+'\u2026');
   for(const file of files){
-    if(!file.type.startsWith('image/')){ if(typeof showToast==='function') showToast('Skipped a non-image file'); continue; }
+    if(!(file.type.startsWith('image/') || /\.(webp|avif|jpe?g|png|gif)$/i.test(file.name||''))){ if(typeof showToast==='function') showToast('Skipped a non-image file'); continue; }
     if(file.size > 6*1024*1024){ if(typeof showToast==='function') showToast('Each image must be under 6 MB'); continue; }
     let url=null;
     try{
