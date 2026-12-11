@@ -5530,6 +5530,12 @@ body:not(.client-view) #previewPane .site .accept-card:hover{outline:1.5px dashe
 @media (max-width:760px){
   .site .hero-image-pane:has(video.vector-video){min-height:0 !important;height:100vw !important;max-height:none !important;order:1}
 }
+
+/* Cover animation / illustrations: no panel box behind them */
+.site .hero-image-pane:has(video.vector-video),.site .hero-image-pane:has(img.vector-photo.is-contain){background:transparent !important;box-shadow:none !important;border:none !important;outline:none !important}
+.site .hero-image-pane:has(video.vector-video)::before,.site .hero-image-pane:has(video.vector-video)::after,.site .hero-image-pane:has(img.vector-photo.is-contain)::before,.site .hero-image-pane:has(img.vector-photo.is-contain)::after{display:none !important}
+.site .hero-image-pane:has(video.vector-video) .pane-glow,.site .hero-image-pane:has(img.vector-photo.is-contain) .pane-glow{display:none !important}
+.site .hero-image-pane:has(video.vector-video) .vector-slide,.site .hero-image-pane:has(img.vector-photo.is-contain) .vector-slide{background:transparent !important}
 </style>
 </head>
 <body>
