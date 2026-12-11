@@ -5519,6 +5519,17 @@ body:not(.client-view) #previewPane .site .accept-card:hover{outline:1.5px dashe
   .site .hero-image-pane:has(img.vector-photo.is-contain){height:100vw !important;max-height:none !important}
   .site .hero-image-pane .vector-cycle-wrap:has(img.vector-photo) img.vector-photo.is-contain{padding:0 !important}
 }
+
+/* Digital marketing cover: looping rocket animation, shown whole */
+.site .hero-image-pane:has(video.vector-video){position:relative !important;padding:0 !important;min-height:86vh !important;overflow:hidden !important;border:none !important}
+.site .vector-cycle-wrap:has(video.vector-video){position:absolute !important;inset:0 !important;width:auto !important;height:auto !important;max-width:none !important;max-height:none !important;min-height:0 !important;aspect-ratio:auto !important;padding:0 !important;background:none !important;border:none !important;box-shadow:none !important;backdrop-filter:none !important;border-radius:0 !important}
+.site .vector-cycle-wrap:has(video.vector-video)::before,.site .vector-cycle-wrap:has(video.vector-video)::after{display:none !important}
+.site .vector-cycle-wrap:has(video.vector-video) .vector-slide{position:absolute !important;inset:0 !important;width:100% !important;height:100% !important;opacity:1 !important}
+.site .vector-cycle-wrap:has(video.vector-video) .vector-caption,.site .vector-cycle-wrap:has(video.vector-video) .vector-dots{display:none !important}
+.site video.vector-video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center;background:transparent;mix-blend-mode:lighten;pointer-events:none}
+@media (max-width:760px){
+  .site .hero-image-pane:has(video.vector-video){min-height:0 !important;height:100vw !important;max-height:none !important;order:1}
+}
 </style>
 </head>
 <body>
@@ -9963,7 +9974,7 @@ function renderSite(){
               : (d.ptype==='website'
                   ? [ { l:'01 · Launch', s:`<img class="vector-photo is-contain" src="assets/web/cover1-launch.jpg" alt="Website launch illustration" loading="lazy">` },
                       { l:'02 · Build', s:`<img class="vector-photo is-contain" src="assets/web/cover2-build.jpg" alt="Team building a website illustration" loading="lazy">` } ]
-                  : getIndustryTriptych(state.theme||'citrine'));
+                  : [ { l:'', s:`<video class="vector-video" src="assets/cover/rocket.mp4" poster="assets/cover/rocket.jpg" autoplay muted loop playsinline preload="auto" disablepictureinpicture controlslist="nodownload nofullscreen noremoteplayback" aria-label="Animated gold rocket launching"></video>` } ]);
             const slides = trip.map((it,i)=>`
               <div class="vector-slide ${i===0?'active':''}" data-idx="${i}" data-label="${esc(it.l)}">${it.s}</div>
             `).join('');
