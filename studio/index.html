@@ -11674,7 +11674,7 @@ init = async function init(){
     const pno = await spNextPno();
     const _today = new Date(), _iso = x => new Date(x.getTime() - x.getTimezoneOffset()*60000).toISOString().slice(0,10);
     loadFromObject({ ...SAMPLE,
-      pdate:_iso(_today), pvalid:_iso(new Date(_today.getTime()+30*864e5)),
+      pdate:_iso(_today), pvalid:_iso(new Date(_today.getTime()+30*864e5)), category:'Digital Marketing',
       pno, company:'', initial:'', industry:'', clientWeb:'', clientAbout:'',
       contact:'', contactRole:'', email:'', phone:'',
       title:'', titleAcc:'', tagline:'',
