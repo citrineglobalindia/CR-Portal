@@ -5536,6 +5536,9 @@ body:not(.client-view) #previewPane .site .accept-card:hover{outline:1.5px dashe
 .site .hero-image-pane:has(video.vector-video)::before,.site .hero-image-pane:has(video.vector-video)::after,.site .hero-image-pane:has(img.vector-photo.is-contain)::before,.site .hero-image-pane:has(img.vector-photo.is-contain)::after{display:none !important}
 .site .hero-image-pane:has(video.vector-video) .pane-glow,.site .hero-image-pane:has(img.vector-photo.is-contain) .pane-glow{display:none !important}
 .site .hero-image-pane:has(video.vector-video) .vector-slide,.site .hero-image-pane:has(img.vector-photo.is-contain) .vector-slide{background:transparent !important}
+
+body:not(.client-view) #previewPane .site .hero-meta [data-jump]{cursor:pointer}
+body:not(.client-view) #previewPane .site .hero-meta [data-jump]:hover{outline:1.5px dashed color-mix(in srgb,var(--acc,#c9962c) 75%,transparent);outline-offset:6px;border-radius:4px}
 </style>
 </head>
 <body>
@@ -6713,6 +6716,7 @@ function bindEditJump(){
     if(!id) return;
     var t=e.target;
     if(t.closest('.accept-card') && secJumpEl(document.getElementById('f_validNote'))) return;
+    var jf=t.closest('[data-jump]'); if(jf && secJumpEl(document.getElementById(jf.getAttribute('data-jump')))) return;
     var kind = t.closest('.hero-eyebrow') ? 'greeting' : t.closest('.est-badge') ? 'badge' : t.closest('.eyebrow, .tc-eyebrow') ? 'eyebrow' : t.closest('.h-1') ? 'heading' : t.closest('.lede') ? 'desc' : t.closest('.discover-rich') ? 'rich' : '';
     if(kind && secJumpField(id, kind)) return;
     openEditorFor(id);
@@ -9965,10 +9969,10 @@ function renderSite(){
             <a href="#pricing" class="cta-ghost">View Pricing</a>
           </div>
           <div class="hero-meta reveal reveal-d-4">
-            <div class="it"><div class="v">${esc(d.pno||'—')}</div><div class="l">Proposal No.</div></div>
-            <div class="it"><div class="v">${fmtDate(d.pdate)}</div><div class="l">Issued</div></div>
-            <div class="it"><div class="v">${fmtDate(d.pvalid)}</div><div class="l">Valid Until</div></div>
-            <div class="it"><div class="v">${esc(d.category||'')}</div><div class="l">Category</div></div>
+            <div class="it" data-jump="f_pno"><div class="v">${esc(d.pno||'—')}</div><div class="l">Proposal No.</div></div>
+            <div class="it" data-jump="f_pdate"><div class="v">${fmtDate(d.pdate)}</div><div class="l">Issued</div></div>
+            <div class="it" data-jump="f_pvalid"><div class="v">${fmtDate(d.pvalid)}</div><div class="l">Valid Until</div></div>
+            <div class="it" data-jump="f_ptype"><div class="v">${esc(d.category||'')}</div><div class="l">Category</div></div>
           </div>
         </div>
         <div class="hero-image-pane">
@@ -11668,7 +11672,9 @@ init = async function init(){
   if (SP.mode === 'db-new'){
     // Generate the next sequential proposal number: STS-<year>-PSL-<seq> (starts at 110)
     const pno = await spNextPno();
+    const _today = new Date(), _iso = x => new Date(x.getTime() - x.getTimezoneOffset()*60000).toISOString().slice(0,10);
     loadFromObject({ ...SAMPLE,
+      pdate:_iso(_today), pvalid:_iso(new Date(_today.getTime()+30*864e5)),
       pno, company:'', initial:'', industry:'', clientWeb:'', clientAbout:'',
       contact:'', contactRole:'', email:'', phone:'',
       title:'', titleAcc:'', tagline:'',
