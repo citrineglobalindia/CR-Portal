@@ -11554,7 +11554,8 @@ async function spTrackStart(){
   spTrackWrap('reqInfo', function(i){ const r = (state.req||[])[i]; if (r) spTrackEvent('card', r.t); });
   spTrackWrap('openAcceptModal', function(){ spTrackEvent('accept_open', ''); });
   spTrackWrap('openCallModal', function(){ spTrackEvent('call_open', ''); });
-  spTrackWrap('swOpen', function(kind){ spTrackEvent('work_open', kind==='reel'?'Video':kind==='poster'?'Poster':kind==='site'?'Website':String(kind||'')); });
+  spTrackWrap('swOpen', function(kind, i){ let it = null; try{ it = swArr(swState(), kind)[i]; }catch(_){} spTrackEvent(kind==='reel' ? 'work_video' : kind==='poster' ? 'work_poster' : 'work_site', (it && (it.title || it.link)) || ''); });
+  spTrackWrap('swSite', function(i){ let it = null; try{ it = swArr(swState(), 'site')[i]; }catch(_){} spTrackEvent('work_site', (it && (it.title || String(it.link||'').replace(/^https?:\/\//,''))) || ''); });
   spTrackWrap('tlSelect', function(i){ const d = gatherData(); const ph = (d.timeline||[])[i]; spTrackEvent('roadmap', ph ? ph.n : ('Phase ' + (i+1))); });
   spTrackWrap('callDone', function(){ if (callState.result && callState.result.ok) spTrackEvent('call_requested', callState.slot ? callState.slot.iso : ''); });
   spTrackWrap('buildDone', function(){ spTrackEvent('accepted', ''); });

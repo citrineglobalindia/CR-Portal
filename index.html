@@ -2927,7 +2927,7 @@ function anStats(id){
 }
 function anClock(n){ n=Math.max(0,Math.round(n||0)); return Math.floor(n/60)+":"+String(n%60).padStart(2,"0"); }
 function anDevId(x){ const v=String(x.visitor_id||x.id||"").replace(/[^a-z0-9]/gi,""); return v?("#"+v.slice(0,4).toUpperCase()):"#----"; }
-const AN_EV={card:"Opened details",accept_open:"Opened the Accept form",accepted:"Accepted the proposal",call_open:"Opened Schedule a Call",call_requested:"Requested a call",work_open:"Viewed a work sample",roadmap:"Looked at roadmap phase",contact:"Tapped contact",jump:"Jumped to",link:"Opened link"};
+const AN_EV={card:"Opened details",accept_open:"Opened the Accept form",accepted:"Accepted the proposal",call_open:"Opened Schedule a Call",call_requested:"Requested a call",work_open:"Viewed a work sample",work_video:"Watched video",work_poster:"Viewed poster",work_site:"Opened website",roadmap:"Looked at roadmap phase",contact:"Tapped contact",jump:"Jumped to",link:"Opened link"};
 function anVisit(x,id,st){
   const devIc={Mobile:"📱",Tablet:"📲",Desktop:"💻"};
   const same=st.ss.filter(y=>(y.visitor_id||y.id)===(x.visitor_id||x.id)).sort((a,b)=>new Date(a.started_at)-new Date(b.started_at)); const nth=same.findIndex(y=>y.id===x.id)+1;
@@ -2956,7 +2956,7 @@ function anVisit(x,id,st){
     ${missed.length?`<div class="an-missed">Did not see: ${missed.map(k=>esc(AN_SEC[k]||k)).join(", ")}</div>`:(seen.length?'<div class="an-missed ok">Saw every section.</div>':"")}
   </div>`;
 }
-function anEvents(x){ const c={}; (x.events||[]).forEach(e=>{c[e.t]=(c[e.t]||0)+1;}); const out=[]; if(c.card)out.push("Opened "+c.card+" service card"+(c.card>1?"s":"")); if(c.accept_open)out.push("Opened Accept form"); if(c.accepted)out.push("Accepted"); if(c.call_open)out.push("Opened Schedule a Call"); if(c.call_requested)out.push("Requested a call"); if(c.work_open)out.push("Viewed "+c.work_open+" work sample"+(c.work_open>1?"s":"")); if(c.roadmap)out.push("Explored the roadmap"); if(c.contact)out.push("Tapped a contact link"); return out; }
+function anEvents(x){ const c={}; (x.events||[]).forEach(e=>{c[e.t]=(c[e.t]||0)+1;}); const out=[]; if(c.card)out.push("Opened "+c.card+" service card"+(c.card>1?"s":"")); if(c.accept_open)out.push("Opened Accept form"); if(c.accepted)out.push("Accepted"); if(c.call_open)out.push("Opened Schedule a Call"); if(c.call_requested)out.push("Requested a call"); if(c.work_open)out.push("Viewed "+c.work_open+" work sample"+(c.work_open>1?"s":"")); if(c.work_video)out.push("Watched "+c.work_video+" video"+(c.work_video>1?"s":"")); if(c.work_poster)out.push("Viewed "+c.work_poster+" poster"+(c.work_poster>1?"s":"")); if(c.work_site)out.push("Opened "+c.work_site+" website"+(c.work_site>1?"s":"")); if(c.roadmap)out.push("Explored the roadmap"); if(c.contact)out.push("Tapped a contact link"); return out; }
 function spAnalytics(id){
   const p=SP_PROPS.find(x=>x.id===id); if(!p)return; const st=anStats(id);
   const maxT=Math.max(1,...Object.values(st.sec).map(o=>o.t));
@@ -2981,12 +2981,13 @@ function spAnalytics(id){
      <span><b>${st.ev.card||0}</b> visit${(st.ev.card||0)===1?"":"s"} opened service details</span>
      <span><b>${st.ev.accept_open||0}</b> opened the Accept form</span>
      <span><b>${st.ev.call_open||0}</b> opened Schedule a Call</span>
-     <span><b>${st.ev.work_open||0}</b> viewed work samples</span>
+     <span><b>${(st.ev.work_open||0)+(st.ev.work_video||0)+(st.ev.work_poster||0)+(st.ev.work_site||0)}</b> viewed work samples</span>
      <span><b>${st.ev.contact||0}</b> tapped email / phone / WhatsApp</span>
      ${Object.keys(st.dev).map(k=>`<span>${devIc[k]||"🖥"} <b>${st.dev[k]}</b> on ${esc(k.toLowerCase())}</span>`).join("")}
      ${Object.keys(st.places).sort((a,b)=>st.places[b]-st.places[a]).map(k=>`<span>📍 <b>${st.places[k]}</b> from ${esc(k)}</span>`).join("")}
    </div>
    ${Object.keys(st.cards).length?`<div class="sub1" style="margin-top:10px">Service details opened: ${Object.keys(st.cards).sort((a,b)=>st.cards[b]-st.cards[a]).map(k=>`<b style="color:var(--ink)">${esc(k)}</b> ×${st.cards[k]}`).join(" · ")}</div>`:""}
+   ${(()=>{ const wk={}; st.ss.forEach(x=>(x.events||[]).forEach(e=>{ if(/^work_(video|poster|site)$/.test(e.t)){ const k=({work_video:"Video",work_poster:"Poster",work_site:"Website"})[e.t]+": "+(e.v||"untitled"); wk[k]=(wk[k]||0)+1; } })); const ks=Object.keys(wk).sort((a,b)=>wk[b]-wk[a]); return ks.length?`<div class="sub1" style="margin-top:8px">Work samples viewed: ${ks.map(k=>`<b style="color:var(--ink)">${esc(k)}</b> ×${wk[k]}`).join(" · ")}</div>`:""; })()}
    <div class="sheet-sec">Every visit</div>
    <div class="an-visits">${st.ss.map(x=>anVisit(x,id,st)).join("")}</div>`:""}
    <div class="an-note"><b>Keep your own views out of these numbers.</b> ${link?`Open <a class="linkg" target="_blank" rel="noopener" href="${esc(link)}?preview=1">this preview link</a> once on each phone or computer you use. That browser is then never counted, for any proposal.`:"Once the proposal is shared, a preview link appears here."} Views from inside this portal are never counted. Location, PIN code and map point are estimated from the internet connection, not GPS: they show the area of the network (often the provider's nearest hub), and a mobile network or VPN can be several kilometres off and no permission pop-up is shown to the client.</div>
