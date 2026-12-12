@@ -1177,6 +1177,18 @@ button{font-family:inherit;cursor:pointer}
 .sp-type{display:inline-block;font-size:11px;font-weight:800;border-radius:8px;padding:4px 9px;white-space:nowrap}
 .sp-type.web{background:var(--purple-tint);color:var(--purple)}
 .sp-type.dm{background:var(--amber-tint);color:var(--amber)}
+
+.an-dev{font-weight:800;color:var(--ink)!important;background:var(--panel2);border-radius:7px;padding:2px 8px;font-size:11.5px}
+.an-cards{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:9px;font-size:12px}.an-cards>span{font-weight:700}
+.an-cards i{font-style:normal;background:var(--tint);color:var(--green-ink);border-radius:8px;padding:4px 9px;font-weight:700}.an-cards em{font-style:normal;font-weight:500;opacity:.7;margin-left:3px}
+.an-jt{font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);margin:12px 0 7px}
+.an-journey{display:flex;flex-direction:column;gap:5px}
+.an-jstep{display:flex;gap:10px;align-items:flex-start}
+.an-jstep .n{flex:0 0 22px;height:22px;border-radius:50%;background:var(--green);color:#fff;font-size:10.5px;font-weight:800;display:flex;align-items:center;justify-content:center;margin-top:1px}
+.an-jh{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;font-size:12.5px}.an-jh em{font-style:normal;color:var(--muted);font-size:11.5px}
+.an-jev{font-size:12px;color:var(--ink2);margin:3px 0 0;padding-left:10px;border-left:2px solid var(--line)}.an-jev i{font-style:normal;color:var(--muted);margin-right:7px;font-variant-numeric:tabular-nums}
+.an-seen{display:flex;flex-wrap:wrap;gap:6px}.an-seen i{font-style:normal;font-size:11.5px;border:1px solid var(--line);border-radius:8px;padding:3px 8px}
+.an-missed{margin-top:9px;font-size:12px;color:var(--amber);background:var(--amber-tint);border-radius:9px;padding:7px 10px}.an-missed.ok{color:var(--green-ink);background:var(--tint)}
 </style>
 </head>
 <body>
@@ -2913,6 +2925,37 @@ function anStats(id){
   }
   st.tips=tips; return st;
 }
+function anClock(n){ n=Math.max(0,Math.round(n||0)); return Math.floor(n/60)+":"+String(n%60).padStart(2,"0"); }
+function anDevId(x){ const v=String(x.visitor_id||x.id||"").replace(/[^a-z0-9]/gi,""); return v?("#"+v.slice(0,4).toUpperCase()):"#----"; }
+const AN_EV={card:"Opened details",accept_open:"Opened the Accept form",accepted:"Accepted the proposal",call_open:"Opened Schedule a Call",call_requested:"Requested a call",work_open:"Viewed a work sample",roadmap:"Looked at roadmap phase",contact:"Tapped contact",jump:"Jumped to",link:"Opened link"};
+function anVisit(x,id,st){
+  const devIc={Mobile:"📱",Tablet:"📲",Desktop:"💻"};
+  const same=st.ss.filter(y=>(y.visitor_id||y.id)===(x.visitor_id||x.id)).sort((a,b)=>new Date(a.started_at)-new Date(b.started_at)); const nth=same.findIndex(y=>y.id===x.id)+1;
+  const secs=x.sections||{}; const seen=AN_ORDER.filter(k=>(secs[k]||0)>=1).concat(Object.keys(secs).filter(k=>!AN_ORDER.includes(k)&&secs[k]>=1));
+  const known=["hero","requirements","discover","deliverables","timeline","pricing","terms","work","cta"].concat(st.sec.estimations?["estimations"]:[]);
+  const missed=AN_ORDER.filter(k=>known.includes(k)&&!(secs[k]>=1));
+  const reachIdx=Math.max(-1,...seen.map(k=>AN_ORDER.indexOf(k))); const furthest=reachIdx>=0?AN_ORDER[reachIdx]:"";
+  // journey: section visits in order, with what they opened while there
+  const evs=(x.events||[]).slice().sort((a,b)=>(a.at||0)-(b.at||0));
+  let steps=[];
+  if(Array.isArray(x.path)&&x.path.length){
+    x.path.forEach((pt,i)=>{ const start=pt[1]||0, end=(x.path[i+1]?x.path[i+1][1]:x.active_sec)||start; steps.push({k:pt[0],start,dur:Math.max(1,end-start),ev:evs.filter(e=>(e.at||0)>=start&&(i===x.path.length-1||(e.at||0)<end))}); });
+  }
+  const evLine=e=>`<div class="an-jev"><i>${anClock(e.at)}</i>${esc(AN_EV[e.t]||e.t)}${e.v?`: <b>${esc(e.t==="jump"?(AN_SEC[e.v]||e.v):e.v)}</b>`:""}</div>`;
+  const journey=steps.length
+    ? `<div class="an-journey">${steps.map((s,i)=>`<div class="an-jstep"><span class="n">${i+1}</span><div><div class="an-jh"><b>${esc(AN_SEC[s.k]||s.k)}</b><em>at ${anClock(s.start)} · stayed ${fmtDur(s.dur)}</em></div>${s.ev.map(evLine).join("")}</div></div>`).join("")}</div>`
+    : `<div class="an-seen">${seen.map(k=>`<i>${esc(AN_SEC[k]||k)} <b>${fmtDur(secs[k])}</b></i>`).join("")}</div>${evs.length?`<div class="an-journey" style="margin-top:8px">${evs.map(evLine).join("")}</div>`:""}${seen.length?'<div class="sub1" style="margin-top:6px">The exact order of sections is recorded for visits from 13 Dec onward.</div>':""}`;
+  const cards=evs.filter(e=>e.t==="card");
+  return `<div class="an-visit">
+    <div class="an-v1"><b>${fmtDT(x.started_at)}</b><span class="an-dev" title="The same code means the same phone or computer">Device ${anDevId(x)}</span><span>visit ${nth} of ${same.length} from this device</span><button class="an-del" title="Remove this visit (for example, if it was you)" onclick="anDelete('${x.id}','${id}')">✕</button></div>
+    <div class="an-v1" style="margin-top:6px"><span>${devIc[x.device]||"🖥"} ${esc(anDevice(x))}</span>${anPlace(x)?`<span>📍 ${esc(anPlace(x))}${x.lat!=null&&x.lon!=null?` · <a class="linkg" style="font-weight:600" target="_blank" rel="noopener" href="https://www.google.com/maps?q=${encodeURIComponent(x.lat+","+x.lon)}">map</a>`:""}</span>`:(x.tz?`<span>🕒 ${esc(x.tz.replace(/_/g," "))}</span>`:"")}${x.network?`<span>${esc(String(x.network).toUpperCase())} network</span>`:""}${x.screen?`<span>screen ${esc(x.screen)}</span>`:""}</div>
+    <div class="an-v2"><span><b>${fmtDur(x.active_sec)}</b> reading</span><span>saw <b>${seen.length}</b> of ${seen.length+missed.length} sections</span>${furthest?`<span>got as far as <b>${esc(AN_SEC[furthest]||furthest)}</b></span>`:""}${x.max_scroll?`<span>scrolled <b>${x.max_scroll}%</b></span>`:""}${anEvents(x).filter(e=>!/service card/.test(e)).map(e=>`<span class="act">${esc(e)}</span>`).join("")}</div>
+    ${cards.length?`<div class="an-cards"><span>Cards opened (${cards.length}):</span>${cards.map(e=>`<i>${esc(e.v)} <em>${anClock(e.at)}</em></i>`).join("")}</div>`:""}
+    <div class="an-jt">${steps.length?"Journey, in order":"Sections seen"}</div>
+    ${journey}
+    ${missed.length?`<div class="an-missed">Did not see: ${missed.map(k=>esc(AN_SEC[k]||k)).join(", ")}</div>`:(seen.length?'<div class="an-missed ok">Saw every section.</div>':"")}
+  </div>`;
+}
 function anEvents(x){ const c={}; (x.events||[]).forEach(e=>{c[e.t]=(c[e.t]||0)+1;}); const out=[]; if(c.card)out.push("Opened "+c.card+" service card"+(c.card>1?"s":"")); if(c.accept_open)out.push("Opened Accept form"); if(c.accepted)out.push("Accepted"); if(c.call_open)out.push("Opened Schedule a Call"); if(c.call_requested)out.push("Requested a call"); if(c.work_open)out.push("Viewed "+c.work_open+" work sample"+(c.work_open>1?"s":"")); if(c.roadmap)out.push("Explored the roadmap"); if(c.contact)out.push("Tapped a contact link"); return out; }
 function spAnalytics(id){
   const p=SP_PROPS.find(x=>x.id===id); if(!p)return; const st=anStats(id);
@@ -2945,10 +2988,7 @@ function spAnalytics(id){
    </div>
    ${Object.keys(st.cards).length?`<div class="sub1" style="margin-top:10px">Service details opened: ${Object.keys(st.cards).sort((a,b)=>st.cards[b]-st.cards[a]).map(k=>`<b style="color:var(--ink)">${esc(k)}</b> ×${st.cards[k]}`).join(" · ")}</div>`:""}
    <div class="sheet-sec">Every visit</div>
-   <div class="an-visits">${st.ss.map(x=>{ const secs=Object.keys(x.sections||{}).filter(k=>x.sections[k]>=2).sort((a,b)=>x.sections[b]-x.sections[a]).slice(0,5); const ev=anEvents(x);
-     return `<div class="an-visit"><div class="an-v1"><b>${fmtDT(x.started_at)}</b><span>${devIc[x.device]||"🖥"} ${esc(anDevice(x))}</span>${anPlace(x)?`<span>📍 ${esc(anPlace(x))}${x.lat!=null&&x.lon!=null?` · <a class="linkg" style="font-weight:600" target="_blank" rel="noopener" href="https://www.google.com/maps?q=${encodeURIComponent(x.lat+","+x.lon)}">map</a>`:""}</span>`:(x.tz?`<span>🕒 ${esc(x.tz.replace(/_/g," "))}</span>`:"")}${x.network?`<span>${esc(String(x.network).toUpperCase())} network</span>`:""}${x.screen?`<span>screen ${esc(x.screen)}</span>`:""}${x.referrer?`<span>from ${esc(x.referrer)}</span>`:""}<button class="an-del" title="Remove this visit (for example, if it was you)" onclick="anDelete('${x.id}','${id}')">✕</button></div>
-       <div class="an-v2"><span><b>${fmtDur(x.active_sec)}</b> reading</span><span>read up to <b>${x.max_scroll||0}%</b></span>${ev.map(e=>`<span class="act">${esc(e)}</span>`).join("")}</div>
-       ${secs.length?`<div class="an-v3">${secs.map(k=>`<i>${esc(AN_SEC[k]||k)} ${fmtDur(x.sections[k])}</i>`).join("")}</div>`:""}</div>`; }).join("")}</div>`:""}
+   <div class="an-visits">${st.ss.map(x=>anVisit(x,id,st)).join("")}</div>`:""}
    <div class="an-note"><b>Keep your own views out of these numbers.</b> ${link?`Open <a class="linkg" target="_blank" rel="noopener" href="${esc(link)}?preview=1">this preview link</a> once on each phone or computer you use. That browser is then never counted, for any proposal.`:"Once the proposal is shared, a preview link appears here."} Views from inside this portal are never counted. Location, PIN code and map point are estimated from the internet connection, not GPS: they show the area of the network (often the provider's nearest hub), and a mobile network or VPN can be several kilometres off and no permission pop-up is shown to the client.</div>
   `,{icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>'});
   const sh=document.querySelector("#modal .sheet"); if(sh)sh.classList.add("wide");

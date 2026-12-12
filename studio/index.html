@@ -11517,7 +11517,7 @@ function spTrackEvent(t, v){
 }
 function spTrackSend(final){
   if (!SP_TRK.on || !SP.proposalId) return;
-  const body = JSON.stringify({ p_proposal: SP.proposalId, p_sid: SP_TRK.sid, p_data: Object.assign({ vid: SP_TRK.vid, sec: SP_TRK.sec, scroll: SP_TRK.scroll, sections: SP_TRK.sections, events: SP_TRK.events }, SP_TRK.dev) });
+  const body = JSON.stringify({ p_proposal: SP.proposalId, p_sid: SP_TRK.sid, p_data: Object.assign({ vid: SP_TRK.vid, sec: SP_TRK.sec, scroll: SP_TRK.scroll, sections: SP_TRK.sections, events: SP_TRK.events, path: SP_TRK.path || [] }, SP_TRK.dev) });
   if (body === SP_TRK.sent) return;
   SP_TRK.sent = body;
   try{ fetch(SP_CFG.URL + '/rest/v1/rpc/sp_track', { method:'POST', keepalive:true, headers:{ 'Content-Type':'application/json', apikey: SP_CFG.KEY, Authorization: 'Bearer ' + SP_CFG.KEY }, body: body }).catch(function(){}); }catch(_){}
@@ -11529,8 +11529,11 @@ function spTrackTick(){
   const mid = window.innerHeight * 0.45; let cur = '';
   document.querySelectorAll('.site section[id]').forEach(function(el){ if (cur) return; const r = el.getBoundingClientRect(); if (r.top <= mid && r.bottom > mid) cur = el.id; });
   if (!cur){ const f = document.querySelector('.site .footer-hero'); if (f){ const r = f.getBoundingClientRect(); if (r.top <= mid && r.bottom > mid) cur = 'footer'; } }
-  if (cur) SP_TRK.sections[cur] = (SP_TRK.sections[cur] || 0) + 1;
-  const root = document.querySelector('.site');
+  if (cur){ SP_TRK.sections[cur] = (SP_TRK.sections[cur] || 0) + 1;
+    // the order sections were read in: [section, second it started]
+    SP_TRK.path = SP_TRK.path || []; const lp = SP_TRK.path[SP_TRK.path.length-1];
+    if ((!lp || lp[0] !== cur) && SP_TRK.path.length < 120) SP_TRK.path.push([cur, SP_TRK.sec - 1]); }
+  const anySec = document.querySelector('.site section[id]'); const root = anySec ? anySec.closest('.site') : null;
   if (root){ const r = root.getBoundingClientRect(); if (r.height > 0){ const pct = Math.round(Math.max(0, Math.min(1, (window.innerHeight - r.top) / r.height)) * 100); if (pct > SP_TRK.scroll) SP_TRK.scroll = pct; } }
   if (SP_TRK.sec % 10 === 0) spTrackSend(false);
 }
