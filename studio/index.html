@@ -5555,7 +5555,7 @@ body:not(.client-view) #previewPane .site .hero-meta [data-jump]:hover{outline:1
       </div>
     </div>
     <div class="topbar-actions">
-      <a class="btn btn-ghost sp-auth-only" href="./dashboard.html" title="Back to dashboard" style="display:none">
+      <a class="btn btn-ghost sp-auth-only" href="./dashboard.html" onclick="spLeave(event,this.href)" title="Back to dashboard" style="display:none">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>Dashboard
       </a>
       <span class="sp-status-pill sp-db-only" id="spStatusPill" style="display:none"></span>
@@ -12045,6 +12045,29 @@ async function spSaveToDB(silent){
     SP.saving = false;
     if (ok && (SP_AS.again || SP.dirty)){ SP_AS.again = false; clearTimeout(SP.saveTimer); SP.saveTimer = setTimeout(() => spSaveToDB(true), 500); }
   }
+}
+
+// Save right now and wait for it — used when leaving the editor (Back to portal, Dashboard)
+// so a draft typed a moment ago is never lost.
+window.spFlushNow = async function spFlushNow(){
+  try{
+    if (!spDbMode() || !SP.sb || !SP.profile) return { saved:true };
+    clearTimeout(SP_AS.check); spCheckDirty();
+    const t0 = Date.now();
+    while ((SP.dirty || SP.saving) && Date.now() - t0 < 9000){
+      if (!SP.saving){ clearTimeout(SP.saveTimer); clearTimeout(SP_AS.retry); spSaveToDB(true); }
+      await new Promise(r => setTimeout(r, 120));
+    }
+    return { saved: !SP.dirty, id: SP.proposalId || null };
+  }catch(e){ return { saved:false }; }
+};
+async function spLeave(ev, href){
+  if (ev) ev.preventDefault();
+  spShowSaveStatus('Saving draft…', 'saving');
+  const r = await window.spFlushNow();
+  if (!r.saved && !confirm('Your latest changes could not be saved to the cloud yet. They are kept on this device. Leave anyway?')) return;
+  SP.dirty = false;
+  location.href = href;
 }
 
 saveProposal = function saveProposal(){

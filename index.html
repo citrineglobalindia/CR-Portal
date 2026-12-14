@@ -3122,7 +3122,19 @@ function studioFrame(path){
   o.innerHTML=`<div class="st-bar"><button class="st-back" onclick="studioClose()">← Back to portal</button><div class="st-ti"><span class="st-mk">✦</span> Proposal Studio</div><button class="st-rf" onclick="studioReload()">↻ Refresh</button></div><iframe id="studioIframe" src="${path}" class="st-if" allow="clipboard-write"></iframe>`;
   document.body.style.overflow="hidden";
 }
-function studioClose(){ const o=document.getElementById("studioOverlay"); if(o)o.remove(); document.body.style.overflow=""; try{ if((location.hash||"").indexOf("proposals")>=0) route(); }catch(_){ } }
+async function studioClose(){
+  const o=document.getElementById("studioOverlay");
+  if(o&&!o.dataset.closing){
+    o.dataset.closing="1";
+    try{ const f=document.getElementById("studioIframe"), w=f&&f.contentWindow;
+      if(w&&typeof w.spFlushNow==="function"){ const b=o.querySelector(".st-back"); if(b){ b.disabled=true; b.textContent="Saving draft…"; }
+        const r=await w.spFlushNow();
+        if(r&&r.saved===false&&!confirm("Your latest changes could not be saved to the cloud yet. They are kept on this device. Close anyway?")){ delete o.dataset.closing; if(b){ b.disabled=false; b.textContent="← Back to portal"; } return; }
+        try{ w.SP.dirty=false; }catch(_){ }
+      } }catch(_){ }
+  } else if(o) return;
+  if(o)o.remove(); document.body.style.overflow=""; try{ if((location.hash||"").indexOf("proposals")>=0) route(); }catch(_){ }
+}
 function studioReload(){ const f=document.getElementById("studioIframe"); if(f) f.src=f.src; }
 async function propPDF(id){
   const p=PROPS.find(x=>x.id===id); const {data:items}=await sb.from("cr_proposal_items").select("*").eq("proposal_id",id).order("sort");
