@@ -11536,7 +11536,7 @@ function spPdfHtml(d, acc){
   const css = `
   .ppdf{width:794px;background:#fff;color:#241812;font-family:'Inter Tight',Arial,sans-serif;font-size:12.5px;line-height:1.55}
   .ppdf *{box-sizing:border-box}
-  .ppdf .cover{height:1026px;background:#14100d;color:#fff;padding:52px 58px;display:flex;flex-direction:column}
+  .ppdf .cover{height:1016px;background:#14100d;color:#fff;padding:52px 58px;display:flex;flex-direction:column}
   .ppdf .cv-top{display:flex;justify-content:space-between;align-items:center;font-size:11px;letter-spacing:.18em}
   .ppdf .cv-brand{font-weight:800;color:#f3c9a5}.ppdf .cv-brand span{color:#fff;font-weight:500}
   .ppdf .cv-type{border:1px solid rgba(243,201,165,.5);color:#f3c9a5;border-radius:99px;padding:6px 14px;letter-spacing:.1em;text-transform:uppercase;font-size:10px}
@@ -11614,10 +11614,10 @@ async function spPdfDownload(){
     let acc = null;
     try{ if (SP.sb && SP.profile && SP.proposalId){ const r = await SP.sb.from('sp_proposal_events').select('*').eq('proposal_id', SP.proposalId).eq('event_type','accept').order('created_at',{ascending:false}).limit(1); acc = (r.data && r.data[0]) || null; } }catch(_){}
     holder = document.createElement('div');
-    holder.style.cssText = 'position:fixed;left:0;top:0;width:794px;z-index:-1;opacity:0;pointer-events:none;overflow:hidden;height:0';
+    holder.style.cssText = 'position:absolute;left:0;top:0;width:794px;z-index:-1;pointer-events:none';
     const inner = document.createElement('div'); inner.innerHTML = spPdfHtml(d, acc); holder.appendChild(inner); document.body.appendChild(holder);
     const name = 'Proposal-' + String((d.company||'Stepstones').trim()).replace(/[^\w]+/g,'-').replace(/^-+|-+$/g,'').slice(0,40) + (d.pno ? '-' + String(d.pno).replace(/[^\w-]+/g,'') : '') + (acc ? '-accepted' : '') + '.pdf';
-    const opt = { margin:[12,0,14,0], filename:name, image:{ type:'jpeg', quality:0.93 }, html2canvas:{ scale:2, useCORS:true, backgroundColor:'#ffffff', windowWidth:794, scrollX:0, scrollY:0 }, jsPDF:{ unit:'mm', format:'a4', orientation:'portrait' }, pagebreak:{ mode:['css','legacy'], avoid:'.pdf-avoid' } };
+    const opt = { margin:[12,0,14,0], filename:name, image:{ type:'jpeg', quality:0.93 }, html2canvas:{ scale:2, useCORS:true, backgroundColor:'#ffffff', width:794, windowWidth:794, x:0, y:0, scrollX:0, scrollY:0 }, jsPDF:{ unit:'mm', format:'a4', orientation:'portrait' }, pagebreak:{ mode:['css','legacy'], avoid:'.pdf-avoid' } };
     await window.html2pdf().set(opt).from(inner.querySelector('.ppdf')).toPdf().get('pdf').then(function(pdf){
       const total = pdf.internal.getNumberOfPages();
       pdf.setPage(1); pdf.setFillColor(20,16,13); pdf.rect(0,0,210,12.4,'F'); pdf.rect(0,282.6,210,14.4,'F');
