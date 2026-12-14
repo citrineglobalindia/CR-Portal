@@ -5572,6 +5572,7 @@ body:not(.client-view) #previewPane .site .hero-meta [data-jump]:hover{outline:1
       <button class="btn btn-ghost" onclick="openSavedModal()" title="Open saved">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7h18v14H3zM7 7V3h10v4"/></svg>Saved
       </button>
+      <button class="btn btn-ghost" onclick="spPdfDownload()" title="Download this proposal as a PDF">⬇ PDF</button>
       <button class="btn btn-ghost" id="spSaveBtn" onclick="saveProposal()">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2zM17 21v-8H7v8M7 3v5h8"/></svg><span id="spSaveBtnLabel">Save</span>
       </button>
@@ -11458,6 +11459,176 @@ async function spNextPno(){
   } catch(e){ /* fall back to 110 */ }
   return prefix + next;
 }
+/* ============ PROPOSAL PDF (designed A4 document) ============ */
+function spPdfLoadLib(){
+  if (window.html2pdf) return Promise.resolve();
+  return new Promise(function(res, rej){ const sc = document.createElement('script'); sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js'; sc.onload = function(){ res(); }; sc.onerror = function(){ rej(new Error('Could not load the PDF library. Check your connection and try again.')); }; document.head.appendChild(sc); });
+}
+function spPdfHtml(d, acc){
+  const t = computeTotals(d), cur = d.currency || '₹';
+  const money = n => cur + (Math.round(Number(n)||0)).toLocaleString('en-IN');
+  const plain = h => String(h||'').replace(/\[|\]/g,'');
+  const sec = id => getSection(id) || {};
+  const web = d.ptype === 'website';
+  let n = 0;
+  const head = (eyebrow, title, desc) => { n++; return `<div class="ph pdf-avoid"><div class="pn">${String(n).padStart(2,'0')}</div><div><div class="pe">${esc(eyebrow||'')}</div><h2>${esc(plain(title))}</h2></div></div>${desc?`<p class="pl">${esc(desc)}</p>`:''}`; };
+  const P = d.pricing || {}, single = P.mode === 'single', sM = single && P.bill === 'monthly';
+  const info = [['Client', d.contact ? d.contact + (d.contactRole ? ', ' + d.contactRole : '') : ''], ['Phone', d.phone], ['Email', d.email], ['Address', d.address], ['GST', d.gst], ['Website', d.clientWeb]].filter(x => x[1]);
+  // 1. cover
+  let h = `<div class="cover">
+    <div class="cv-top"><div class="cv-brand">STEPSTONES <span>SOLUTIONS</span></div><div class="cv-type">${web?'Website Development':'Digital Marketing'} Proposal</div></div>
+    <div class="cv-mid"><div class="cv-eb">${esc(d.greeting||'A proposal crafted exclusively for')}</div>
+      <div class="cv-co">${esc((d.company||'Client').trim())}</div>
+      ${d.industry?`<div class="cv-ind">${esc(d.industry)}</div>`:''}
+      ${d.title && d.title.trim() !== (d.company||'').trim() ? `<div class="cv-title">${esc(d.title)}</div>` : ''}</div>
+    <div class="cv-meta"><div><span>Proposal no.</span><b>${esc(d.pno||'—')}</b></div><div><span>Issued</span><b>${fmtDate(d.pdate)}</b></div><div><span>Valid until</span><b>${fmtDate(d.pvalid)}</b></div></div>
+    ${info.length?`<div class="cv-info">${info.map(x=>`<div><span>${x[0]}</span><b>${esc(x[1])}</b></div>`).join('')}</div>`:''}
+    <div class="cv-foot">Prepared by Stepstones Solutions &nbsp;·&nbsp; ${esc(d.semail||'')} &nbsp;·&nbsp; ${esc(d.sphone||'')}</div>
+  </div>`;
+  // 2. about
+  const about = (d.clientAbout||'').trim(), rich = (sec('discover').desc||'').trim();
+  if (about || rich) h += `<div class="pg">${head(sec('discover').eyebrow||'About Your Business', sec('discover').heading||'Understanding your business', '')}${about?`<p class="pp">${esc(about)}</p>`:''}${rich?`<div class="prich">${mdToHtml(rich)}</div>`:''}</div>`;
+  // 3. services
+  if ((d.req||[]).length){
+    h += `<div class="pg">${head(sec('requirements').eyebrow||'Services Required', sec('requirements').heading||'What you need', sec('requirements').desc)}`;
+    h += d.req.map((r,i) => { const D = dlvParse(reqDetail(r)); const steps = D.pts;
+      return `<div class="svc"><div class="svc-h pdf-avoid"><span class="svc-n" style="background:${esc(r.color||'#c2703f')}">${String(i+1).padStart(2,'0')}</span><div><b>${esc(r.t)}</b><span>${esc(r.d||'')}</span></div></div>`
+        + D.intro.map(x=>`<p class="svc-p pdf-avoid">${esc(x)}</p>`).join('')
+        + steps.map(x=>`<div class="svc-s pdf-avoid">${x.l?`<b>${esc(x.l)}</b>`:''}<span>${esc(x.x)}</span></div>`).join('') + `</div>`; }).join('');
+    h += `</div>`;
+  }
+  // 4. deliverables
+  const dl = dlvActive();
+  if (dl && dl.length){
+    h += `<div class="pg">${head(sec('deliverables').eyebrow||'What We Deliver', sec('deliverables').heading||'What we deliver', d.solIntro)}`;
+    h += dl.map(g => `<div class="dg"><div class="dg-h pdf-avoid" style="border-color:${esc(g.color||'#c2703f')};color:${esc(g.color||'#c2703f')}">${esc(g.cat)}</div><div class="dg-items">${(g.items||[]).map(it=>`<div class="dg-it pdf-avoid"><i>${it.e||'•'}</i><div><b>${esc(it.t)}</b><span>${esc(it.d||'')}</span></div></div>`).join('')}</div></div>`).join('');
+    h += `</div>`;
+  }
+  // 5. timeline
+  if ((d.timeline||[]).length){
+    h += `<div class="pg">${head(sec('timeline').eyebrow||'Timeline', sec('timeline').heading||'Timeline', sec('timeline').desc)}`;
+    h += d.timeline.map((x,i)=>`<div class="tl pdf-avoid"><div class="tl-n">${i+1}</div><div class="tl-b"><div class="tl-h"><b>${esc(x.n)}</b>${x.dur?`<em>${esc(x.dur)}</em>`:''}</div><p>${esc(x.d||'')}</p>${(x.feats||[]).length?`<div class="tl-f">${x.feats.map(f=>`<i>${esc(f.t)}</i>`).join('')}</div>`:''}</div></div>`).join('');
+    h += `</div>`;
+  }
+  // 6. pricing
+  h += `<div class="pg">${head(sec('pricing').eyebrow||'Investment', sec('pricing').heading||'Pricing', sec('pricing').desc)}`;
+  h += `<table class="pt"><thead><tr><th>Item</th>${single?'':'<th>Billing</th>'}<th class="r">${single?'':'Cost ('+esc(cur)+')'}</th></tr></thead><tbody>`
+    + (d.prices||[]).map(x=>`<tr class="pdf-avoid"><td><b>${esc(x.d)}</b>${x.note?`<span>${esc(x.note)}</span>`:''}</td>${single?'':`<td>${x.bill==='monthly'?'Monthly':'One-time'}</td>`}<td class="r">${single?'Included':((Number(x.a)||0)>0?(Math.round(x.a)).toLocaleString('en-IN'):'To be confirmed')}</td></tr>`).join('')
+    + (single?`<tr class="pk pdf-avoid"><td><b>${esc(P.label||'Total package fee')}</b><span>${sM?'Billed monthly':'One-time'}</span></td><td class="r"><b>${(Number(P.amt)||0)>0?money(P.amt)+(sM?' / month':''):'To be confirmed'}</b></td></tr>`:'')
+    + `</tbody></table>`;
+  h += `<div class="tot pdf-avoid">`
+    + (sM ? `<div><span>Before GST</span><b>${money(t.mBase)}</b></div><div><span>GST (${t.tax}%)</span><b>${money(t.mTotal-t.mBase)}</b></div><div class="g"><span>Monthly total</span><b>${money(t.mTotal)} / month</b></div>`
+          : `${t.discAmt>0?`<div><span>Discount (${d.discount}%)</span><b>- ${money(t.discAmt)}</b></div>`:''}<div><span>Before GST</span><b>${money(t.taxable)}</b></div><div><span>GST (${t.tax}%)${t.incl?' included':''}</span><b>${money(t.taxAmt)}</b></div><div class="g"><span>${single?'Total':'One-time total'}</span><b>${money(t.grand)}</b></div>${(!single && t.monthly>0)?`<div><span>Monthly charges (incl. GST)</span><b>${money(t.mTotal)} / month</b></div>`:''}`)
+    + `</div>`;
+  if (d.payHead || d.payment) h += `<div class="pay pdf-avoid"><b>Payment terms${d.payHead?': '+esc(d.payHead):''}</b>${esc(d.payment||'').split(/\n/).filter(x=>x.trim()).map(x=>`<span>${x}</span>`).join('')}</div>`;
+  h += `</div>`;
+  // 7. terms
+  const terms = termsActive();
+  if (terms && terms.length) h += `<div class="pg">${head(sec('terms').eyebrow||'Terms & Conditions', sec('terms').heading||'Terms', sec('terms').desc)}<div class="tm">${terms.map((x,i)=>`<div class="tm-i pdf-avoid"><em>${String(i+1).padStart(2,'0')}</em><div><b>${esc(x.t)}</b><span>${esc(x.d)}</span></div></div>`).join('')}</div></div>`;
+  // 8. acceptance
+  const link = (typeof SP !== 'undefined' && SP.slug) ? 'https://proposal.stepstones.in/' + SP.slug : '';
+  const vn = (d.validNote||'').trim() ? d.validNote.trim().split('{date}').join(fmtDate(d.pvalid)) : `This proposal is valid until ${fmtDate(d.pvalid)}.`;
+  h += `<div class="pg">${head('Next steps', 'Accept and begin', '')}<p class="pp">${esc(vn)}</p>`
+    + (acc ? `<div class="acc pdf-avoid"><b>Accepted</b><span>Signed by ${esc(acc.signer_name||'the client')}${acc.signer_role?', '+esc(acc.signer_role):''}${acc.signer_email?' ('+esc(acc.signer_email)+')':''} on ${new Date(acc.created_at).toLocaleString('en-IN',{dateStyle:'long',timeStyle:'short'})}.</span>${acc.signature_data && String(acc.signature_data).indexOf('data:image')===0 ? `<img src="${acc.signature_data}" alt="Signature">` : ''}</div>`
+           : `<div class="steps"><div class="pdf-avoid"><em>1</em><div><b>Accept online</b><span>Open the proposal link, review the details, and sign to accept.${link?' '+esc(link):''}</span></div></div><div class="pdf-avoid"><em>2</em><div><b>Talk it through</b><span>Schedule a call from the proposal page, or reach us directly.</span></div></div></div>`)
+    + `<div class="sig pdf-avoid"><div><span>For Stepstones Solutions</span><i></i><b>${esc(d.sender||'')}</b><em>${esc(d.role||'')}</em></div><div><span>For ${esc((d.company||'the client').trim())}</span><i></i><b>${esc(d.contact||'')}</b><em>${esc(d.contactRole||'')}</em></div></div>`
+    + `<div class="ct pdf-avoid">Stepstones Solutions · ${esc(d.semail||'')} · ${esc(d.sphone||'')}</div></div>`;
+  const css = `
+  .ppdf{width:794px;background:#fff;color:#241812;font-family:'Inter Tight',Arial,sans-serif;font-size:12.5px;line-height:1.55}
+  .ppdf *{box-sizing:border-box}
+  .ppdf .cover{height:1026px;background:#14100d;color:#fff;padding:52px 58px;display:flex;flex-direction:column}
+  .ppdf .cv-top{display:flex;justify-content:space-between;align-items:center;font-size:11px;letter-spacing:.18em}
+  .ppdf .cv-brand{font-weight:800;color:#f3c9a5}.ppdf .cv-brand span{color:#fff;font-weight:500}
+  .ppdf .cv-type{border:1px solid rgba(243,201,165,.5);color:#f3c9a5;border-radius:99px;padding:6px 14px;letter-spacing:.1em;text-transform:uppercase;font-size:10px}
+  .ppdf .cv-mid{flex:1;display:flex;flex-direction:column;justify-content:center}
+  .ppdf .cv-eb{font-size:11px;letter-spacing:.26em;text-transform:uppercase;color:#e0a06a;margin-bottom:18px}
+  .ppdf .cv-co{font-family:'Fraunces',Georgia,serif;font-size:58px;line-height:1.04;font-weight:500;letter-spacing:-.01em}
+  .ppdf .cv-ind{font-size:15px;color:#cdbfb5;margin-top:12px}
+  .ppdf .cv-title{font-size:19px;color:#f3c9a5;margin-top:22px;max-width:520px;line-height:1.35}
+  .ppdf .cv-meta{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border-top:1px solid rgba(255,255,255,.18);border-bottom:1px solid rgba(255,255,255,.18);padding:18px 0;margin-bottom:18px}
+  .ppdf .cv-meta span,.ppdf .cv-info span{display:block;font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:#a8998e;margin-bottom:4px}
+  .ppdf .cv-meta b{font-size:15px;font-weight:600}
+  .ppdf .cv-info{display:grid;grid-template-columns:1fr 1fr;gap:12px 28px;margin-bottom:26px}
+  .ppdf .cv-info b{font-size:12.5px;font-weight:500;color:#f1ebe6}
+  .ppdf .cv-foot{font-size:10.5px;color:#a8998e;letter-spacing:.04em}
+  .ppdf .pg{padding:34px 58px 10px;page-break-before:always}
+  .ppdf .ph{display:flex;gap:16px;align-items:center;border-bottom:2px solid #c2703f;padding-bottom:12px;margin-bottom:14px}
+  .ppdf .pn{flex:0 0 46px;height:46px;border-radius:12px;background:#14100d;color:#f3c9a5;font-weight:800;font-size:15px;display:flex;align-items:center;justify-content:center}
+  .ppdf .pe{font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;color:#c2703f;font-weight:700}
+  .ppdf h2{font-family:'Fraunces',Georgia,serif;font-size:27px;font-weight:500;margin:2px 0 0;line-height:1.15;color:#14100d}
+  .ppdf .pl{color:#6b5a50;margin:0 0 14px;font-size:13px}
+  .ppdf .pp{margin:0 0 12px;font-size:13px}
+  .ppdf .prich p{margin:0 0 10px}.ppdf .prich ul{margin:0 0 10px;padding-left:18px}
+  .ppdf .svc{border:1px solid #eadfd6;border-radius:12px;padding:14px 16px;margin-bottom:12px}
+  .ppdf .svc-h{display:flex;gap:12px;align-items:center;margin-bottom:8px}
+  .ppdf .svc-n{flex:0 0 30px;height:30px;border-radius:8px;color:#fff;font-weight:800;font-size:11px;display:flex;align-items:center;justify-content:center}
+  .ppdf .svc-h b{display:block;font-size:14.5px}.ppdf .svc-h span{display:block;color:#6b5a50;font-size:11.5px}
+  .ppdf .svc-p{margin:0 0 8px}
+  .ppdf .svc-s{background:#faf6f2;border-left:3px solid #c2703f;border-radius:0 8px 8px 0;padding:8px 12px;margin-bottom:6px}
+  .ppdf .svc-s b{display:block;font-size:12px;margin-bottom:2px}.ppdf .svc-s span{color:#4a3d36}
+  .ppdf .dg{margin-bottom:12px}
+  .ppdf .dg-h{font-weight:800;font-size:13px;border-left:4px solid;padding:2px 0 2px 10px;margin-bottom:8px}
+  .ppdf .dg-items{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .ppdf .dg-it{display:flex;gap:10px;border:1px solid #eadfd6;border-radius:10px;padding:9px 11px}
+  .ppdf .dg-it i{font-style:normal;font-size:18px;line-height:1.2}
+  .ppdf .dg-it b{display:block;font-size:12.5px}.ppdf .dg-it span{display:block;color:#6b5a50;font-size:11px;line-height:1.45}
+  .ppdf .tl{display:flex;gap:14px;margin-bottom:10px}
+  .ppdf .tl-n{flex:0 0 32px;height:32px;border-radius:50%;background:#c2703f;color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center}
+  .ppdf .tl-b{flex:1;border:1px solid #eadfd6;border-radius:12px;padding:11px 14px}
+  .ppdf .tl-h{display:flex;justify-content:space-between;gap:10px;align-items:center}.ppdf .tl-h b{font-size:14px}
+  .ppdf .tl-h em{font-style:normal;font-size:10.5px;font-weight:700;border:1px solid #c2703f;color:#c2703f;border-radius:99px;padding:3px 10px;white-space:nowrap}
+  .ppdf .tl p{margin:5px 0 0;color:#4a3d36}
+  .ppdf .tl-f{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ppdf .tl-f i{font-style:normal;font-size:10.5px;background:#faf6f2;border:1px solid #eadfd6;border-radius:7px;padding:3px 8px}
+  .ppdf table.pt{width:100%;border-collapse:collapse;margin-bottom:14px}
+  .ppdf .pt th{text-align:left;font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:#8a7a70;border-bottom:1.5px solid #14100d;padding:8px 6px}
+  .ppdf .pt td{padding:10px 6px;border-bottom:1px solid #eadfd6;vertical-align:top}
+  .ppdf .pt td span{display:block;color:#6b5a50;font-size:11px}
+  .ppdf .pt .r{text-align:right;white-space:nowrap}
+  .ppdf .pt tr.pk td{background:#faf1e9;border-bottom:none;font-size:14px}
+  .ppdf .tot{margin-left:auto;width:330px;border:1px solid #eadfd6;border-radius:12px;padding:6px 16px;margin-bottom:14px}
+  .ppdf .tot div{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #f1e8e0}.ppdf .tot div:last-child{border-bottom:none}
+  .ppdf .tot .g{font-size:15px;color:#c2703f}.ppdf .tot .g b{font-size:16px}
+  .ppdf .pay{background:#faf6f2;border-radius:12px;padding:12px 16px}.ppdf .pay b{display:block;margin-bottom:4px}.ppdf .pay span{display:block;color:#4a3d36}
+  .ppdf .tm{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .ppdf .tm-i{display:flex;gap:10px;border:1px solid #eadfd6;border-radius:12px;padding:11px 13px}
+  .ppdf .tm-i em{font-style:normal;font-family:'Fraunces',Georgia,serif;font-size:20px;color:#c2703f;line-height:1}
+  .ppdf .tm-i b{display:block;font-size:12.5px;margin-bottom:2px}.ppdf .tm-i span{color:#4a3d36;font-size:11.5px}
+  .ppdf .steps>div{display:flex;gap:12px;margin-bottom:10px}.ppdf .steps em{flex:0 0 26px;height:26px;border-radius:50%;background:#14100d;color:#f3c9a5;font-style:normal;font-weight:800;display:flex;align-items:center;justify-content:center}
+  .ppdf .steps b{display:block}.ppdf .steps span{color:#4a3d36;word-break:break-word}
+  .ppdf .acc{border:1.5px solid #1f8a4c;background:#f1faf4;border-radius:12px;padding:12px 16px;margin-bottom:12px}.ppdf .acc b{color:#1f8a4c;display:block}.ppdf .acc img{max-height:70px;margin-top:8px;background:#fff;border:1px solid #d9e9df;border-radius:8px;padding:4px}
+  .ppdf .sig{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin:34px 0 22px}
+  .ppdf .sig span{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#8a7a70}.ppdf .sig i{display:block;height:54px;border-bottom:1.5px solid #14100d;margin-bottom:6px}
+  .ppdf .sig b{display:block}.ppdf .sig em{font-style:normal;color:#6b5a50;font-size:11.5px}
+  .ppdf .ct{text-align:center;color:#8a7a70;font-size:11px;border-top:1px solid #eadfd6;padding-top:12px}`;
+  return `<style>${css}</style><div class="ppdf">${h}</div>`;
+}
+async function spPdfDownload(){
+  if (window.__spPdfBusy) return; window.__spPdfBusy = true;
+  const note = msg => { try{ if (typeof showToast === 'function') showToast(msg); }catch(_){ } };
+  let holder = null;
+  try{
+    note('Preparing the PDF…');
+    await spPdfLoadLib();
+    try{ if (document.fonts && document.fonts.ready) await document.fonts.ready; }catch(_){}
+    const d = gatherData();
+    let acc = null;
+    try{ if (SP.sb && SP.profile && SP.proposalId){ const r = await SP.sb.from('sp_proposal_events').select('*').eq('proposal_id', SP.proposalId).eq('event_type','accept').order('created_at',{ascending:false}).limit(1); acc = (r.data && r.data[0]) || null; } }catch(_){}
+    holder = document.createElement('div');
+    holder.style.cssText = 'position:fixed;left:0;top:0;width:794px;z-index:-1;opacity:0;pointer-events:none;overflow:hidden;height:0';
+    const inner = document.createElement('div'); inner.innerHTML = spPdfHtml(d, acc); holder.appendChild(inner); document.body.appendChild(holder);
+    const name = 'Proposal-' + String((d.company||'Stepstones').trim()).replace(/[^\w]+/g,'-').replace(/^-+|-+$/g,'').slice(0,40) + (d.pno ? '-' + String(d.pno).replace(/[^\w-]+/g,'') : '') + (acc ? '-accepted' : '') + '.pdf';
+    const opt = { margin:[12,0,14,0], filename:name, image:{ type:'jpeg', quality:0.93 }, html2canvas:{ scale:2, useCORS:true, backgroundColor:'#ffffff', windowWidth:794, scrollX:0, scrollY:0 }, jsPDF:{ unit:'mm', format:'a4', orientation:'portrait' }, pagebreak:{ mode:['css','legacy'], avoid:'.pdf-avoid' } };
+    await window.html2pdf().set(opt).from(inner.querySelector('.ppdf')).toPdf().get('pdf').then(function(pdf){
+      const total = pdf.internal.getNumberOfPages();
+      pdf.setPage(1); pdf.setFillColor(20,16,13); pdf.rect(0,0,210,12.4,'F'); pdf.rect(0,282.6,210,14.4,'F');
+      for (let i = 2; i <= total; i++){ pdf.setPage(i); pdf.setFontSize(8); pdf.setTextColor(138,122,112); pdf.text('Stepstones Solutions' + (d.pno ? '  |  ' + String(d.pno) : ''), 15.3, 289); pdf.text('Page ' + i + ' of ' + total, 194.7, 289, { align:'right' }); }
+    }).save();
+    note('PDF downloaded');
+    return true;
+  }catch(e){ console.error(e); note('Could not create the PDF: ' + ((e && e.message) || e)); throw e; }
+  finally{ window.__spPdfBusy = false; try{ if (holder) holder.remove(); }catch(_){} }
+}
+
 /* ============ Viewing analytics (shared client link only) ============
    Records how a client reads the proposal: visits, time per section, scroll depth,
    device and key actions. Never runs in the editor, inside the CRM, for signed-in
@@ -11669,6 +11840,11 @@ init = async function init(){
     spAttachAutoSave();
     spSetStatus(row.status || 'draft');
     spShowSaveStatus(row.updated_at ? 'Saved · ' + new Date(row.updated_at).toLocaleString([], { day:'numeric', month:'short', hour:'numeric', minute:'2-digit' }) : '', 'ok');
+    if (new URLSearchParams(location.search).has('pdf')){
+      const tell = (ok, msg) => { try{ window.parent && window.parent.postMessage({ spPdf: ok ? 'done' : 'error', msg: msg || '' }, location.origin); }catch(_){} };
+      setTimeout(function(){ spPdfDownload().then(function(){ setTimeout(function(){ tell(true); }, 1500); }, function(e){ tell(false, String((e && e.message) || e)); }); }, 900);
+      return;
+    }
     spBackupOffer(row.updated_at);
     return;
   }
