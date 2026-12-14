@@ -3136,28 +3136,70 @@ function propDetailModal(p){ propPreview(); toast("Opened "+(p.title||"proposal"
 
 /* ============ CONTRACTS ============ */
 const CON_ST={draft:["Draft","n"],sent:["Awaiting signature","b"],signed:["Signed","g"],countersigned:["Active","g"],terminated:["Terminated","r"]};
-let CONS=[], CON_SEL=null, CON_TAB="all", CON_Q="";
+let CONS=[], CON_SEL=null, CON_TAB="all", CON_Q="", CON_SP=[];
+/* Signed proposals: every proposal a client has accepted and signed shows up under Contracts */
+async function conSpLoad(){
+  CON_SP=[]; if(!canStaff())return;
+  try{
+    const ev=await sb.from("sp_proposal_events").select("*").eq("event_type","accept").order("created_at",{ascending:false});
+    const seen={}, accs=(ev.data||[]).filter(e=>{ if(seen[e.proposal_id])return false; seen[e.proposal_id]=1; return true; });
+    if(!accs.length)return;
+    const pr=await sb.from("sp_proposals").select("*").in("id",accs.map(e=>e.proposal_id));
+    const byId={}; (pr.data||[]).forEach(x=>{ byId[x.id]=x; });
+    CON_SP=accs.filter(e=>byId[e.proposal_id]).map(e=>({p:byId[e.proposal_id],acc:e}));
+  }catch(_){ CON_SP=[]; }
+}
+function conSpType(p){ const d=p.payload||{}; return d.ptype==="website"?"Website Development":(d.category||"Digital Marketing"); }
+function conSpSig(acc,h){ const v=acc.signature_url||acc.signature_data||""; if(/^(data:image|https?:)/.test(v)) return `<img src="${esc(v)}" alt="Client signature" style="max-height:${h||80}px;max-width:100%;background:#fff;border:1px solid var(--line);border-radius:8px;padding:6px">`; return v?`<div style="font-family:cursive;font-size:22px">${esc(String(v).slice(0,40))}</div>`:`<span class="sub1">No signature image</span>`; }
+function conSpCard(){
+  let rows=CON_SP; if(CON_Q){ const q=CON_Q.toLowerCase(); rows=rows.filter(x=>((x.p.title||"")+(x.p.client_company||"")+(x.p.pno||"")+(x.acc.signer_name||"")).toLowerCase().includes(q)); }
+  return `<div class="card pad" style="margin-bottom:16px"><div class="card-h"><h3 class="sec-title">Signed proposals (${rows.length})</h3><span class="sub1">Proposals the client accepted and signed online.</span></div>
+   <div style="overflow-x:auto"><table class="tbl"><thead><tr><th>Company</th><th>Signed by</th><th>Type</th><th>Value</th><th>Signed on</th><th style="text-align:right">PDF</th></tr></thead><tbody>${rows.map(x=>{ const p=x.p,a=x.acc,k="sp:"+p.id; return `<tr class="rowlink ${CON_SEL===k?'sel':''}" onclick="CON_SEL='${k}';conRender()"><td><div class="cell-lead"><span class="av2" style="width:30px;height:30px;border-radius:9px;background:var(--tint);color:var(--green)">${IC.contracts}</span><div><b>${esc((p.client_company||p.title||"Client").trim())}</b><div class="sub1">${esc(p.pno||"")}</div></div></div></td><td>${esc(a.signer_name||"Client")}${a.signer_role?`<div class="sub1">${esc(a.signer_role)}</div>`:""}</td><td>${esc(conSpType(p))}</td><td><b>${spValue(p)}</b></td><td>${fmtD(a.created_at)}</td><td style="text-align:right;white-space:nowrap" onclick="event.stopPropagation()"><button class="btn ghost sm" onclick="spPdfAdv('${p.id}',true)">Preview</button> <button class="btn ghost sm" onclick="spPdfAdv('${p.id}')">⬇</button></td></tr>`; }).join("")||`<tr><td colspan="6" class="psub" style="text-align:center;padding:24px">No signed proposals yet. When a client accepts and signs a proposal, it appears here automatically.</td></tr>`}</tbody></table></div></div>`;
+}
+function conSpPreview(el,id){
+  const x=CON_SP.find(y=>y.p.id===id); if(!x){ el.innerHTML=`<div class="empty"><div class="ei">${IC.contracts}</div><div>Select a contract</div></div>`; return; }
+  const p=x.p,a=x.acc,d=p.payload||{}; const row=(k,v)=>v?`<div><span class="k">${k}</span><span>${v}</span></div>`:"";
+  const link=p.slug?("https://proposal.stepstones.in/"+p.slug):"";
+  el.innerHTML=`<div class="card-h"><h3 class="sec-title" style="font-size:17px">Signed proposal</h3><span class="status g">Signed</span></div>
+  <div class="doc"><div class="doc-top"><div class="doc-brand"><span class="mk"><i></i><i></i><i></i><i></i></span>STEPSTONES SOLUTIONS</div><div class="doc-title">${esc(p.title||"Proposal")}</div><div class="doc-prep">Accepted by ${esc((p.client_company||"the client").trim())}</div></div>
+   <div class="doc-body"><div class="inv-tbl">
+     ${row("Proposal no.",esc(p.pno||"—"))}${row("Type",esc(conSpType(p)))}${row("Value",`<b>${spValue(p)}</b>`)}
+     ${row("Issued",d.pdate?fmtD(d.pdate):"")}${row("Signed on",fmtDT(a.created_at))}
+   </div></div></div>
+  <div class="card-h" style="margin:16px 0 4px"><h3 class="sec-title" style="font-size:13.5px">Signer details</h3></div>
+  <div class="inv-tbl">
+     ${row("Name",esc(a.signer_name||"—"))}${row("Designation",esc(a.signer_role||""))}
+     ${row("Email",a.signer_email?`<a class="linkg" href="mailto:${esc(a.signer_email)}">${esc(a.signer_email)}</a>`:"")}
+     ${row("Phone",a.signer_phone?`<a class="linkg" href="tel:${esc(a.signer_phone)}">${esc(a.signer_phone)}</a>`:"")}
+     ${row("Company",esc((p.client_company||"").trim()))}${row("Address",esc(d.address||""))}${row("GST",esc(d.gst||d.gstin||""))}
+  </div>
+  <div class="card-h" style="margin:16px 0 6px"><h3 class="sec-title" style="font-size:13.5px">Signature</h3></div>
+  ${conSpSig(a,90)}
+  <div class="sub1" style="margin-top:8px">Signed electronically on the proposal page${a.user_agent?` · ${esc(anUa(a.user_agent))}`:""}</div>
+  <div class="btnrow" style="flex-wrap:wrap;margin-top:14px"><button class="btn sm" onclick="spPdfAdv('${p.id}',true)">👁 Preview signed PDF</button><button class="btn ghost sm" onclick="spPdfAdv('${p.id}')">⬇ Download PDF</button>${link?`<button class="btn ghost sm" onclick="window.open('${esc(link)}?preview','_blank')">Open proposal</button>`:""}</div>`;
+}
+function anUa(u){ u=String(u||""); const os=/iPhone|iPad/.test(u)?"iOS":/Android/.test(u)?"Android":/Mac OS X/.test(u)?"macOS":/Windows/.test(u)?"Windows":""; const br=/Edg\//.test(u)?"Edge":/Chrome\//.test(u)?"Chrome":/Safari\//.test(u)?"Safari":/Firefox\//.test(u)?"Firefox":""; return [br,os].filter(Boolean).join(" on ")||"browser"; }
 async function viewContracts(c){
   c.innerHTML=`<div class="ph"><div class="ph-ic">${IC.contracts}</div><div><h1>Contracts</h1><div class="psub">Keep every agreement, signature and renewal in one place.</div></div><div class="ph-r"><button class="btn ghost">${IC.contracts} Templates</button>${canStaff()?`<button class="btn" onclick="conForm()"><span>${IC.plus}</span> Create contract</button>`:""}</div></div><div id="con-body"><div class="psub">Loading…</div></div>`;
   if(!CLIENTS.length){ const {data}=await sb.from("cr_profiles").select("id,company,full_name,username,renewal_date").eq("role","client"); CLIENTS=data||[]; }
   const {data}=await sb.from("cr_contracts").select("*").order("created_at",{ascending:false});
-  CONS=data||[]; if(!CON_SEL&&CONS.length)CON_SEL=CONS[0].id;
+  CONS=data||[]; await conSpLoad(); if(!CON_SEL){ if(CON_SP.length)CON_SEL="sp:"+CON_SP[0].p.id; else if(CONS.length)CON_SEL=CONS[0].id; }
   conRender();
 }
 function conRender(){
   const b=$("#con-body"); if(!b)return;
-  const activeN=CONS.filter(c=>["signed","countersigned"].includes(c.status)).length;
+  const activeN=CONS.filter(c=>["signed","countersigned"].includes(c.status)).length+CON_SP.length;
   const awaitN=CONS.filter(c=>c.status==="sent").length;
   const nextMonth=new Date();nextMonth.setMonth(nextMonth.getMonth()+1);
   const renewN=CONS.filter(c=>c.service_end&&new Date(c.service_end)<=nextMonth&&new Date(c.service_end)>=new Date()).length;
   const draftN=CONS.filter(c=>c.status==="draft").length;
-  const tabs=[["all","All contracts"],["sent","Awaiting signature"],["active","Active"],["expiring","Expiring soon"],["draft","Drafts"]];
+  const tabs=[["all","All contracts"],["sp","Signed proposals"+(CON_SP.length?" ("+CON_SP.length+")":"")],["sent","Awaiting signature"],["active","Active"],["expiring","Expiring soon"],["draft","Drafts"]];
   let rows=CONS.filter(c=>{if(CON_TAB==="all")return true;if(CON_TAB==="active")return["signed","countersigned"].includes(c.status);if(CON_TAB==="expiring")return c.service_end&&new Date(c.service_end)<=nextMonth&&new Date(c.service_end)>=new Date();if(CON_TAB==="sent")return c.status==="sent";return c.status===CON_TAB;});
   if(CON_Q)rows=rows.filter(c=>((c.title||"")+clientName(c.client_id)).toLowerCase().includes(CON_Q.toLowerCase()));
   const upcoming=CONS.filter(c=>c.service_end&&new Date(c.service_end)<=nextMonth&&new Date(c.service_end)>=new Date()).slice(0,3);
   b.innerHTML=`<div class="stat-row">${psStat(IC.contracts,"#2563eb","Active agreements",String(activeN).padStart(2,"0"),delta(4))}${psStat('<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 11v2a1 1 0 0 0 1 1h3l4 3V7L7 10H4a1 1 0 0 0-1 1z"/></svg>',"#2563eb","Awaiting signature",String(awaitN).padStart(2,"0"),delta(0))}${psStat(IC.calendar,"#2563eb","Renewing this month",String(renewN).padStart(2,"0"),delta(0))}${psStat(IC.proposals,"#2563eb","Drafts",String(draftN).padStart(2,"0"),delta(0))}</div>
    <div class="utabs">${tabs.map(([k,l])=>`<button class="${CON_TAB===k?'on':''}" onclick="CON_TAB='${k}';conRender()">${l}</button>`).join("")}</div>
-   <div class="lp"><div><div class="card pad"><div class="card-h"><h3 class="sec-title">Contracts (${rows.length})</h3><div class="search2"><span>${IC.search}</span><input placeholder="Search contracts…" value="${esc(CON_Q)}" oninput="CON_Q=this.value;conRender()"/></div></div>
+   <div class="lp"><div>${canStaff()&&["all","active","sp"].includes(CON_TAB)?conSpCard():""}<div class="card pad" ${CON_TAB==="sp"?'style="display:none"':''}><div class="card-h"><h3 class="sec-title">Contracts (${rows.length})</h3><div class="search2"><span>${IC.search}</span><input placeholder="Search contracts…" value="${esc(CON_Q)}" oninput="CON_Q=this.value;conRender()"/></div></div>
      <table class="tbl"><thead><tr><th>Agreement</th><th>Client</th><th>Renewal</th><th>Status</th></tr></thead><tbody>${rows.map(c=>{const st=CON_ST[c.status]||["Draft","n"];return `<tr class="rowlink ${CON_SEL===c.id?'sel':''}" onclick="CON_SEL='${c.id}';conRender()"><td><div class="cell-lead"><span class="av2" style="width:30px;height:30px;border-radius:9px;background:var(--tint);color:var(--green)">${IC.contracts}</span><b>${esc(c.title||"Agreement")}</b></div></td><td>${esc(clientName(c.client_id))}</td><td>${c.service_end?fmtD(c.service_end):"One-time"}</td><td><span class="status ${st[1]}">${st[0]}</span></td></tr>`;}).join("")||`<tr><td colspan="4" class="psub" style="text-align:center;padding:24px">No contracts.</td></tr>`}</tbody></table></div>
      ${upcoming.length?`<div class="card pad" style="margin-top:16px"><div class="card-h"><h3 class="sec-title" style="font-size:16px">Upcoming renewals (${upcoming.length})</h3><span class="sub1">Due in the next 30 days.</span></div>${upcoming.map(c=>{const d=new Date(c.service_end);return `<div class="upc"><div class="dt"><b>${d.getDate()}</b><span>${d.toLocaleDateString("en-IN",{month:"short"})}</span></div><div class="ti" style="flex:1"><b>${esc(clientName(c.client_id))}</b><span>${esc(c.title||"Agreement")}</span></div><button class="btn ghost sm" onclick="CON_SEL='${c.id}';conRender()">Review renewal</button></div>`;}).join("")}</div>`:""}
      </div>
@@ -3165,7 +3207,7 @@ function conRender(){
   conPreview();
 }
 async function conPreview(){
-  const el=$("#con-prev"); if(!el)return; const c=CONS.find(x=>x.id===CON_SEL);
+  const el=$("#con-prev"); if(!el)return; if(String(CON_SEL||"").indexOf("sp:")===0){ conSpPreview(el,CON_SEL.slice(3)); return; } const c=CONS.find(x=>x.id===CON_SEL);
   if(!c){el.innerHTML=`<div class="empty"><div class="ei">${IC.contracts}</div><div>Select a contract</div></div>`;return;}
   const {data:sigs}=await sb.from("cr_signatures").select("*").eq("contract_id",c.id).order("signed_at");
   const clientSig=(sigs||[]).find(s=>s.signer_role==="client"); const agencySig=(sigs||[]).find(s=>s.signer_role==="agency");
