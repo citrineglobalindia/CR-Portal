@@ -11480,7 +11480,7 @@ function spPdfHtml(d, acc){
     <div class="cv-mid"><div class="cv-eb">${esc(d.greeting||'A proposal crafted exclusively for')}</div>
       <div class="cv-co">${esc((d.company||'Client').trim())}</div>
       ${d.industry?`<div class="cv-ind">${esc(d.industry)}</div>`:''}
-      ${d.title && d.title.trim() !== (d.company||'').trim() ? `<div class="cv-title">${esc(d.title)}</div>` : ''}</div>
+      ${(d.title && (function(k){ return k(d.title) !== k(d.company); })(function(x){ return String(x||'').toLowerCase().replace(/[^a-z0-9]/g,'').replace(/(.)\1+/g,'$1'); })) ? `<div class="cv-title">${esc(d.title)}</div>` : ''}</div>
     <div class="cv-meta"><div><span>Proposal no.</span><b>${esc(d.pno||'—')}</b></div><div><span>Issued</span><b>${fmtDate(d.pdate)}</b></div><div><span>Valid until</span><b>${fmtDate(d.pvalid)}</b></div></div>
     ${info.length?`<div class="cv-info">${info.map(x=>`<div><span>${x[0]}</span><b>${esc(x[1])}</b></div>`).join('')}</div>`:''}
     <div class="cv-foot">Prepared by Stepstones Solutions &nbsp;·&nbsp; ${esc(d.semail||'')} &nbsp;·&nbsp; ${esc(d.sphone||'')}</div>
