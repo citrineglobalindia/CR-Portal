@@ -8422,12 +8422,8 @@ function highlightActiveTheme(){
   });
 }
 function setTheme(id){
-  // Clicking an industry theme opens that industry's full template (content + visuals)
-  if (typeof SAMPLES !== 'undefined' && SAMPLES[id]) {
-    try { useSample(id); } catch(e){}
-    highlightActiveTheme();
-    return;
-  }
+  // Picking a theme only changes the look (fonts, colours, decoration). The proposal's
+  // names and content are never replaced.
   state.theme = id;
   // when user picks a theme, reset custom color override unless they explicitly chose one
   const t = THEMES.find(x=>x.id===id);
@@ -8438,6 +8434,7 @@ function setTheme(id){
   }
   highlightActiveTheme();
   render();
+  try{ if (typeof spMarkDirty === 'function') spMarkDirty(); }catch(_){}
 }
 
 function buildColorChips(){
