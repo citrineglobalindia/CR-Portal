@@ -11492,8 +11492,9 @@ function spPdfHtml(d, acc){
   if ((d.req||[]).length){
     h += `<div class="pg${(about||rich)?' flow':''}">${head(sec('requirements').eyebrow||'Services Required', sec('requirements').heading||'What you need', sec('requirements').desc)}`;
     h += d.req.map((r,i) => { const D = dlvParse(reqDetail(r)); const steps = D.pts;
-      return `<div class="svc"><div class="svc-h pdf-avoid"><span class="svc-n" style="background:${esc(r.color||'#c2703f')}">${String(i+1).padStart(2,'0')}</span><div><b>${esc(r.t)}</b><span>${esc(r.d||'')}</span></div></div>`
-        + D.intro.map(x=>`<p class="svc-p pdf-avoid">${esc(x)}</p>`).join('')
+      return `<div class="svc"><div class="pdf-avoid"><div class="svc-h"><span class="svc-n" style="background:${esc(r.color||'#c2703f')}">${String(i+1).padStart(2,'0')}</span><div><b>${esc(r.t)}</b><span>${esc(r.d||'')}</span></div></div>`
+        + D.intro.slice(0,1).map(x=>`<p class="svc-p">${esc(x)}</p>`).join('') + `</div>`
+        + D.intro.slice(1).map(x=>`<p class="svc-p pdf-avoid">${esc(x)}</p>`).join('')
         + steps.map(x=>`<div class="svc-s pdf-avoid">${x.l?`<b>${esc(x.l)}</b>`:''}<span>${esc(x.x)}</span></div>`).join('') + `</div>`; }).join('');
     h += `</div>`;
   }
@@ -11528,7 +11529,7 @@ function spPdfHtml(d, acc){
   // 8. acceptance
   const link = (typeof SP !== 'undefined' && SP.slug) ? 'https://proposal.stepstones.in/' + SP.slug : '';
   const vn = (d.validNote||'').trim() ? d.validNote.trim().split('{date}').join(fmtDate(d.pvalid)) : `This proposal is valid until ${fmtDate(d.pvalid)}.`;
-  h += `<div class="pg">${head('Next steps', 'Accept and begin', '')}<p class="pp">${esc(vn)}</p>`
+  h += `<div class="pg${(terms && terms.length)?' flow':''}">${head('Next steps', 'Accept and begin', '')}<p class="pp">${esc(vn)}</p>`
     + (acc ? `<div class="acc pdf-avoid"><b>Accepted</b><span>Signed by ${esc(acc.signer_name||'the client')}${acc.signer_role?', '+esc(acc.signer_role):''}${acc.signer_email?' ('+esc(acc.signer_email)+')':''} on ${new Date(acc.created_at).toLocaleString('en-IN',{dateStyle:'long',timeStyle:'short'})}.</span>${acc.signature_data && String(acc.signature_data).indexOf('data:image')===0 ? `<img src="${acc.signature_data}" alt="Signature">` : ''}</div>`
            : `<div class="steps"><div class="pdf-avoid"><em>1</em><div><b>Accept online</b><span>Open the proposal link, review the details, and sign to accept.${link?' '+esc(link):''}</span></div></div><div class="pdf-avoid"><em>2</em><div><b>Talk it through</b><span>Schedule a call from the proposal page, or reach us directly.</span></div></div></div>`)
     + `<div class="sig pdf-avoid"><div><span>For Stepstones Solutions</span><i></i><b>${esc(d.sender||'')}</b><em>${esc(d.role||'')}</em></div><div><span>For ${esc((d.company||'the client').trim())}</span><i></i><b>${esc(d.contact||'')}</b><em>${esc(d.contactRole||'')}</em></div></div>`
