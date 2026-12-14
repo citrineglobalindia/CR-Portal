@@ -3133,7 +3133,7 @@ async function studioClose(){
         try{ w.SP.dirty=false; }catch(_){ }
       } }catch(_){ }
   } else if(o) return;
-  if(o)o.remove(); document.body.style.overflow=""; try{ if((location.hash||"").indexOf("proposals")>=0) route(); }catch(_){ }
+  if(o)o.remove(); document.body.style.overflow=""; try{ if((location.hash||"").indexOf("proposals")>=0) renderRoute(); }catch(_){ }
 }
 function studioReload(){ const f=document.getElementById("studioIframe"); if(f) f.src=f.src; }
 async function propPDF(id){
