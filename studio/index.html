@@ -5572,6 +5572,7 @@ body:not(.client-view) #previewPane .site .hero-meta [data-jump]:hover{outline:1
       <button class="btn btn-ghost" onclick="openSavedModal()" title="Open saved">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7h18v14H3zM7 7V3h10v4"/></svg>Saved
       </button>
+      <button class="btn btn-ghost" onclick="spPdfDownload('preview')" title="Preview the PDF before downloading">👁 PDF preview</button>
       <button class="btn btn-ghost" onclick="spPdfDownload()" title="Download this proposal as a PDF">⬇ PDF</button>
       <button class="btn btn-ghost" id="spSaveBtn" onclick="saveProposal()">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2zM17 21v-8H7v8M7 3v5h8"/></svg><span id="spSaveBtnLabel">Save</span>
@@ -11604,12 +11605,46 @@ function spPdfHtml(d, acc){
   .ppdf .ct{text-align:center;color:#8a7a70;font-size:11px;border-top:1px solid #eadfd6;padding-top:12px}`;
   return `<style>${css}</style><div class="ppdf">${h}</div>`;
 }
-async function spPdfDownload(){
+function spPdfPreviewClose(){
+  const m = document.getElementById('pdfPrevBg'); if (m) m.remove();
+  try{ if (window.__spPdfUrl) URL.revokeObjectURL(window.__spPdfUrl); }catch(_){} window.__spPdfUrl = null;
+  try{ if (window.parent !== window) window.parent.postMessage({ spPdf:'closed' }, location.origin); }catch(_){}
+}
+function spPdfPreviewOpen(blob, name, pages){
+  spPdfPreviewClose.silent = true;
+  const old = document.getElementById('pdfPrevBg'); if (old) old.remove();
+  try{ if (window.__spPdfUrl) URL.revokeObjectURL(window.__spPdfUrl); }catch(_){}
+  const url = window.__spPdfUrl = URL.createObjectURL(blob);
+  const mobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+  const bg = document.createElement('div'); bg.id = 'pdfPrevBg';
+  bg.innerHTML = `<style>
+    #pdfPrevBg{position:fixed;inset:0;z-index:99995;background:rgba(14,11,9,.82);display:flex;flex-direction:column;font-family:'Instrument Sans',system-ui,sans-serif}
+    #pdfPrevBg .pp-bar{display:flex;align-items:center;gap:10px;padding:10px 16px;background:#14100d;color:#fff;border-bottom:1px solid rgba(255,255,255,.12)}
+    #pdfPrevBg .pp-t{flex:1;min-width:0}#pdfPrevBg .pp-t b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#pdfPrevBg .pp-t span{font-size:11.5px;color:#b9a99d}
+    #pdfPrevBg .pp-b{border:1px solid rgba(255,255,255,.25);background:transparent;color:#fff;border-radius:9px;padding:8px 14px;font:600 13px inherit;cursor:pointer;text-decoration:none;white-space:nowrap}
+    #pdfPrevBg .pp-b.pri{background:#c2703f;border-color:#c2703f}
+    #pdfPrevBg .pp-body{flex:1;min-height:0;display:flex;justify-content:center;padding:14px}
+    #pdfPrevBg iframe{width:min(1000px,100%);height:100%;border:0;border-radius:10px;background:#fff}
+    #pdfPrevBg .pp-m{margin:auto;text-align:center;color:#fff;max-width:300px;line-height:1.5}#pdfPrevBg .pp-m a{display:inline-block;margin-top:14px}
+    @media(max-width:640px){#pdfPrevBg .pp-bar{flex-wrap:wrap}#pdfPrevBg .pp-t{flex:1 0 100%}#pdfPrevBg .pp-body{padding:8px}}
+  </style>
+  <div class="pp-bar"><div class="pp-t"><b></b><span>${pages} page${pages===1?'':'s'} · A4 · preview</span></div>
+    <a class="pp-b" target="_blank" rel="noopener">Open in new tab</a><a class="pp-b pri">⬇ Download</a><button class="pp-b" type="button" onclick="spPdfPreviewClose()">Close</button></div>
+  <div class="pp-body">${mobile ? `<div class="pp-m">The PDF is ready (${pages} pages).<br>Phones cannot show it inside this page.<br><a class="pp-b pri" target="_blank" rel="noopener">Open the PDF</a></div>` : `<iframe title="PDF preview"></iframe>`}</div>`;
+  bg.querySelector('.pp-t b').textContent = name;
+  bg.querySelectorAll('a.pp-b').forEach(a => { a.href = url; });
+  const dl = bg.querySelector('.pp-bar a.pri'); dl.setAttribute('download', name); dl.removeAttribute('target');
+  const fr = bg.querySelector('iframe'); if (fr) fr.src = url + '#view=FitH';
+  document.body.appendChild(bg);
+}
+document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && document.getElementById('pdfPrevBg')) spPdfPreviewClose(); });
+async function spPdfDownload(mode){
+  const preview = mode === 'preview';
   if (window.__spPdfBusy) return; window.__spPdfBusy = true;
   const note = msg => { try{ if (typeof showToast === 'function') showToast(msg); }catch(_){ } };
   let holder = null;
   try{
-    note('Preparing the PDF…');
+    note(preview ? 'Preparing the PDF preview…' : 'Preparing the PDF…');
     await spPdfLoadLib();
     try{ if (document.fonts && document.fonts.ready) await document.fonts.ready; }catch(_){}
     const d = gatherData();
@@ -11620,11 +11655,14 @@ async function spPdfDownload(){
     const inner = document.createElement('div'); inner.innerHTML = spPdfHtml(d, acc); holder.appendChild(inner); document.body.appendChild(holder);
     const name = 'Proposal-' + String((d.company||'Stepstones').trim()).replace(/[^\w]+/g,'-').replace(/^-+|-+$/g,'').slice(0,40) + (d.pno ? '-' + String(d.pno).replace(/[^\w-]+/g,'') : '') + (acc ? '-accepted' : '') + '.pdf';
     const opt = { margin:[12,0,14,0], filename:name, image:{ type:'jpeg', quality:0.93 }, html2canvas:{ scale:2, useCORS:true, backgroundColor:'#ffffff', width:794, windowWidth:794, x:0, y:0, scrollX:0, scrollY:0 }, jsPDF:{ unit:'mm', format:'a4', orientation:'portrait' }, pagebreak:{ mode:['css','legacy'], avoid:'.pdf-avoid' } };
+    let pdfObj = null, total = 0;
     await window.html2pdf().set(opt).from(inner.querySelector('.ppdf')).toPdf().get('pdf').then(function(pdf){
-      const total = pdf.internal.getNumberOfPages();
+      pdfObj = pdf; total = pdf.internal.getNumberOfPages();
       pdf.setPage(1); pdf.setFillColor(20,16,13); pdf.rect(0,0,210,12.4,'F'); pdf.rect(0,279.5,210,17.5,'F');
       for (let i = 2; i <= total; i++){ pdf.setPage(i); pdf.setFontSize(8); pdf.setTextColor(138,122,112); pdf.text('Stepstones Solutions' + (d.pno ? '  |  ' + String(d.pno) : ''), 15.3, 289); pdf.text('Page ' + i + ' of ' + total, 194.7, 289, { align:'right' }); }
-    }).save();
+    });
+    if (preview){ spPdfPreviewOpen(pdfObj.output('blob'), name, total); return true; }
+    pdfObj.save(name);
     note('PDF downloaded');
     return true;
   }catch(e){ console.error(e); note('Could not create the PDF: ' + ((e && e.message) || e)); throw e; }
@@ -11843,8 +11881,11 @@ init = async function init(){
     spSetStatus(row.status || 'draft');
     spShowSaveStatus(row.updated_at ? 'Saved · ' + new Date(row.updated_at).toLocaleString([], { day:'numeric', month:'short', hour:'numeric', minute:'2-digit' }) : '', 'ok');
     if (new URLSearchParams(location.search).has('pdf')){
+      const tell2 = (st) => { try{ window.parent && window.parent.postMessage({ spPdf: st }, location.origin); }catch(_){} };
       const tell = (ok, msg) => { try{ window.parent && window.parent.postMessage({ spPdf: ok ? 'done' : 'error', msg: msg || '' }, location.origin); }catch(_){} };
-      setTimeout(function(){ spPdfDownload().then(function(){ setTimeout(function(){ tell(true); }, 1500); }, function(e){ tell(false, String((e && e.message) || e)); }); }, 900);
+      const pv = new URLSearchParams(location.search).get('pdf') === 'preview';
+      if (pv){ const cv = document.createElement('div'); cv.style.cssText = 'position:fixed;inset:0;z-index:99990;background:#14100d;color:#d9c9bd;display:flex;align-items:center;justify-content:center;font:500 14px system-ui,sans-serif'; cv.textContent = 'Preparing the PDF preview…'; document.body.appendChild(cv); }
+      setTimeout(function(){ spPdfDownload(pv ? 'preview' : '').then(function(){ if (pv) tell2('ready'); else setTimeout(function(){ tell(true); }, 1500); }, function(e){ tell(false, String((e && e.message) || e)); }); }, 900);
       return;
     }
     spBackupOffer(row.updated_at);
