@@ -11490,7 +11490,7 @@ function spPdfHtml(d, acc){
   if (about || rich) h += `<div class="pg">${head(sec('discover').eyebrow||'About Your Business', sec('discover').heading||'Understanding your business', '')}${about?`<p class="pp">${esc(about)}</p>`:''}${rich?`<div class="prich">${mdToHtml(rich)}</div>`:''}</div>`;
   // 3. services
   if ((d.req||[]).length){
-    h += `<div class="pg">${head(sec('requirements').eyebrow||'Services Required', sec('requirements').heading||'What you need', sec('requirements').desc)}`;
+    h += `<div class="pg${(about||rich)?' flow':''}">${head(sec('requirements').eyebrow||'Services Required', sec('requirements').heading||'What you need', sec('requirements').desc)}`;
     h += d.req.map((r,i) => { const D = dlvParse(reqDetail(r)); const steps = D.pts;
       return `<div class="svc"><div class="svc-h pdf-avoid"><span class="svc-n" style="background:${esc(r.color||'#c2703f')}">${String(i+1).padStart(2,'0')}</span><div><b>${esc(r.t)}</b><span>${esc(r.d||'')}</span></div></div>`
         + D.intro.map(x=>`<p class="svc-p pdf-avoid">${esc(x)}</p>`).join('')
@@ -11552,6 +11552,7 @@ function spPdfHtml(d, acc){
   .ppdf .cv-info b{font-size:12.5px;font-weight:500;color:#f1ebe6}
   .ppdf .cv-foot{font-size:10.5px;color:#a8998e;letter-spacing:.04em}
   .ppdf .pg{padding:34px 58px 10px;page-break-before:always}
+  .ppdf .pg.flow{page-break-before:auto;padding-top:22px}
   .ppdf .ph{display:flex;gap:16px;align-items:center;border-bottom:2px solid #c2703f;padding-bottom:12px;margin-bottom:14px}
   .ppdf .pn{flex:0 0 46px;height:46px;border-radius:12px;background:#14100d;color:#f3c9a5;font-weight:800;font-size:15px;display:flex;align-items:center;justify-content:center}
   .ppdf .pe{font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;color:#c2703f;font-weight:700}
@@ -11620,7 +11621,7 @@ async function spPdfDownload(){
     const opt = { margin:[12,0,14,0], filename:name, image:{ type:'jpeg', quality:0.93 }, html2canvas:{ scale:2, useCORS:true, backgroundColor:'#ffffff', width:794, windowWidth:794, x:0, y:0, scrollX:0, scrollY:0 }, jsPDF:{ unit:'mm', format:'a4', orientation:'portrait' }, pagebreak:{ mode:['css','legacy'], avoid:'.pdf-avoid' } };
     await window.html2pdf().set(opt).from(inner.querySelector('.ppdf')).toPdf().get('pdf').then(function(pdf){
       const total = pdf.internal.getNumberOfPages();
-      pdf.setPage(1); pdf.setFillColor(20,16,13); pdf.rect(0,0,210,12.4,'F'); pdf.rect(0,282.6,210,14.4,'F');
+      pdf.setPage(1); pdf.setFillColor(20,16,13); pdf.rect(0,0,210,12.4,'F'); pdf.rect(0,279.5,210,17.5,'F');
       for (let i = 2; i <= total; i++){ pdf.setPage(i); pdf.setFontSize(8); pdf.setTextColor(138,122,112); pdf.text('Stepstones Solutions' + (d.pno ? '  |  ' + String(d.pno) : ''), 15.3, 289); pdf.text('Page ' + i + ' of ' + total, 194.7, 289, { align:'right' }); }
     }).save();
     note('PDF downloaded');
