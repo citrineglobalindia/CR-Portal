@@ -11472,6 +11472,7 @@ function spPdfHtml(d, acc){
   const sec = id => getSection(id) || {};
   const web = d.ptype === 'website';
   let n = 0;
+  const pairs = (arr, cls) => { let o=''; for (let i=0;i<arr.length;i+=2) o += `<div class="${cls} pdf-avoid">${arr[i]}${arr[i+1]||''}</div>`; return o; };
   const head = (eyebrow, title, desc) => { n++; return `<div class="phw pdf-avoid"><div class="ph"><div class="pn">${String(n).padStart(2,'0')}</div><div><div class="pe">${esc(eyebrow||'')}</div><h2>${esc(plain(title))}</h2></div></div></div>${desc?`<p class="pl">${esc(desc)}</p>`:''}`; };
   const P = d.pricing || {}, single = P.mode === 'single', sM = single && P.bill === 'monthly';
   const info = [['Client', d.contact ? d.contact + (d.contactRole ? ', ' + d.contactRole : '') : ''], ['Phone', d.phone], ['Email', d.email], ['Address', d.address], ['GST', d.gst], ['Website', d.clientWeb]].filter(x => x[1]);
@@ -11503,7 +11504,7 @@ function spPdfHtml(d, acc){
   const dl = dlvActive();
   if (dl && dl.length){
     h += `<div class="pg">${head(sec('deliverables').eyebrow||'What We Deliver', sec('deliverables').heading||'What we deliver', d.solIntro)}`;
-    h += dl.map(g => `<div class="dg"><div class="dg-hw pdf-avoid"><div class="dg-h" style="border-color:${esc(g.color||'#c2703f')};color:${esc(g.color||'#c2703f')}">${esc(g.cat)}</div></div><div class="dg-items">${(g.items||[]).map(it=>`<div class="dg-it pdf-avoid"><i>${it.e||'•'}</i><div><b>${esc(it.t)}</b><span>${esc(it.d||'')}</span></div></div>`).join('')}</div></div>`).join('');
+    h += dl.map(g => `<div class="dg"><div class="dg-hw pdf-avoid"><div class="dg-h" style="border-color:${esc(g.color||'#c2703f')};color:${esc(g.color||'#c2703f')}">${esc(g.cat)}</div></div><div class="dg-items">${pairs((g.items||[]).map(it=>`<div class="dg-it"><i>${it.e||'•'}</i><div><b>${esc(it.t)}</b><span>${esc(it.d||'')}</span></div></div>`), 'dg-row')}</div></div>`).join('');
     h += `</div>`;
   }
   // 5. timeline
@@ -11526,17 +11527,17 @@ function spPdfHtml(d, acc){
   h += `</div>`;
   // 7. terms
   const terms = termsActive();
-  if (terms && terms.length) h += `<div class="pg">${head(sec('terms').eyebrow||'Terms & Conditions', sec('terms').heading||'Terms', sec('terms').desc)}<div class="tm">${terms.map((x,i)=>`<div class="tm-i pdf-avoid"><em>${String(i+1).padStart(2,'0')}</em><div><b>${esc(x.t)}</b><span>${esc(x.d)}</span></div></div>`).join('')}</div></div>`;
+  if (terms && terms.length) h += `<div class="pg">${head(sec('terms').eyebrow||'Terms & Conditions', sec('terms').heading||'Terms', sec('terms').desc)}<div class="tm">${pairs(terms.map((x,i)=>`<div class="tm-i"><em>${String(i+1).padStart(2,'0')}</em><div><b>${esc(x.t)}</b><span>${esc(x.d)}</span></div></div>`), 'tm-row')}</div></div>`;
   // 8. acceptance
   const link = (typeof SP !== 'undefined' && SP.slug) ? 'https://proposal.stepstones.in/' + SP.slug : '';
   const vn = (d.validNote||'').trim() ? d.validNote.trim().split('{date}').join(fmtDate(d.pvalid)) : `This proposal is valid until ${fmtDate(d.pvalid)}.`;
-  h += `<div class="pg${(terms && terms.length)?' flow':''}">${head('Next steps', 'Accept and begin', '')}<p class="pp">${esc(vn)}</p>`
+  h += `<div class="pg${(terms && terms.length)?' flow':''}"><div class="pdf-avoid">${head('Next steps', 'Accept and begin', '')}<p class="pp">${esc(vn)}</p>`
     + (acc ? `<div class="acc pdf-avoid"><b>Accepted</b><span>Signed by ${esc(acc.signer_name||'the client')}${acc.signer_role?', '+esc(acc.signer_role):''}${acc.signer_email?' ('+esc(acc.signer_email)+')':''} on ${new Date(acc.created_at).toLocaleString('en-IN',{dateStyle:'long',timeStyle:'short'})}.</span>${acc.signature_data && String(acc.signature_data).indexOf('data:image')===0 ? `<img src="${acc.signature_data}" alt="Signature">` : ''}</div>`
            : `<div class="steps"><div class="pdf-avoid"><em>1</em><div><b>Accept online</b><span>Open the proposal link, review the details, and sign to accept.${link?' '+esc(link):''}</span></div></div><div class="pdf-avoid"><em>2</em><div><b>Talk it through</b><span>Schedule a call from the proposal page, or reach us directly.</span></div></div></div>`)
     + `<div class="sig pdf-avoid"><div><span>For Stepstones Solutions</span><i></i><b>${esc(d.sender||'')}</b><em>${esc(d.role||'')}</em></div><div><span>For ${esc((d.company||'the client').trim())}</span><i></i><b>${esc(d.contact||'')}</b><em>${esc(d.contactRole||'')}</em></div></div>`
-    + `<div class="ct pdf-avoid">Stepstones Solutions · ${esc(d.semail||'')} · ${esc(d.sphone||'')}</div></div>`;
+    + `<div class="ct">Stepstones Solutions · ${esc(d.semail||'')} · ${esc(d.sphone||'')}</div></div></div>`;
   const css = `
-  .ppdf{width:794px;background:#fff;color:#241812;font-family:'Inter Tight',Arial,sans-serif;font-size:12.5px;line-height:1.55}
+  .ppdf{width:793px;background:#fff;color:#241812;font-family:'Inter Tight',Arial,sans-serif;font-size:12.5px;line-height:1.55}
   .ppdf *{box-sizing:border-box}
   .ppdf .cover{height:1016px;background:#14100d;color:#fff;padding:52px 58px;display:flex;flex-direction:column}
   .ppdf .cv-top{display:flex;justify-content:space-between;align-items:center;font-size:11px;letter-spacing:.18em}
@@ -11572,7 +11573,7 @@ function spPdfHtml(d, acc){
   .ppdf .svc-s b{display:block;font-size:12px;margin-bottom:2px}.ppdf .svc-s span{color:#4a3d36}
   .ppdf .dg{margin-bottom:12px}
   .ppdf .dg-h{font-weight:800;font-size:13px;border-left:4px solid;padding:2px 0 2px 10px;margin-bottom:8px}.ppdf .dg-hw{padding-bottom:70px;margin-bottom:-70px}
-  .ppdf .dg-items{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .ppdf .dg-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding-bottom:8px}
   .ppdf .dg-it{display:flex;gap:10px;border:1px solid #eadfd6;border-radius:10px;padding:9px 11px}
   .ppdf .dg-it i{font-style:normal;font-size:18px;line-height:1.2}
   .ppdf .dg-it b{display:block;font-size:12.5px}.ppdf .dg-it span{display:block;color:#6b5a50;font-size:11px;line-height:1.45}
@@ -11593,7 +11594,7 @@ function spPdfHtml(d, acc){
   .ppdf .tot div{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #f1e8e0}.ppdf .tot div:last-child{border-bottom:none}
   .ppdf .tot .g{font-size:15px;color:#c2703f}.ppdf .tot .g b{font-size:16px}
   .ppdf .pay{background:#faf6f2;border-radius:12px;padding:12px 16px}.ppdf .pay b{display:block;margin-bottom:4px}.ppdf .pay span{display:block;color:#4a3d36}
-  .ppdf .tm{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .ppdf .tm-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding-bottom:10px}
   .ppdf .tm-i{display:flex;gap:10px;border:1px solid #eadfd6;border-radius:12px;padding:11px 13px}
   .ppdf .tm-i em{font-style:normal;font-family:'Fraunces',Georgia,serif;font-size:20px;color:#c2703f;line-height:1}
   .ppdf .tm-i b{display:block;font-size:12.5px;margin-bottom:2px}.ppdf .tm-i span{color:#4a3d36;font-size:11.5px}
@@ -11652,10 +11653,10 @@ async function spPdfDownload(mode){
     let acc = null;
     try{ if (SP.sb && SP.profile && SP.proposalId){ const r = await SP.sb.from('sp_proposal_events').select('*').eq('proposal_id', SP.proposalId).eq('event_type','accept').order('created_at',{ascending:false}).limit(1); acc = (r.data && r.data[0]) || null; } }catch(_){}
     holder = document.createElement('div');
-    holder.style.cssText = 'position:absolute;left:0;top:0;width:794px;z-index:-1;pointer-events:none';
+    holder.style.cssText = 'position:absolute;left:0;top:0;width:793px;z-index:-1;pointer-events:none';
     const inner = document.createElement('div'); inner.innerHTML = spPdfHtml(d, acc); holder.appendChild(inner); document.body.appendChild(holder);
     const name = 'Proposal-' + String((d.company||'Stepstones').trim()).replace(/[^\w]+/g,'-').replace(/^-+|-+$/g,'').slice(0,40) + (d.pno ? '-' + String(d.pno).replace(/[^\w-]+/g,'') : '') + (acc ? '-accepted' : '') + '.pdf';
-    const opt = { margin:[12,0,14,0], filename:name, image:{ type:'jpeg', quality:0.93 }, html2canvas:{ scale:2, useCORS:true, backgroundColor:'#ffffff', width:794, windowWidth:794, x:0, y:0, scrollX:0, scrollY:0 }, jsPDF:{ unit:'mm', format:'a4', orientation:'portrait' }, pagebreak:{ mode:['css','legacy'], avoid:'.pdf-avoid' } };
+    const opt = { margin:[12,0,14,0], filename:name, image:{ type:'jpeg', quality:0.93 }, html2canvas:{ scale:2, useCORS:true, backgroundColor:'#ffffff', width:793, windowWidth:793, x:0, y:0, scrollX:0, scrollY:0 }, jsPDF:{ unit:'mm', format:'a4', orientation:'portrait' }, pagebreak:{ mode:['css','legacy'], avoid:'.pdf-avoid' } };
     let pdfObj = null, total = 0;
     await window.html2pdf().set(opt).from(inner.querySelector('.ppdf')).toPdf().get('pdf').then(function(pdf){
       pdfObj = pdf; total = pdf.internal.getNumberOfPages();
