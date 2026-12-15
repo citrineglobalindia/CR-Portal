@@ -11668,6 +11668,32 @@ async function spPdfDownload(mode){
   finally{ window.__spPdfBusy = false; try{ if (holder) holder.remove(); }catch(_){} }
 }
 
+/* ============ Cover animation: keep it playing ============
+   Browsers pause muted videos when the page is rebuilt, the tab is hidden, the video
+   scrolls away, or (on phones) power saving blocks autoplay. This restarts it every time. */
+(function(){
+  function kick(v){
+    try{
+      v.muted = true; v.defaultMuted = true; v.loop = true; v.playsInline = true;
+      v.setAttribute('muted',''); v.setAttribute('playsinline',''); v.setAttribute('webkit-playsinline','');
+      if (!v.__keep){
+        v.__keep = true;
+        v.addEventListener('ended', function(){ try{ v.currentTime = 0; }catch(_){} kick(v); });
+        ['pause','stalled','suspend','canplay','loadeddata'].forEach(function(ev){ v.addEventListener(ev, function(){ setTimeout(function(){ kick(v); }, 60); }); });
+      }
+      if (document.hidden) return;
+      if (v.ended || (v.duration && v.currentTime >= v.duration - 0.05)){ try{ v.currentTime = 0; }catch(_){} }
+      if (v.paused){ const p = v.play(); if (p && p.catch) p.catch(function(){}); }
+    }catch(_){}
+  }
+  function all(){ document.querySelectorAll('video.vector-video').forEach(kick); }
+  setInterval(all, 1200);
+  document.addEventListener('visibilitychange', all);
+  window.addEventListener('pageshow', all); window.addEventListener('focus', all);
+  ['touchstart','pointerdown','click','scroll','keydown'].forEach(function(ev){ window.addEventListener(ev, all, { passive:true, capture:true }); });
+  if (document.readyState !== 'loading') all(); else document.addEventListener('DOMContentLoaded', all);
+})();
+
 /* ============ Viewing analytics (shared client link only) ============
    Records how a client reads the proposal: visits, time per section, scroll depth,
    device and key actions. Never runs in the editor, inside the CRM, for signed-in
