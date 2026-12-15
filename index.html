@@ -1219,6 +1219,9 @@ button{font-family:inherit;cursor:pointer}
 .mx .mx-u{position:sticky;left:0;z-index:1;text-align:left;min-width:180px;border-right:1px solid var(--line)}.mx thead .mx-u{z-index:3;vertical-align:bottom}
 .mx .mx-u b{display:block;font-size:13px}.mx .mx-u span{color:var(--muted,#6b7280);font-size:11px}
 .mx .mx-gs{border-left:2px solid #dbe3ee}.mx input{width:16px;height:16px;accent-color:#2563eb;cursor:pointer}
+
+.cc-bulk{display:flex;align-items:center;gap:10px;background:#fef2f2;border:1px solid #fecaca;border-radius:12px;padding:10px 14px;margin-bottom:10px}.cc-bulk b{margin-right:auto}
+.cl-list-tbl input[type=checkbox]{width:16px;height:16px;accent-color:#2563eb;cursor:pointer}
 </style>
 </head>
 <body>
@@ -3445,7 +3448,29 @@ function ccRender(){
 }
 function ccList(){
   const rows=ccFiltered().filter(r=>!CC_STATUS||r.status===CC_STATUS).slice().sort((a,b)=>new Date(a.planned_at||0)-new Date(b.planned_at||0));
-  return `<div class="card"><div class="tblwrap"><table class="tbl cl-list-tbl"><thead><tr><th>Date</th><th>Client</th><th>Post</th><th>Type</th><th>Platforms</th><th>Status</th></tr></thead><tbody>${rows.map(r=>{const col=CC_STC[r.status]||["#6b7280","#eef1ea"];const pl=(Array.isArray(r.platforms)&&r.platforms.length)?r.platforms:(r.platform?[r.platform]:[]);return `<tr class="rowlink" onclick="location.hash='#/content/${r.id}'"><td style="white-space:nowrap">${r.planned_at?fmtD(r.planned_at):'\u2014'}</td><td><b>${esc(clientName(r.client_id))}</b></td><td>${esc(ccTitle(r))}</td><td class="sub1">${esc(r.content_type||'')}</td><td>${pl.map(p=>`<span class="pchip" style="--pc:${ccPlatColor(p)};font-size:10px;padding:2px 7px">${esc(p)}</span>`).join(" ")||'\u2014'}</td><td><span class="status" style="background:${col[1]};color:${col[0]}">${esc(r.status)}</span></td></tr>`;}).join("")||`<tr><td colspan="6" class="sub1" style="text-align:center;padding:24px">No content for this filter.</td></tr>`}</tbody></table></div></div>`;
+  const st=canStaff(); window.CC_ROWS=rows.map(r=>r.id); [...CC_PICK].forEach(id=>{ if(!CC_ROWS.includes(id))CC_PICK.delete(id); });
+  return `${st&&CC_PICK.size?`<div class="cc-bulk"><b>${CC_PICK.size} selected</b><button class="btn ghost sm" onclick="CC_PICK.clear();ccRender()">Clear</button><button class="btn sm" style="background:#dc2626;border-color:#dc2626" onclick="ccDelete([...CC_PICK])">Delete selected</button></div>`:""}<div class="card"><div class="tblwrap"><table class="tbl cl-list-tbl"><thead><tr>${st?`<th style="width:34px"><input type="checkbox" title="Select all" ${rows.length&&rows.every(r=>CC_PICK.has(r.id))?"checked":""} onclick="ccPickAll(this.checked)"></th>`:""}<th>Date</th><th>Client</th><th>Post</th><th>Type</th><th>Platforms</th><th>Status</th>${st?"<th></th>":""}</tr></thead><tbody>${rows.map(r=>{const col=CC_STC[r.status]||["#6b7280","#eef1ea"];const pl=(Array.isArray(r.platforms)&&r.platforms.length)?r.platforms:(r.platform?[r.platform]:[]);return `<tr class="rowlink" onclick="location.hash='#/content/${r.id}'">${st?`<td onclick="event.stopPropagation()"><input type="checkbox" ${CC_PICK.has(r.id)?"checked":""} onclick="ccPick('${r.id}',this.checked)"></td>`:""}<td style="white-space:nowrap">${r.planned_at?fmtD(r.planned_at):'\u2014'}</td><td><b>${esc(clientName(r.client_id))}</b></td><td>${esc(ccTitle(r))}</td><td class="sub1">${esc(r.content_type||'')}</td><td>${pl.map(p=>`<span class="pchip" style="--pc:${ccPlatColor(p)};font-size:10px;padding:2px 7px">${esc(p)}</span>`).join(" ")||'\u2014'}</td><td><span class="status" style="background:${col[1]};color:${col[0]}">${esc(r.status)}</span></td>${st?`<td style="text-align:right" onclick="event.stopPropagation()"><button class="sp-ib del" title="Delete content" aria-label="Delete content" onclick="ccDelete(['${r.id}'])"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button></td>`:""}</tr>`;}).join("")||`<tr><td colspan="8" class="sub1" style="text-align:center;padding:24px">No content for this filter.</td></tr>`}</tbody></table></div></div>`;
+}
+const CC_PICK=new Set();
+function ccPick(id,on){ if(on)CC_PICK.add(id); else CC_PICK.delete(id); ccRender(); }
+function ccPickAll(on){ (window.CC_ROWS||[]).forEach(id=>{ if(on)CC_PICK.add(id); else CC_PICK.delete(id); }); ccRender(); }
+function ccDelete(ids){
+  if(!canStaff()||!ids||!ids.length)return; const items=CC.filter(x=>ids.includes(x.id)); if(!items.length)return; window.CC_DEL=ids;
+  const pub=items.filter(x=>/publish|posted/i.test(x.status||"")).length;
+  sheet(ids.length===1?"Delete this content?":"Delete "+ids.length+" content items?",`<div class="card pad" style="background:var(--panel2);margin-bottom:12px;max-height:220px;overflow:auto">${items.slice(0,30).map(x=>`<div style="padding:4px 0"><b>${esc(ccTitle(x))}</b><div class="sub1">${esc(clientName(x.client_id))} · ${x.planned_at?fmtD(x.planned_at):"no date"} · ${esc(x.status||"")}</div></div>`).join("")}${items.length>30?`<div class="sub1">…and ${items.length-30} more</div>`:""}</div>
+   <div class="sub1" style="margin-bottom:12px">This permanently removes ${ids.length===1?"it":"them"} from the calendar together with the creative files, client feedback, versions and saved post numbers. It cannot be undone.${pub?` <b style="color:#dc2626">${pub} ${pub===1?"is":"are"} already published</b> — the post stays on the social platform, only the record here is removed.`:""}</div>
+   <div class="btnrow"><button class="btn ghost" onclick="closeModal()">Keep</button><button class="btn" id="cc-del-go" style="background:#dc2626;border-color:#dc2626" onclick="ccDeleteGo()">Delete permanently</button></div>`);
+}
+async function ccDeleteGo(){
+  const ids=window.CC_DEL||[]; if(!ids.length)return; const go=document.getElementById("cc-del-go"); if(go){ go.disabled=true; go.textContent="Deleting…"; }
+  try{
+    let files=[]; try{ const a=await sb.from("cr_content_assets").select("file_path").in("content_item_id",ids); files=(a.data||[]).map(x=>x.file_path).filter(Boolean); }catch(_){ }
+    const r=await sb.from("cr_content_items").delete().in("id",ids).select("id"); if(r.error)throw r.error;
+    const gone=(r.data||[]).map(x=>x.id); if(!gone.length)throw new Error("Nothing was deleted — you may not have permission");
+    if(files.length&&gone.length===ids.length){ try{ await sb.storage.from("cr-logos").remove(files); }catch(_){ } }
+    CC=CC.filter(x=>!gone.includes(x.id)); gone.forEach(id=>CC_PICK.delete(id)); if(gone.includes(CC_SEL))CC_SEL=CC.length?CC[0].id:null;
+    closeModal(); toast(gone.length===1?"Content deleted":gone.length+" items deleted"); ccRender();
+  }catch(e){ if(go){ go.disabled=false; go.textContent="Delete permanently"; } toast(e.message||"Could not delete",true); }
 }
 function ccFiltered(){ return CC.filter(x=>(!CC_CLIENT||x.client_id===CC_CLIENT)&&(!CC_PLAT||x.platform===CC_PLAT||(Array.isArray(x.platforms)&&x.platforms.includes(CC_PLAT)))); }
 function ccNav(n){CC_REF=new Date(CC_REF.getFullYear(),CC_REF.getMonth()+n,1);ccRender();}
