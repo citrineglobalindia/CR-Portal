@@ -1189,6 +1189,14 @@ button{font-family:inherit;cursor:pointer}
 .an-jev{font-size:12px;color:var(--ink2);margin:3px 0 0;padding-left:10px;border-left:2px solid var(--line)}.an-jev i{font-style:normal;color:var(--muted);margin-right:7px;font-variant-numeric:tabular-nums}
 .an-seen{display:flex;flex-wrap:wrap;gap:6px}.an-seen i{font-style:normal;font-size:11.5px;border:1px solid var(--line);border-radius:8px;padding:3px 8px}
 .an-missed{margin-top:9px;font-size:12px;color:var(--amber);background:var(--amber-tint);border-radius:9px;padding:7px 10px}.an-missed.ok{color:var(--green-ink);background:var(--tint)}
+
+.modal-bg.an-fullbg{padding:0}
+.sheet.an-full{width:100vw!important;max-width:none!important;height:100vh;height:100dvh;max-height:none!important;border-radius:0}
+.sheet.an-full .sheet-b{padding:22px max(22px,calc((100vw - 1280px)/2))}
+.an-live{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:#15803d;background:#ecfdf3;border:1px solid #bbf7d0;border-radius:999px;padding:4px 10px;transition:background .3s}
+.an-live i{width:8px;height:8px;border-radius:50%;background:#16a34a;animation:anpulse 1.6s infinite}
+.an-live.hit{background:#bbf7d0}
+@keyframes anpulse{0%{box-shadow:0 0 0 0 rgba(22,163,74,.5)}70%{box-shadow:0 0 0 7px rgba(22,163,74,0)}100%{box-shadow:0 0 0 0 rgba(22,163,74,0)}}
 </style>
 </head>
 <body>
@@ -2724,8 +2732,13 @@ async function viewProposals(c){
 }
 function propRender(){
   const b=$("#prop-body"); if(!b)return;
-  const tot=PROPS.length, await_=PROPS.filter(p=>["sent","viewed"].includes(p.status)).length, acc=PROPS.filter(p=>p.status==="accepted").length;
-  const decided=PROPS.filter(p=>["accepted","rejected"].includes(p.status)).length; const rate=decided?Math.round(acc/decided*100):0;
+  const spSt=SP_PROPS.map(p=>spStatus(p)[0]);
+  const tot=PROPS.length+SP_PROPS.length, await_=PROPS.filter(p=>["sent","viewed"].includes(p.status)).length+spSt.filter(x=>x==="Sent"||x==="Viewed").length, acc=PROPS.filter(p=>p.status==="accepted").length+spSt.filter(x=>x==="Accepted").length;
+  const decided=PROPS.filter(p=>["accepted","rejected"].includes(p.status)).length+spSt.filter(x=>x!=="Draft").length; const rate=decided?Math.round(acc/decided*100):0;
+  const spTabKey={Draft:"draft",Sent:"sent",Viewed:"viewed",Accepted:"accepted"};
+  let spRows=SP_PROPS.filter(p=>PROP_TAB==="all"||spTabKey[spStatus(p)[0]]===PROP_TAB);
+  if(PROP_Q){ const q=PROP_Q.toLowerCase(); spRows=spRows.filter(p=>((p.title||"")+(p.pno||"")+(p.client_company||"")+(p.client_name||"")+((p.payload||{}).contact||"")).toLowerCase().includes(q)); }
+  const legacy=PROPS.length>0;
   const tabs=[["all","All proposals"],["draft","Drafts"],["sent","Sent"],["viewed","Viewed"],["accepted","Accepted"]];
   const newCalls=SP_CALLS.filter(c=>c.status==="new").length;
   tabs.push(["calls","Call requests"+(newCalls?` <span class="cq-badge">${newCalls}</span>`:"")]);
@@ -2733,10 +2746,10 @@ function propRender(){
   const callsBanner=newCalls?`<div class="cq-banner" onclick="PROP_TAB='calls';CALL_F='new';propRender()"><span class="cq-bic">${CALL_IC.phone}</span><div><b>${newCalls} new call request${newCalls>1?'s':''}</b><span>Clients are waiting for you to confirm a time.</span></div><span class="cq-go">Review →</span></div>`:"";
   let rows=PROPS.filter(p=>PROP_TAB==="all"||p.status===PROP_TAB);
   if(PROP_Q)rows=rows.filter(p=>((p.title||"")+clientName(p.client_id)).toLowerCase().includes(PROP_Q.toLowerCase()));
-  b.innerHTML=`${callsBanner}<div class="stat-row">${psStat(IC.proposals,"#2563eb","Total proposals",tot,delta(9))}${psStat('<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 11v2a1 1 0 0 0 1 1h3l4 3V7L7 10H4a1 1 0 0 0-1 1z"/></svg>',"#2563eb","Awaiting response",String(await_).padStart(2,"0"),delta(0))}${psStat(IC.approvals,"#2563eb","Accepted",String(acc).padStart(2,"0"),delta(12))}${psStat(IC.reports,"#2563eb","Acceptance rate",rate+"%",delta(5))}</div>
+  b.innerHTML=`${callsBanner}<div class="stat-row">${psStat(IC.proposals,"#2563eb","Total proposals",String(tot).padStart(2,"0"),"")}${psStat('<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 11v2a1 1 0 0 0 1 1h3l4 3V7L7 10H4a1 1 0 0 0-1 1z"/></svg>',"#2563eb","Awaiting response",String(await_).padStart(2,"0"),"")}${psStat(IC.approvals,"#2563eb","Accepted",String(acc).padStart(2,"0"),"")}${psStat(IC.reports,"#2563eb","Acceptance rate",rate+"%","")}</div>
    <div class="utabs">${tabs.map(([k,l])=>`<button class="${PROP_TAB===k?'on':''}" onclick="PROP_TAB='${k}';propRender()">${l}</button>`).join("")}</div>
-   ${SP_PROPS&&SP_PROPS.length?`<div class="card pad sp-list"><div class="card-h"><h3 class="sec-title">Proposals (${SP_PROPS.length})</h3><a class="linkg" onclick="studioFrame('studio/')">Open studio ↗</a></div>
-     <div class="sp-tablewrap"><table class="tbl sp-tbl"><thead><tr><th>Proposal</th><th>Company</th><th>Client name</th><th>Type</th><th>Date</th><th>Value</th><th>Status</th><th></th></tr></thead><tbody>${SP_PROPS.map(p=>{const st=spStatus(p);const acc=spAcceptEv(p.id);const ss=sessFor(p.id);const d=p.payload||{};const web=d.ptype==="website";
+   ${SP_PROPS&&SP_PROPS.length?`<div class="card pad sp-list"><div class="card-h"><h3 class="sec-title">Proposals (${spRows.length})</h3><div class="filterbar" style="margin:0"><div class="search2"><span>${IC.search}</span><input id="sp-q" placeholder="Search proposals…" value="${esc(PROP_Q)}" oninput="PROP_Q=this.value;propRender();const i=document.getElementById('sp-q');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length);}"/></div></div></div>
+     <div class="sp-tablewrap"><table class="tbl sp-tbl"><thead><tr><th>Proposal</th><th>Company</th><th>Client name</th><th>Type</th><th>Date</th><th>Value</th><th>Status</th><th></th></tr></thead><tbody>${!spRows.length?`<tr><td colspan="8" class="psub" style="text-align:center;padding:24px">No proposals match this filter.</td></tr>`:""}${spRows.map(p=>{const st=spStatus(p);const acc=spAcceptEv(p.id);const ss=sessFor(p.id);const d=p.payload||{};const web=d.ptype==="website";
        return `<tr class="rowlink" onclick="spDetail('${p.id}')">
         <td><div class="cell-lead"><span class="av2" style="width:30px;height:30px;border-radius:9px;background:#fdf3d0;color:#b4740f">✦</span><div style="min-width:0"><b>${esc(p.title||p.pno||"Proposal")}</b><div class="sub1" style="font-weight:500;margin-top:2px">${esc(p.pno||"")}${ss.length?` · ${ss.length} visit${ss.length>1?"s":""} · ${fmtDur(ss.reduce((a,x)=>a+(x.active_sec||0),0))}`:""}</div></div></div></td>
         <td><b style="font-weight:700">${esc((p.client_company||"").trim()||"—")}</b></td>
@@ -2747,14 +2760,14 @@ function propRender(){
         <td><span class="status ${st[1]}">${st[0]}</span>${acc?`<div class="sub1" style="margin-top:3px;white-space:nowrap">${esc(acc.signer_name||"Client")} · ${fmtD(acc.created_at)}</div>`:""}</td>
         <td style="text-align:right"><div class="sp-acts" onclick="event.stopPropagation()">${canStaff()?`<button class="sp-ib an" title="Viewing analytics" aria-label="Viewing analytics" onclick="spAnalytics('${p.id}')"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>${sessFor(p.id).length?`<i>${sessFor(p.id).length}</i>`:""}</button><button class="sp-ib" title="Preview PDF" aria-label="Preview PDF" onclick="spPdfAdv('${p.id}',true)"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button><button class="sp-ib" title="Download PDF" aria-label="Download PDF" onclick="spPdfAdv('${p.id}')"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 21h14"/></svg></button><button class="sp-ib" title="Duplicate proposal" aria-label="Duplicate proposal" onclick="spDuplicate('${p.id}')"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button><button class="sp-ib" title="Edit proposal" aria-label="Edit proposal" onclick="studioOpen('${p.id}')"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.500 3.500a2.120 2.120 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button><button class="sp-ib del" title="Delete proposal" aria-label="Delete proposal" onclick="spDelete('${p.id}')"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg></button>`:""}</div></td></tr>`;}).join("")}</tbody></table></div>
      <div class="sub1" style="margin-top:10px">Click a proposal for its timeline, accepted PDF and invoice. The icons open viewing analytics, duplicate, edit and delete.</div></div>`:""}
-   <div class="lp"><div class="card pad"><div class="card-h"><h3 class="sec-title">Proposals (${rows.length})</h3><div class="filterbar" style="margin:0"><div class="search2"><span>${IC.search}</span><input placeholder="Search proposals…" value="${esc(PROP_Q)}" oninput="PROP_Q=this.value;propRender()"/></div></div></div>
-     <table class="tbl"><thead><tr><th>Proposal</th><th>Client</th><th>Value</th><th>Status</th></tr></thead><tbody>${rows.map(p=>{const st=PROP_ST[p.status]||["Draft","n"];const val=p.total_recurring>0?money(p.total_recurring)+" / mo":(p.total_onetime>0?money(p.total_onetime)+" one-time":"—");return `<tr class="rowlink ${PROP_SEL===p.id?'sel':''}" onclick="PROP_SEL='${p.id}';propRender()"><td><div class="cell-lead"><span class="av2" style="width:30px;height:30px;border-radius:9px;background:var(--tint);color:var(--green)">${IC.proposals}</span><b>${esc(p.title||"Proposal")}</b></div></td><td>${esc(clientName(p.client_id))}</td><td>${val}</td><td><span class="status ${st[1]}">${st[0]}</span></td></tr>`;}).join("")||`<tr><td colspan="4" class="psub" style="text-align:center;padding:24px">No proposals.</td></tr>`}</tbody></table>
-     <div class="card-h" style="margin:22px 0 0"><h3 class="sec-title" style="font-size:16px">Reusable templates</h3><span class="sub1">Create proposals faster with branded templates.</span></div>
+   <div class="${legacy?"lp":""}" style="${legacy?"":"margin-top:16px"}"><div class="card pad"><div class="card-h" style="${legacy?"":"display:none"}"><h3 class="sec-title">Older proposals (${rows.length})</h3><div class="filterbar" style="margin:0"><div class="search2"><span>${IC.search}</span><input placeholder="Search proposals…" value="${esc(PROP_Q)}" oninput="PROP_Q=this.value;propRender()"/></div></div></div>
+     <table class="tbl" style="${legacy?"":"display:none"}"><thead><tr><th>Proposal</th><th>Client</th><th>Value</th><th>Status</th></tr></thead><tbody>${rows.map(p=>{const st=PROP_ST[p.status]||["Draft","n"];const val=p.total_recurring>0?money(p.total_recurring)+" / mo":(p.total_onetime>0?money(p.total_onetime)+" one-time":"—");return `<tr class="rowlink ${PROP_SEL===p.id?'sel':''}" onclick="PROP_SEL='${p.id}';propRender()"><td><div class="cell-lead"><span class="av2" style="width:30px;height:30px;border-radius:9px;background:var(--tint);color:var(--green)">${IC.proposals}</span><b>${esc(p.title||"Proposal")}</b></div></td><td>${esc(clientName(p.client_id))}</td><td>${val}</td><td><span class="status ${st[1]}">${st[0]}</span></td></tr>`;}).join("")||`<tr><td colspan="4" class="psub" style="text-align:center;padding:24px">No proposals.</td></tr>`}</tbody></table>
+     <div class="card-h" style="margin:${legacy?"22px":"0"} 0 0"><h3 class="sec-title" style="font-size:16px">Reusable templates</h3><span class="sub1">Create proposals faster with branded templates.</span></div>
      <div class="tplrow">${[["Digital Marketing",IC.reports,"marketing"],["Website Development",IC.projects,"website"],["Social Media",IC.assets,"marketing"]].map(t=>`<div class="tpl" onclick="propNew('${t[2]}')"><span class="ti">${t[1]}</span><b>${t[0]}</b><span style="margin-left:auto;color:var(--faint)">›</span></div>`).join("")}</div>
      
      </div>
-     <div class="card pad" id="prop-prev"></div></div>`;
-  propPreview();
+     <div class="card pad" id="prop-prev" style="${legacy?"":"display:none"}"></div></div>`;
+  if(legacy) propPreview();
 }
 async function propPreview(){
   const el=$("#prop-prev"); if(!el)return; const p=PROPS.find(x=>x.id===PROP_SEL);
@@ -2964,7 +2977,7 @@ function spAnalytics(id){
   const devIc={Mobile:"📱",Tablet:"📲",Desktop:"💻"};
   const link=p.slug?"https://proposal.stepstones.in/"+p.slug:"";
   sheet("Viewing analytics",`
-   <div class="an-head"><div><b>${esc(p.title||p.pno||"Proposal")}</b><div class="sub1">${esc([p.pno,p.client_company].filter(Boolean).join(" · "))}</div></div><span class="status ${st.level[1]}">${st.level[0]}</span><div class="an-score" title="Engagement score"><i style="width:${st.score}%"></i></div><button class="btn ghost sm" onclick="anRefresh('${id}')">↻ Refresh</button></div>
+   <div class="an-head"><div><b>${esc(p.title||p.pno||"Proposal")}</b><div class="sub1">${esc([p.pno,p.client_company].filter(Boolean).join(" · "))}</div></div><span class="status ${st.level[1]}">${st.level[0]}</span><div class="an-score" title="Engagement score"><i style="width:${st.score}%"></i></div><span class="an-live" title="Updates automatically every few seconds"><i></i>Live</span><button class="btn ghost sm" onclick="anRefresh('${id}')">↻ Refresh</button></div>
    <div class="an-tiles">
      <div><span>Visits</span><b>${st.visits}</b><i>${st.uniq} device${st.uniq===1?"":"s"}</i></div>
      <div><span>Total time</span><b>${fmtDur(st.total)}</b><i>avg ${fmtDur(st.avg)} per visit</i></div>
@@ -2992,7 +3005,27 @@ function spAnalytics(id){
    <div class="an-visits">${st.ss.map(x=>anVisit(x,id,st)).join("")}</div>`:""}
    <div class="an-note"><b>Keep your own views out of these numbers.</b> ${link?`Open <a class="linkg" target="_blank" rel="noopener" href="${esc(link)}?preview=1">this preview link</a> once on each phone or computer you use. That browser is then never counted, for any proposal.`:"Once the proposal is shared, a preview link appears here."} Views from inside this portal are never counted. Location, PIN code and map point are estimated from the internet connection, not GPS: they show the area of the network (often the provider's nearest hub), and a mobile network or VPN can be several kilometres off and no permission pop-up is shown to the client.</div>
   `,{icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>'});
-  const sh=document.querySelector("#modal .sheet"); if(sh)sh.classList.add("wide");
+  const sh=document.querySelector("#modal .sheet"); if(sh){ sh.classList.add("wide","an-full"); sh.dataset.an=id; if(window.__anQuiet) sh.style.animation="none"; const bg=sh.parentNode; if(bg){ bg.classList.add("an-fullbg"); if(window.__anQuiet) bg.style.animation="none"; } }
+  anLiveStart();
+}
+/* Live analytics: while the analytics screen is open, pull this proposal's visits every few seconds */
+function anSig(id){ return sessFor(id).map(x=>[x.id,x.active_sec,x.max_scroll,(x.events||[]).length,x.last_seen||x.updated_at||""].join(":")).join("|")+"#"+spEv(id).length; }
+function anLiveStart(){
+  if(window.__anTimer) return;
+  window.__anTimer=setInterval(async()=>{
+    const sh=document.querySelector("#modal .sheet.an-full");
+    if(!sh){ clearInterval(window.__anTimer); window.__anTimer=null; try{ propRender(); }catch(_){ } return; }
+    if(document.hidden||window.__anBusy) return; window.__anBusy=true;
+    try{ const id=sh.dataset.an, before=anSig(id);
+      const [r,e]=await Promise.all([sb.from("sp_proposal_sessions").select("*").eq("proposal_id",id).order("started_at",{ascending:false}), sb.from("sp_proposal_events").select("*").eq("proposal_id",id)]);
+      if(r.data){ SP_SESS=SP_SESS.filter(x=>x.proposal_id!==id).concat(r.data).sort((a,b)=>new Date(b.started_at)-new Date(a.started_at)); }
+      if(e.data){ SP_EVENTS=SP_EVENTS.filter(x=>x.proposal_id!==id).concat(e.data); }
+      const now=document.querySelector("#modal .sheet.an-full");
+      if(now&&now.dataset.an===id&&anSig(id)!==before){ const sc=now.querySelector(".sheet-b"), top=sc?sc.scrollTop:0; const open=[...now.querySelectorAll("details")].map(d=>d.open);
+        window.__anQuiet=true; try{ spAnalytics(id); }finally{ window.__anQuiet=false; }
+        const n2=document.querySelector("#modal .sheet.an-full"); if(n2){ const s2=n2.querySelector(".sheet-b"); if(s2)s2.scrollTop=top; [...n2.querySelectorAll("details")].forEach((d,i)=>{ if(open[i])d.open=true; }); const lv=n2.querySelector(".an-live"); if(lv){ lv.classList.add("hit"); setTimeout(()=>lv.classList.remove("hit"),1500); } } }
+    }catch(_){ } finally{ window.__anBusy=false; }
+  },5000);
 }
 async function anRefresh(id){ await sessLoad(); spAnalytics(id); propRender(); toast("Analytics refreshed"); }
 async function anDelete(sid,id){ if(!confirm("Remove this visit from the analytics? This cannot be undone."))return; const {error}=await sb.from("sp_proposal_sessions").delete().eq("id",sid); if(error){toast(error.message,true);return;} SP_SESS=SP_SESS.filter(x=>x.id!==sid); spAnalytics(id); propRender(); toast("Visit removed"); }
