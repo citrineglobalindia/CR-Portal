@@ -130,7 +130,7 @@ async function approveAll(){
   if(BUSY)return; const who=needName(); if(!who)return; const p=(D.items||[]).filter(x=>kind(x)==="p").length; if(!p)return;
   if(!confirm("Approve all "+p+" posts that are still waiting for review?\n\nPosts where you asked for a change stay as they are."))return;
   BUSY=true;
-  try{ const j=await rpc("cr_share_act",{p_token:TOKEN,p_item:null,p_action:"approve_all",p_note:null,p_name:who}); if(!j||j.error) toast("Could not save. Please try again.",true); else { toast(j.count+" posts approved — thank you"); await load(false); } }
+  try{ const j=await rpc("cr_share_act",{p_token:TOKEN,p_item:null,p_action:"approve_all",p_note:null,p_name:who}); if(!j||j.error) toast("Could not save. Please try again.",true); else { toast(j.count+(j.count===1?" post":" posts")+" approved — thank you"); await load(false); } }
   catch(e){ toast(e.message||"Could not save",true); }
   BUSY=false;
 }
