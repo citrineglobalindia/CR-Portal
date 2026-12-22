@@ -5542,13 +5542,14 @@ body:not(.client-view) #previewPane .site .hero-meta [data-jump]:hover{outline:1
 
 /* ---- image sections: Our Clients + Ads Analytics ---- */
 .site .gal-sec .sec-inner{position:relative;z-index:1;max-width:1480px !important;width:100% !important;text-align:left !important;container-type:inline-size}
-.site .gal-logos{--gap:14px;display:flex;flex-wrap:wrap;justify-content:center;gap:var(--gap);margin-top:26px}
-.site .gal-logos .gal-logo{flex:0 0 calc((100% - (var(--gc) - 1) * var(--gap)) / var(--gc));max-width:240px;min-width:0}
-.site .gal-logo{margin:0;background:#fff;border:1px solid #efe3d8;border-radius:16px;padding:14px 12px 12px;display:flex;flex-direction:column;align-items:center;gap:8px;box-shadow:0 6px 18px rgba(42,18,12,.05);transition:transform .25s,box-shadow .25s}
-.site .gal-logo:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(42,18,12,.1)}
-.site .gal-logo span{display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:16/10}
-.site .gal-logo span{position:relative;overflow:hidden}
-.site .gal-logo img{position:absolute;inset:0;margin:auto;max-width:90%;max-height:84%;object-fit:contain;-webkit-user-drag:none;user-select:none}
+.site .gal-logos{--gap:12px;display:flex;flex-wrap:wrap;justify-content:center;gap:var(--gap);margin-top:24px}
+.site .gal-logos .gal-logo{flex:0 0 calc((100% - (var(--gc) - 1) * var(--gap)) / var(--gc));max-width:210px;min-width:0}
+.site .gal-logo{margin:0;display:flex;flex-direction:column;gap:6px;transition:transform .25s}
+.site .gal-logo:hover{transform:translateY(-2px)}
+.site .gal-logo span{position:relative;overflow:hidden;display:block;width:100%;aspect-ratio:2/1;background:#fff;border:1px solid #efe6dd;border-radius:10px;box-shadow:0 3px 10px rgba(42,18,12,.05)}
+.site .gal-logo.dark span{border-color:transparent}
+.site .gal-logo img{position:absolute;inset:0;margin:auto;max-width:84%;max-height:78%;object-fit:contain;-webkit-user-drag:none;user-select:none}
+.site .gal-logo figcaption{font-family:'Manrope','Inter Tight',sans-serif;font-size:11.5px;font-weight:700;color:#4a3a33;text-align:center;line-height:1.25}
 .gal-over{outline:2px dashed #2563eb;outline-offset:4px;border-radius:10px;background:#eff6ff}
 .site .gal-logo figcaption{font-family:'Manrope','Inter Tight',sans-serif;font-size:12.5px;font-weight:700;color:#4a3a33;text-align:center;line-height:1.25}
 .site .gal-shots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:26px}
@@ -5560,8 +5561,8 @@ body:not(.client-view) #previewPane .site .hero-meta [data-jump]:hover{outline:1
 .site .gal-shot-img i{position:absolute;right:10px;bottom:10px;font-style:normal;font:700 11.5px 'Manrope',sans-serif;background:rgba(20,16,13,.82);color:#fff;border-radius:99px;padding:5px 11px;opacity:0;transition:opacity .2s}
 .site .gal-shot:hover .gal-shot-img i{opacity:1}
 .site .gal-shot b{font-family:'Manrope','Inter Tight',sans-serif;font-size:14.5px;font-weight:700;color:#2a120c;padding:0 4px 4px;line-height:1.35}
-@container (max-width:760px){.site .gal-shots{grid-template-columns:1fr}.site .gal-logos{--gap:10px}.site .gal-logos .gal-logo{flex-basis:calc((100% - (min(var(--gc),var(--gm)) - 1) * var(--gap)) / min(var(--gc),var(--gm)));padding:10px 8px}}
-@media(max-width:700px){.site .gal-shots{grid-template-columns:1fr;gap:12px;margin-top:18px}.site .gal-logos{--gap:10px;margin-top:18px}.site .gal-logos .gal-logo{flex-basis:calc((100% - (min(var(--gc),var(--gm)) - 1) * var(--gap)) / min(var(--gc),var(--gm)));padding:10px 8px}.site .gal-shot-img i{opacity:1}}
+@container (max-width:760px){.site .gal-shots{grid-template-columns:1fr}.site .gal-logos{--gap:8px}.site .gal-logos .gal-logo{flex-basis:calc((100% - (min(var(--gc),var(--gm)) - 1) * var(--gap)) / min(var(--gc),var(--gm)))}}
+@media(max-width:700px){.site .gal-shots{grid-template-columns:1fr;gap:12px;margin-top:18px}.site .gal-logos{--gap:8px;margin-top:16px}.site .gal-logos .gal-logo{flex-basis:calc((100% - (min(var(--gc),var(--gm)) - 1) * var(--gap)) / min(var(--gc),var(--gm)))}.site .gal-shot-img i{opacity:1}}
 #galLb{position:fixed;inset:0;z-index:99980;background:rgba(10,8,6,.93);display:none;align-items:center;justify-content:center;padding:18px}
 #galLb.on{display:flex}
 #galLb .glb-st{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
@@ -6922,7 +6923,7 @@ const GAL_KINDS = {
   adstats: { one:'screenshot', many:'screenshots', max:2400, hint:'Add screenshots of Ads Manager results, lead reports or dashboards. Give each one a short caption, for example “Meta Ads · 312 leads at ₹84 per lead”.' }
 };
 const GAL = { busy:{} };
-function galNorm(g){ g = g || {}; const f = a => (Array.isArray(a)?a:[]).filter(x => x && x.url).map(x => ({ url:String(x.url), title:String(x.title||'') })); return { clients:f(g.clients), adstats:f(g.adstats), showNames: !!g.showNames }; }
+function galNorm(g){ g = g || {}; const f = a => (Array.isArray(a)?a:[]).filter(x => x && x.url).map(x => { const o = { url:String(x.url), title:String(x.title||'') }; if (x.bg && /^#[0-9a-f]{6}$/i.test(x.bg)) o.bg = x.bg; return o; }); return { clients:f(g.clients), adstats:f(g.adstats), showNames: !!g.showNames }; }
 function galState(){ if (!state.gal || typeof state.gal !== 'object') state.gal = galNorm({}); Object.keys(GAL_KINDS).forEach(k => { if (!Array.isArray(state.gal[k])) state.gal[k] = []; }); return state.gal; }
 function galDirty(){ try{ if ((SP.mode==='db-editor'||SP.mode==='db-new') && typeof spMarkDirty==='function') spMarkDirty(); }catch(_){} }
 function galTouch(kind){ galRenderEditor(kind); render(true); galDirty(); }
@@ -6955,12 +6956,14 @@ async function galTrim(file){
     const d = x.getImageData(0, 0, W, H).data; const px = (X,Y) => { const i = (Y*W+X)*4; return [d[i],d[i+1],d[i+2],d[i+3]]; };
     const cs = [px(0,0), px(W-1,0), px(0,H-1), px(W-1,H-1)]; const clear = cs.every(p => p[3] < 16);
     const same = cs.every(p => p[3] > 240 && Math.abs(p[0]-cs[0][0]) + Math.abs(p[1]-cs[0][1]) + Math.abs(p[2]-cs[0][2]) < 24);
-    if (!clear && !same) return file; const bg = cs[0];
+    galTrim.bg = null; if (!clear && !same) return file; const bg = cs[0];
+    const light = !clear && Math.min(bg[0],bg[1],bg[2]) > 232; if (!clear && !light) galTrim.bg = '#' + [bg[0],bg[1],bg[2]].map(v => v.toString(16).padStart(2,'0')).join('');
     const isBg = i => clear ? d[i+3] < 16 : (d[i+3] < 16 || Math.abs(d[i]-bg[0]) + Math.abs(d[i+1]-bg[1]) + Math.abs(d[i+2]-bg[2]) < 30);
     let x0 = W, y0 = H, x1 = -1, y1 = -1; for (let Y = 0; Y < H; Y++) for (let X = 0; X < W; X++){ if (!isBg((Y*W+X)*4)){ if (X < x0) x0 = X; if (X > x1) x1 = X; if (Y < y0) y0 = Y; if (Y > y1) y1 = Y; } }
     if (x1 < 0) return file; const pad = Math.round(Math.max(x1-x0, y1-y0) * 0.04) + 2; x0 = Math.max(0, x0-pad); y0 = Math.max(0, y0-pad); x1 = Math.min(W-1, x1+pad); y1 = Math.min(H-1, y1+pad);
-    const w = x1-x0+1, h = y1-y0+1; if (w > W*0.97 && h > H*0.97 && sc === 1) return file;
-    const o = document.createElement('canvas'); o.width = w; o.height = h; o.getContext('2d').drawImage(c, x0, y0, w, h, 0, 0, w, h);
+    const w = x1-x0+1, h = y1-y0+1; if (w > W*0.97 && h > H*0.97 && sc === 1 && !light) return file;
+    const o = document.createElement('canvas'); o.width = w; o.height = h; const ox = o.getContext('2d'); ox.drawImage(c, x0, y0, w, h, 0, 0, w, h);
+    if (light){ const im = ox.getImageData(0, 0, w, h), q = im.data, k = [255/Math.max(1,bg[0]-2), 255/Math.max(1,bg[1]-2), 255/Math.max(1,bg[2]-2)]; for (let i = 0; i < q.length; i += 4){ q[i] = Math.min(255, q[i]*k[0]); q[i+1] = Math.min(255, q[i+1]*k[1]); q[i+2] = Math.min(255, q[i+2]*k[2]); } ox.putImageData(im, 0, 0); }
     const blob = await new Promise(r => o.toBlob(r, 'image/png')); return blob || file;
   }catch(_){ return file; }
 }
@@ -6979,13 +6982,13 @@ async function galAdd(kind, inp){
     const file = files[n];
     if (!(String(file.type).startsWith('image/') || /\.(webp|avif|jpe?g|png|gif)$/i.test(file.name||'')) || file.size > 20*1024*1024){ skipped++; continue; }
     GAL.busy[kind] = 'Adding ' + (n+1) + ' of ' + files.length + '…'; galRenderEditor(kind);
-    const blob = kind === 'clients' ? await galShrink(await galTrim(file), K.max) : await galShrink(file, K.max); let url = null;
+    galTrim.bg = null; const blob = kind === 'clients' ? await galShrink(await galTrim(file), 560) : await galShrink(file, K.max); let url = null; const tileBg = kind === 'clients' ? galTrim.bg : null;
     try{ if (session){ const ext = ({'image/webp':'webp','image/jpeg':'jpg','image/png':'png','image/avif':'avif','image/gif':'gif'})[blob.type] || (String(file.name||'').split('.').pop()||'jpg').toLowerCase();
         const path = 'studio-gallery/' + kind + '/' + Date.now() + '_' + Math.random().toString(36).slice(2,8) + '.' + ext;
         const up = await SP.sb.storage.from('cr-logos').upload(path, blob, { upsert:true, contentType: blob.type || file.type || 'image/jpeg', cacheControl:'31536000' });
         if (!up.error) url = SP.sb.storage.from('cr-logos').getPublicUrl(path).data.publicUrl; } }catch(_){}
     if (!url && !session && blob.size < 400*1024){ url = await new Promise(res => { const r = new FileReader(); r.onload = e => res(e.target.result); r.onerror = () => res(null); r.readAsDataURL(blob); }); }
-    if (url){ galState()[kind].push({ url, title: kind==='clients' ? String(file.name||'').replace(/\.[^.]+$/,'').replace(/[-_]+/g,' ').replace(/\b(logo|final|png|copy)\b/ig,'').replace(/\s+/g,' ').trim().slice(0,40) : '' }); added++; } else skipped++;
+    if (url){ galState()[kind].push({ url, bg: tileBg || undefined, title: kind==='clients' ? String(file.name||'').replace(/\.[^.]+$/,'').replace(/[-_]+/g,' ').replace(/\b(logo|final|png|copy)\b/ig,'').replace(/\s+/g,' ').trim().slice(0,40) : '' }); added++; } else skipped++;
   }
   GAL.busy[kind] = ''; galTouch(kind);
   showToast(added ? (added + ' ' + (added===1?K.one:K.many) + ' added' + (skipped ? ' · ' + skipped + ' could not be added' : '')) : 'Could not add the image. Check that you are signed in and it is under 20 MB.');
@@ -7001,9 +7004,9 @@ async function galCopyLast(kind){
 /* client view */
 function galSectionHtml(kind, d){
   const G = galNorm(d.gal), items = G[kind]; if (!items.length) return ''; const S = getSection(kind);
-  const n = items.length, cols = n <= 5 ? n : (n === 6 ? 3 : (n <= 8 ? 4 : (n === 9 ? 5 : (n === 10 ? 5 : (n % 6 === 0 || n % 6 >= 4 ? 6 : (n % 5 === 0 || n % 5 >= 3 ? 5 : 6))))));
+  const n = items.length, cols = n >= 11 ? 6 : (n >= 9 ? 5 : (n >= 7 ? 4 : n));
   const body = kind === 'clients'
-    ? `<div class="gal-logos" style="--gc:${cols};--gm:${n>=9?3:2}">${items.map(x => `<figure class="gal-logo reveal"><span><img src="${esc(x.url)}" alt="${esc(x.title||'Client logo')}" draggable="false" oncontextmenu="return false" onload="galFit(this)"></span>${G.showNames&&x.title?`<figcaption>${esc(x.title)}</figcaption>`:''}</figure>`).join('')}</div>`
+    ? `<div class="gal-logos" style="--gc:${cols};--gm:${n>=3?3:2}">${items.map(x => `<figure class="gal-logo reveal${x.bg?' dark':''}"><span${x.bg?` style="background:${esc(x.bg)}"`:''}><img src="${esc(x.url)}" alt="${esc(x.title||'Client logo')}" crossorigin="anonymous" draggable="false" oncontextmenu="return false" onload="galFit(this)"></span>${G.showNames&&x.title?`<figcaption>${esc(x.title)}</figcaption>`:''}</figure>`).join('')}</div>`
     : `<div class="gal-shots${items.length===1?' one':''}">${items.map((x,i) => `<button type="button" class="gal-shot reveal" onclick="galZoom(${i})" aria-label="${esc(x.title||'Open screenshot')}"><span class="gal-shot-img"><img src="${esc(x.url)}" alt="${esc(x.title||'Campaign result')}" loading="lazy" draggable="false" oncontextmenu="return false"><i>View larger</i></span>${x.title?`<b>${esc(x.title)}</b>`:''}</button>`).join('')}</div>`;
   return `
       <section class="sec tc-sec gal-sec gal-${kind}" id="${kind}" style="${sectionBgStyle(S)}">
@@ -7016,8 +7019,13 @@ function galSectionHtml(kind, d){
       </section>`;
 }
 /* Give every logo the same visual weight: wide logos get more width, tall ones more height */
-function galFit(img){ try{ const r = img.naturalWidth / img.naturalHeight; if (!r || !isFinite(r)) return; const A = 0.40, B = 1.6;
-    img.style.width = Math.min(90, Math.sqrt(A * r / B) * 100).toFixed(1) + '%'; img.style.maxHeight = Math.min(84, Math.sqrt(A * B / r) * 100).toFixed(1) + '%'; img.style.height = 'auto'; img.classList.add('fit'); }catch(_){} }
+function galFit(img){ try{ const r = img.naturalWidth / img.naturalHeight; if (!r || !isFinite(r)) return; const tile = img.closest('.gal-logo'), box = img.parentNode;
+    // logos on their own coloured background: the tile takes that colour so the logo fills it (older uploads are detected here)
+    if (tile && !tile.classList.contains('dark') && !img.__chk){ img.__chk = 1; try{ const c = document.createElement('canvas'); c.width = 24; c.height = 24; const x = c.getContext('2d', { willReadFrequently:true }); x.drawImage(img, 0, 0, 24, 24); const d = x.getImageData(0, 0, 24, 24).data; let n = 0, s = [0,0,0], pts = [];
+        for (let i = 0; i < 24; i++) [[i,0],[i,23],[0,i],[23,i]].forEach(p => { const k = (p[1]*24+p[0])*4; if (d[k+3] > 240){ pts.push([d[k],d[k+1],d[k+2]]); s[0] += d[k]; s[1] += d[k+1]; s[2] += d[k+2]; n++; } });
+        if (n >= 80){ const m = s.map(v => v/n); const ok = pts.filter(p => Math.abs(p[0]-m[0]) + Math.abs(p[1]-m[1]) + Math.abs(p[2]-m[2]) < 70).length / n > 0.9; if (ok && Math.min(m[0],m[1],m[2]) <= 232){ box.style.background = 'rgb(' + m.map(Math.round).join(',') + ')'; tile.classList.add('dark'); } } }catch(_){} }
+    if (tile && tile.classList.contains('dark')){ img.style.width = ''; img.style.height = ''; img.style.maxWidth = '94%'; img.style.maxHeight = '86%'; return; }
+    const A = 0.40, B = 2; img.style.width = Math.min(84, Math.sqrt(A * r / B) * 100).toFixed(1) + '%'; img.style.maxHeight = Math.min(78, Math.sqrt(A * B / r) * 100).toFixed(1) + '%'; img.style.height = 'auto'; }catch(_){} }
 function galZoom(i){
   const items = galNorm(state.gal).adstats; if (!items.length) return; GAL.zi = ((i % items.length) + items.length) % items.length; const x = items[GAL.zi];
   let lb = document.getElementById('galLb');
