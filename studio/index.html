@@ -5590,7 +5590,9 @@ body:not(.client-view) .site section.sec-hidden-ed > *{opacity:.3;filter:graysca
 body:not(.client-view) .site section.sec-hidden-ed::after{content:"HIDDEN FROM THE CLIENT";position:absolute;top:14px;right:14px;z-index:50;background:#b45309;color:#fff;font:800 11px/1 'Manrope',system-ui,sans-serif;letter-spacing:.08em;padding:7px 11px;border-radius:99px;opacity:1}
 
 /* chosen background colour on the light-design sections */
-.site .sec.bg-set::before{display:none !important}
+.site .sec.wave-off::before{display:none !important}
+.site .tc-sec.wave-tint::before{background:var(--wave,rgba(200,103,43,.32)) !important;-webkit-mask:url('assets/roadmap/terms-waves-mask.png') right top/cover no-repeat;mask:url('assets/roadmap/terms-waves-mask.png') right top/cover no-repeat}
+.site .sw-sec.wave-tint::before{background:var(--wave,rgba(200,103,43,.32)) !important;-webkit-mask:url('assets/work/waves-mask.png') right top/cover no-repeat;mask:url('assets/work/waves-mask.png') right top/cover no-repeat}
 .site .sec.bg-set.on-dark,.site .sec.bg-set.on-dark .h-1,.site .sec.bg-set.on-dark .lede,.site .sec.bg-set.on-dark .tc-eyebrow span,.site .sec.bg-set.on-dark .sw-rt,.site .sec.bg-set.on-dark .gal-logo figcaption{color:#fff !important}
 .site .sec.bg-set.on-dark .lede{color:rgba(255,255,255,.82) !important}
 .site .sec.bg-set.on-dark .h-1 .italic-display{-webkit-text-fill-color:#f3b27a !important;color:#f3b27a !important}
@@ -7031,7 +7033,7 @@ function galSectionHtml(kind, d){
     ? `<div class="gal-logos" style="--gc:${cols};--gm:${n>=3?3:2}">${items.map(x => `<figure class="gal-logo reveal${x.bg?' dark':''}"><span${x.bg?` style="background:${esc(x.bg)}"`:''}><img src="${esc(x.url)}" alt="${esc(x.title||'Client logo')}" crossorigin="anonymous" draggable="false" oncontextmenu="return false" onload="galFit(this)"></span>${G.showNames&&x.title?`<figcaption>${esc(x.title)}</figcaption>`:''}</figure>`).join('')}</div>`
     : `<div class="gal-shots${items.length===1?' one':''}">${items.map((x,i) => `<button type="button" class="gal-shot reveal" onclick="galZoom(${i})" aria-label="${esc(x.title||'Open screenshot')}"><span class="gal-shot-img"><img src="${esc(x.url)}" alt="${esc(x.title||'Campaign result')}" loading="lazy" draggable="false" oncontextmenu="return false"><i>View larger</i></span>${x.title?`<b>${esc(x.title)}</b>`:''}</button>`).join('')}</div>`;
   return `
-      <section class="sec tc-sec gal-sec gal-${kind}${secBgCls(S)}" id="${kind}" style="${sectionBgStyle(S)}">
+      <section class="sec tc-sec gal-sec gal-${kind}${secBgCls(S)}${secWaveCls(S)}" id="${kind}" style="${sectionBgStyle(S)}${secWaveStyle(S)}">
         <div class="sec-inner">
           ${S.eyebrow?`<div class="tc-eyebrow reveal"><span>${esc(S.eyebrow)}</span><i></i></div>`:''}
           <h2 class="h-1 reveal reveal-d-1">${renderSectionHeading(S)}</h2>
@@ -8496,6 +8498,14 @@ function renderSectionControlsHtml(sectionId){
         <div class="field" style="margin-top:10px"><label>Background</label>
           ${renderBgPicker(idx, sectionId, s)}
         </div>
+        ${['terms','work','clients','adstats'].includes(sectionId) ? `<div class="field" style="margin-top:10px"><label>Wave colour (the decorative wave in the top-right corner)</label>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+            <input type="color" class="wave-col" value="${esc(/^#[0-9a-f]{6}$/i.test(s.wave||'') ? s.wave : '#c8672b')}" oninput="secWaveSet('${sectionId}','wave',this.value)" style="width:44px;height:34px;padding:2px;border:1px solid #e5e7ec;border-radius:8px;background:#fff;cursor:pointer">
+            <input type="text" class="wave-txt" value="${esc(s.wave||'')}" placeholder="Automatic (e.g. #c8672b)" oninput="if(this.value===''||/^#[0-9a-fA-F]{6}$/.test(this.value))secWaveSet('${sectionId}','wave',this.value)" style="flex:1;min-width:120px">
+            <button type="button" class="add-btn" style="width:auto;padding:0 12px;flex:0 0 auto" onclick="secWaveSet('${sectionId}','wave','');this.parentNode.querySelector('.wave-txt').value=''">Automatic</button>
+          </div>
+          <label style="display:flex;align-items:center;gap:8px;font-size:12px;margin-top:8px;cursor:pointer"><input type="checkbox" ${s.waveOff?'checked':''} onchange="secWaveSet('${sectionId}','waveOff',this.checked)"> Hide the wave</label>
+        </div>` : ''}
         <button type="button" class="se-reset" onclick="resetSection(${idx})">↺ Reset this section to defaults</button>
       </details>
     </div>
@@ -8563,6 +8573,10 @@ function secBgCls(s){
   if (s.bg === 'custom'){ const hx = String(s.bgCustom||'').match(/#[0-9a-f]{6}|#[0-9a-f]{3}\b/ig) || []; if (hx.length){ const L = hx.map(h => { h = h.slice(1); if (h.length === 3) h = h.split('').map(c => c+c).join(''); const n = parseInt(h,16); return (0.299*((n>>16)&255) + 0.587*((n>>8)&255) + 0.114*(n&255)) / 255; }); dark = L.reduce((a,b) => a+b, 0) / L.length < 0.5; } else dark = /black|rgb\(\s*([0-9]{1,2})\s*,/i.test(s.bgCustom||''); }
   return ' bg-set' + (dark ? ' on-dark' : '');
 }
+/* The decorative wave in the top-right corner of those sections: keep it on any background, in a colour of your choice */
+function secWaveCls(s){ if (!s) return ''; if (s.waveOff) return ' wave-off'; return (s.wave || (s.bg && s.bg !== 'default')) ? ' wave-tint' : ''; }
+function secWaveStyle(s){ if (!s || s.waveOff) return ''; if (s.wave && /^#[0-9a-f]{3,8}$/i.test(s.wave)) return '--wave:' + s.wave + ';'; if (s.bg && s.bg !== 'default') return '--wave:' + (/on-dark/.test(secBgCls(s)) ? 'rgba(255,255,255,.2)' : 'rgba(200,103,43,.32)') + ';'; return ''; }
+function secWaveSet(id, key, val){ const s = (state.sections||[]).find(x => x.id === id); if (!s) return; s[key] = val; if (key === 'wave'){ const m = document.querySelector('[data-section-mount="'+id+'"]'); if (m){ const c = m.querySelector('.wave-col'); const t = m.querySelector('.wave-txt'); if (c && /^#[0-9a-f]{6}$/i.test(val) && c.value !== val) c.value = val; if (t && t !== document.activeElement) t.value = val; } } render(true); try{ if (typeof spMarkDirty === 'function') spMarkDirty(); }catch(_){} }
 function sectionBgStyle(s){
   if (!s) return '';
   if (s.bg === 'default' || !s.bg) return '';
@@ -10541,7 +10555,7 @@ function renderSite(){
       </section>
 
       <!-- TERMS & CONDITIONS -->
-      <section class="sec terms-sec tc-sec${secBgCls(getSection('terms'))}" id="terms" style="${sectionBgStyle(getSection('terms'))}">
+      <section class="sec terms-sec tc-sec${secBgCls(getSection('terms'))}${secWaveCls(getSection('terms'))}" id="terms" style="${sectionBgStyle(getSection('terms'))}${secWaveStyle(getSection('terms'))}">
         <div class="sec-inner">
           <div class="tc-eyebrow reveal"><span>${esc(getSection('terms').eyebrow||'Terms & Conditions')}</span><i></i></div>
           <h2 class="h-1 reveal reveal-d-1">${renderSectionHeading(getSection('terms'))}</h2>
@@ -10586,7 +10600,7 @@ function renderSite(){
           </button>`; }).join('');
         const arrow = dir => `<svg class="sw-arrow" viewBox="0 0 44 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${dir==='l'?'<path d="M42 12H3M12 3L3 12l9 9"/>':'<path d="M2 12h39M32 3l9 9-9 9"/>'}</svg>`;
         return `
-      <section class="sec sw-sec${secBgCls(getSection('work'))}" id="work" style="${sectionBgStyle(getSection('work'))}">
+      <section class="sec sw-sec${secBgCls(getSection('work'))}${secWaveCls(getSection('work'))}" id="work" style="${sectionBgStyle(getSection('work'))}${secWaveStyle(getSection('work'))}">
         <div class="sec-inner">
           <div class="sw-topline"></div>
           <h2 class="h-1 reveal reveal-d-1">${renderSectionHeading(getSection('work'))}</h2>
