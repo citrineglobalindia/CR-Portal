@@ -5588,6 +5588,15 @@ body:not(.client-view) #previewPane .site .hero-meta [data-jump]:hover{outline:1
 body:not(.client-view) .site section.sec-hidden-ed{position:relative}
 body:not(.client-view) .site section.sec-hidden-ed > *{opacity:.3;filter:grayscale(.7)}
 body:not(.client-view) .site section.sec-hidden-ed::after{content:"HIDDEN FROM THE CLIENT";position:absolute;top:14px;right:14px;z-index:50;background:#b45309;color:#fff;font:800 11px/1 'Manrope',system-ui,sans-serif;letter-spacing:.08em;padding:7px 11px;border-radius:99px;opacity:1}
+
+/* chosen background colour on the light-design sections */
+.site .sec.bg-set::before{display:none !important}
+.site .sec.bg-set.on-dark,.site .sec.bg-set.on-dark .h-1,.site .sec.bg-set.on-dark .lede,.site .sec.bg-set.on-dark .tc-eyebrow span,.site .sec.bg-set.on-dark .sw-rt,.site .sec.bg-set.on-dark .gal-logo figcaption{color:#fff !important}
+.site .sec.bg-set.on-dark .lede{color:rgba(255,255,255,.82) !important}
+.site .sec.bg-set.on-dark .h-1 .italic-display{-webkit-text-fill-color:#f3b27a !important;color:#f3b27a !important}
+.site .sec.bg-set.on-dark .tc-eyebrow i{background:linear-gradient(90deg,#f3b27a,rgba(243,178,122,.15))}
+.site .sec.bg-set.on-dark .sw-arrow,.site .sec.bg-set.on-dark .sw-rowhead{color:#fff}
+.site .sec.bg-set.on-dark .gal-shot,.site .sec.bg-set.on-dark .gal-logo span{border-color:rgba(255,255,255,.14)}
 </style>
 </head>
 <body>
@@ -5917,6 +5926,15 @@ body:not(.client-view) .site section.sec-hidden-ed::after{content:"HIDDEN FROM T
         </div>
       </details>
 
+      <!-- Ads Analytics -->
+      <details class="acc">
+        <summary><span style="display:flex;align-items:center"><span class="num">★</span>Ads Analytics · Result screenshots</span></summary>
+        <div class="acc-body">
+          <div data-section-mount="adstats"></div>
+          <div id="galEditor-adstats"></div>
+        </div>
+      </details>
+
       <!-- Selected Work -->
       <details class="acc">
         <summary><span style="display:flex;align-items:center"><span class="num">07</span>Section 07 · Selected Work · Videos, Posters &amp; Websites</span></summary>
@@ -5935,15 +5953,6 @@ body:not(.client-view) .site section.sec-hidden-ed::after{content:"HIDDEN FROM T
         <div class="acc-body">
           <div data-section-mount="clients"></div>
           <div id="galEditor-clients"></div>
-        </div>
-      </details>
-
-      <!-- Ads Analytics -->
-      <details class="acc">
-        <summary><span style="display:flex;align-items:center"><span class="num">★</span>Ads Analytics · Result screenshots</span></summary>
-        <div class="acc-body">
-          <div data-section-mount="adstats"></div>
-          <div id="galEditor-adstats"></div>
         </div>
       </details>
 
@@ -7022,7 +7031,7 @@ function galSectionHtml(kind, d){
     ? `<div class="gal-logos" style="--gc:${cols};--gm:${n>=3?3:2}">${items.map(x => `<figure class="gal-logo reveal${x.bg?' dark':''}"><span${x.bg?` style="background:${esc(x.bg)}"`:''}><img src="${esc(x.url)}" alt="${esc(x.title||'Client logo')}" crossorigin="anonymous" draggable="false" oncontextmenu="return false" onload="galFit(this)"></span>${G.showNames&&x.title?`<figcaption>${esc(x.title)}</figcaption>`:''}</figure>`).join('')}</div>`
     : `<div class="gal-shots${items.length===1?' one':''}">${items.map((x,i) => `<button type="button" class="gal-shot reveal" onclick="galZoom(${i})" aria-label="${esc(x.title||'Open screenshot')}"><span class="gal-shot-img"><img src="${esc(x.url)}" alt="${esc(x.title||'Campaign result')}" loading="lazy" draggable="false" oncontextmenu="return false"><i>View larger</i></span>${x.title?`<b>${esc(x.title)}</b>`:''}</button>`).join('')}</div>`;
   return `
-      <section class="sec tc-sec gal-sec gal-${kind}" id="${kind}" style="${sectionBgStyle(S)}">
+      <section class="sec tc-sec gal-sec gal-${kind}${secBgCls(S)}" id="${kind}" style="${sectionBgStyle(S)}">
         <div class="sec-inner">
           ${S.eyebrow?`<div class="tc-eyebrow reveal"><span>${esc(S.eyebrow)}</span><i></i></div>`:''}
           <h2 class="h-1 reveal reveal-d-1">${renderSectionHeading(S)}</h2>
@@ -8482,7 +8491,7 @@ function renderSectionControlsHtml(sectionId){
       </div>
       ${descField}
       ${richField}
-      <details class="se-more">
+      <details class="se-more" ${['work','clients','adstats'].includes(sectionId)?'open':''}>
         <summary>Background colour</summary>
         <div class="field" style="margin-top:10px"><label>Background</label>
           ${renderBgPicker(idx, sectionId, s)}
@@ -8545,6 +8554,15 @@ function getSection(id){
   return state.sections.find(s => s.id === id) || (SECTION_DEFS.find(d=>d.id===id)||{});
 }
 
+/* Sections with a fixed light design (Terms, Selected Work, Our Clients, Ads Analytics): when a background colour is chosen,
+   drop the decorative wave and switch the text to light on dark colours. */
+function secBgCls(s){
+  if (!s || !s.bg || s.bg === 'default') return '';
+  const darkNames = ['dark','charcoal','navy','forest','wine','espresso','grad-night','grad-ember','grad-aurora','grad-velvet','accent-dark','accent-bold'];
+  let dark = darkNames.includes(s.bg);
+  if (s.bg === 'custom'){ const hx = String(s.bgCustom||'').match(/#[0-9a-f]{6}|#[0-9a-f]{3}\b/ig) || []; if (hx.length){ const L = hx.map(h => { h = h.slice(1); if (h.length === 3) h = h.split('').map(c => c+c).join(''); const n = parseInt(h,16); return (0.299*((n>>16)&255) + 0.587*((n>>8)&255) + 0.114*(n&255)) / 255; }); dark = L.reduce((a,b) => a+b, 0) / L.length < 0.5; } else dark = /black|rgb\(\s*([0-9]{1,2})\s*,/i.test(s.bgCustom||''); }
+  return ' bg-set' + (dark ? ' on-dark' : '');
+}
 function sectionBgStyle(s){
   if (!s) return '';
   if (s.bg === 'default' || !s.bg) return '';
@@ -10523,7 +10541,7 @@ function renderSite(){
       </section>
 
       <!-- TERMS & CONDITIONS -->
-      <section class="sec terms-sec tc-sec" id="terms" style="${sectionBgStyle(getSection('terms'))}">
+      <section class="sec terms-sec tc-sec${secBgCls(getSection('terms'))}" id="terms" style="${sectionBgStyle(getSection('terms'))}">
         <div class="sec-inner">
           <div class="tc-eyebrow reveal"><span>${esc(getSection('terms').eyebrow||'Terms & Conditions')}</span><i></i></div>
           <h2 class="h-1 reveal reveal-d-1">${renderSectionHeading(getSection('terms'))}</h2>
@@ -10539,6 +10557,9 @@ function renderSite(){
           </div>
         </div>
       </section>
+
+      <!-- ADS ANALYTICS (image section, right after Terms) -->
+      ${galSectionHtml('adstats', d)}
 
       <!-- SELECTED WORK -->
       ${(()=>{
@@ -10565,7 +10586,7 @@ function renderSite(){
           </button>`; }).join('');
         const arrow = dir => `<svg class="sw-arrow" viewBox="0 0 44 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${dir==='l'?'<path d="M42 12H3M12 3L3 12l9 9"/>':'<path d="M2 12h39M32 3l9 9-9 9"/>'}</svg>`;
         return `
-      <section class="sec sw-sec" id="work" style="${sectionBgStyle(getSection('work'))}">
+      <section class="sec sw-sec${secBgCls(getSection('work'))}" id="work" style="${sectionBgStyle(getSection('work'))}">
         <div class="sec-inner">
           <div class="sw-topline"></div>
           <h2 class="h-1 reveal reveal-d-1">${renderSectionHeading(getSection('work'))}</h2>
@@ -10583,9 +10604,8 @@ function renderSite(){
       </section>`;
       })()}
 
-      <!-- OUR CLIENTS + ADS ANALYTICS (image sections) -->
+      <!-- OUR CLIENTS (image section) -->
       ${galSectionHtml('clients', d)}
-      ${galSectionHtml('adstats', d)}
 
       <!-- CTA — DRAMATIC accept section with floating orbs + animated gradient -->
       <section class="sec cta-sec" id="cta" style="${sectionBgStyle(getSection('cta'))}">

@@ -2983,7 +2983,7 @@ async function spDeleteGo(id){
 }
 /* ===== Proposal viewing analytics + duplicate ===== */
 const AN_SEC={hero:"Cover",requirements:"Requirements",discover:"About the business",deliverables:"What we deliver",timeline:"Roadmap",estimations:"Projected results",pricing:"Pricing",terms:"Terms & conditions",work:"Selected work",clients:"Our clients",adstats:"Ads analytics",whyus:"Why us",cta:"Accept & next steps",footer:"Footer"};
-const AN_ORDER=["hero","requirements","discover","deliverables","timeline","estimations","pricing","terms","work","clients","adstats","cta","footer"];
+const AN_ORDER=["hero","requirements","discover","deliverables","timeline","estimations","pricing","terms","adstats","work","clients","cta","footer"];
 async function sessLoad(){ try{ const r=await sb.from("sp_proposal_sessions").select("*").order("started_at",{ascending:false}).limit(3000); SP_SESS=r.data||[]; }catch(_){ SP_SESS=[]; } }
 function sessFor(id){ return SP_SESS.filter(s=>s.proposal_id===id); }
 function fmtDur(n){ n=Math.round(n||0); if(n<60)return n+"s"; const m=Math.floor(n/60), r=n%60; if(m<60)return m+"m"+(r?" "+r+"s":""); return Math.floor(m/60)+"h "+(m%60)+"m"; }
