@@ -5547,7 +5547,8 @@ body:not(.client-view) #previewPane .site .hero-meta [data-jump]:hover{outline:1
 .site .gal-logo{margin:0;background:#fff;border:1px solid #efe3d8;border-radius:16px;padding:14px 12px 12px;display:flex;flex-direction:column;align-items:center;gap:8px;box-shadow:0 6px 18px rgba(42,18,12,.05);transition:transform .25s,box-shadow .25s}
 .site .gal-logo:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(42,18,12,.1)}
 .site .gal-logo span{display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:16/10}
-.site .gal-logo img{max-width:90%;max-height:84%;object-fit:contain;-webkit-user-drag:none;user-select:none}
+.site .gal-logo span{position:relative;overflow:hidden}
+.site .gal-logo img{position:absolute;inset:0;margin:auto;max-width:90%;max-height:84%;object-fit:contain;-webkit-user-drag:none;user-select:none}
 .gal-over{outline:2px dashed #2563eb;outline-offset:4px;border-radius:10px;background:#eff6ff}
 .site .gal-logo figcaption{font-family:'Manrope','Inter Tight',sans-serif;font-size:12.5px;font-weight:700;color:#4a3a33;text-align:center;line-height:1.25}
 .site .gal-shots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:26px}
