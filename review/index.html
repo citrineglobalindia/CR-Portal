@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Content calendar review · Stepstones Solutions</title>
+<meta property="og:title" content="Content calendar for your review">
+<meta property="og:description" content="Review each post, approve it or ask for a change. Shared by Stepstones Solutions.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}html,body{margin:0}
+body{font-family:Outfit,system-ui,-apple-system,Segoe UI,sans-serif;background:#f3f5f9;color:#0f172a;line-height:1.5;-webkit-text-size-adjust:100%}
+button,input,textarea{font:inherit}
+.top{background:linear-gradient(135deg,#0b1220,#13233f);color:#fff;padding:22px 18px 74px}
+.wrap{max-width:860px;margin:0 auto}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.04em;font-size:13px;opacity:.92}
+.brand i{width:26px;height:26px;border-radius:8px;background:linear-gradient(135deg,#2563eb,#22d3ee);display:inline-block}
+.top h1{margin:18px 0 4px;font-size:clamp(24px,5vw,34px);line-height:1.15;font-weight:800}
+.top p{margin:0;color:#b6c4dc;font-size:14.5px}
+.panel{background:#fff;border-radius:18px;box-shadow:0 10px 30px rgba(15,23,42,.08);padding:18px;margin-top:-54px;position:relative}
+.prog{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.prog .bar{flex:1 1 220px;height:10px;border-radius:99px;background:#e8edf5;overflow:hidden;display:flex}
+.prog .bar i{display:block;height:100%}.bar .a{background:#16a34a}.bar .c{background:#dc2626}
+.prog b{font-size:15px}
+.counts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.chip{border:1px solid #dbe3ee;background:#fff;border-radius:99px;padding:7px 13px;font-size:13px;font-weight:600;cursor:pointer;color:#334155}
+.chip.on{background:#0f172a;border-color:#0f172a;color:#fff}
+.who{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px;padding-top:14px;border-top:1px solid #eef2f7}
+.who label{font-size:13px;color:#64748b;font-weight:600}
+.who input{flex:1 1 180px;border:1px solid #dbe3ee;border-radius:11px;padding:10px 12px;outline:none}
+.who input:focus,.cbox textarea:focus{border-color:#2563eb;box-shadow:0 0 0 3px rgba(37,99,235,.15)}
+.btn{border:0;border-radius:11px;padding:10px 16px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+.btn:disabled{opacity:.55;cursor:default}
+.ok{background:#16a34a;color:#fff}.ch{background:#fff;color:#b45309;border:1.5px solid #f3c988}.gh{background:#f1f5f9;color:#334155}.pri{background:#2563eb;color:#fff}
+.month{margin:26px 4px 10px;font-size:13px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#64748b;display:flex;justify-content:space-between}
+.card{background:#fff;border-radius:16px;box-shadow:0 2px 10px rgba(15,23,42,.05);padding:14px;margin-bottom:10px;display:grid;grid-template-columns:64px 1fr;gap:14px;border-left:5px solid #cbd5e1}
+.card.s-ok{border-left-color:#16a34a}.card.s-ch{border-left-color:#dc2626}.card.s-lock{border-left-color:#2563eb}
+.date{text-align:center;background:#f1f5f9;border-radius:12px;padding:8px 4px;align-self:start}
+.date b{display:block;font-size:24px;line-height:1.05;font-weight:800}.date span{display:block;font-size:11px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.06em}
+.meta{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:6px}
+.tag{font-size:11px;font-weight:700;border-radius:99px;padding:3px 9px;background:#eef2ff;color:#3730a3}
+.pl{font-size:11px;font-weight:700;border-radius:99px;padding:3px 9px;color:#fff}
+.st{margin-left:auto;font-size:11.5px;font-weight:800;border-radius:99px;padding:4px 10px}
+.st.p{background:#fef3c7;color:#92400e}.st.a{background:#dcfce7;color:#166534}.st.c{background:#fee2e2;color:#991b1b}.st.l{background:#dbeafe;color:#1e40af}
+.card h3{margin:0 0 4px;font-size:16px;line-height:1.35;font-weight:700}
+.card .sub{font-size:13.5px;color:#475569;white-space:pre-wrap}
+.card .cap{margin-top:8px;font-size:13.5px;background:#f8fafc;border-radius:10px;padding:9px 11px;white-space:pre-wrap;color:#334155}
+.card .cap small{display:block;font-weight:800;font-size:10.5px;letter-spacing:.1em;color:#94a3b8;text-transform:uppercase;margin-bottom:2px}
+.note{margin-top:8px;font-size:13.5px;background:#fef2f2;border:1px solid #fecaca;border-radius:10px;padding:9px 11px;color:#7f1d1d;white-space:pre-wrap}
+.note small{display:block;font-weight:800;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;margin-bottom:2px;color:#b91c1c}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.cbox{margin-top:10px;display:none}.cbox.open{display:block}
+.cbox textarea{width:100%;min-height:86px;border:1px solid #dbe3ee;border-radius:12px;padding:10px 12px;outline:none;resize:vertical}
+.cbox .row{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.empty{background:#fff;border-radius:16px;padding:40px 20px;text-align:center;color:#64748b;margin-top:18px}
+.foot{text-align:center;color:#94a3b8;font-size:12.5px;padding:26px 16px 40px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#0f172a;color:#fff;padding:11px 18px;border-radius:12px;font-weight:600;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:opacity .2s;z-index:50;max-width:92vw;text-align:center}
+.toast.on{opacity:1}.toast.err{background:#b91c1c}
+.sticky{position:sticky;bottom:0;background:rgba(243,245,249,.94);backdrop-filter:blur(6px);padding:10px 0;margin-top:8px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap;z-index:5}
+@media(max-width:560px){.card{grid-template-columns:52px 1fr;gap:10px;padding:12px}.date b{font-size:20px}.st{margin-left:0}.acts .btn{flex:1;justify-content:center}}
+</style>
+</head>
+<body>
+<div class="top"><div class="wrap"><div class="brand"><i></i>STEPSTONES SOLUTIONS</div><h1 id="ttl">Content calendar</h1><p id="sub">Loading…</p></div></div>
+<div class="wrap" style="padding:0 12px"><div id="app"></div></div>
+<div class="foot">Shared privately by Stepstones Solutions · Please do not forward this link</div>
+<div class="toast" id="toast"></div>
+<script>
+const SB_URL="https://kiwyasoqgsydpofaffyp.supabase.co", SB_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imtpd3lhc29xZ3N5ZHBvZmFmZnlwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU2ODI5MzksImV4cCI6MjExMTI1ODkzOX0.hYbInFWo-hl9WHap-P8yaWza7YIvdqeWua3QnUheAxA";
+const TOKEN=(new URLSearchParams(location.search).get("t")||"").trim();
+const PC={Instagram:"#E1306C",Facebook:"#1877F2",YouTube:"#FF0000",LinkedIn:"#0A66C2",X:"#0f172a",Threads:"#0f172a",WhatsApp:"#25D366",Google:"#4285F4"};
+let D=null, FILTER="all", BUSY=false;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function toast(m,err){ const t=$("#toast"); t.textContent=m; t.className="toast on"+(err?" err":""); clearTimeout(toast.t); toast.t=setTimeout(()=>{ t.className="toast"; },2800); }
+async function rpc(fn,body){ const r=await fetch(SB_URL+"/rest/v1/rpc/"+fn,{method:"POST",headers:{"Content-Type":"application/json",apikey:SB_KEY,Authorization:"Bearer "+SB_KEY},body:JSON.stringify(body)}); const j=await r.json().catch(()=>null); if(!r.ok) throw new Error((j&&j.message)||"Could not reach the server"); return j; }
+function ist(d){ const t=new Date(new Date(d).getTime()+330*60000); return {d:t.getUTCDate(),m:t.getUTCMonth(),y:t.getUTCFullYear(),w:t.getUTCDay()}; }
+const MON=["January","February","March","April","May","June","July","August","September","October","November","December"], DOW=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+function kind(x){ const s=x.status||""; if(s==="Approved")return "a"; if(s==="Changes Requested")return "c"; if(s==="Published"||s==="Scheduled")return "l"; return "p"; }
+function name(){ return ($("#who")?$("#who").value:"").trim(); }
+function needName(){ const n=name(); if(!n){ toast("Please type your name first",true); const i=$("#who"); if(i){ i.focus(); i.scrollIntoView({block:"center",behavior:"smooth"}); } return null; } try{ localStorage.setItem("cr_review_name",n); }catch(_){} return n; }
+function fail(msg){ $("#ttl").textContent="Content calendar"; $("#sub").textContent=""; $("#app").innerHTML='<div class="panel"><div class="empty" style="margin:0;box-shadow:none"><b style="color:#0f172a;font-size:17px">'+esc(msg)+'</b><div style="margin-top:6px">Please ask your Stepstones contact for a fresh link.</div></div></div>'; }
+async function load(first){
+  if(!TOKEN){ fail("This link is not complete."); return; }
+  try{ const j=await rpc("cr_share_get",{p_token:TOKEN}); if(!j||j.error){ fail(j&&j.error==="off"?"This review link has been turned off.":"This review link is not valid."); return; } D=j; render(); }
+  catch(e){ if(first) fail("Could not load the calendar. Check your internet connection and reload."); else toast(e.message,true); }
+}
+function render(){
+  const it=D.items||[]; const n=it.length, a=it.filter(x=>kind(x)==="a").length, c=it.filter(x=>kind(x)==="c").length, l=it.filter(x=>kind(x)==="l").length, p=n-a-c-l;
+  $("#ttl").textContent=D.client; document.title="Content calendar · "+D.client;
+  const f=it[0]&&ist(it[0].at), t=it[n-1]&&ist(it[n-1].at);
+  $("#sub").textContent=n?("Content calendar for your review · "+MON[f.m]+" "+f.y+(f.m!==t.m||f.y!==t.y?" to "+MON[t.m]+" "+t.y:"")+" · "+n+" posts"):"Content calendar for your review";
+  let saved=""; try{ saved=localStorage.getItem("cr_review_name")||""; }catch(_){}
+  const keep=$("#who")?$("#who").value:saved;
+  const show=it.filter(x=>FILTER==="all"||kind(x)===FILTER);
+  let h='<div class="panel"><div class="prog"><b>'+(a+l)+' of '+n+' approved</b><div class="bar"><i class="a" style="width:'+(n?(a+l)/n*100:0)+'%"></i><i class="c" style="width:'+(n?c/n*100:0)+'%"></i></div></div>'
+    +'<div class="counts">'+[["all","All "+n],["p","To review "+p],["a","Approved "+a],["c","Changes asked "+c]].concat(l?[["l","Already live "+l]]:[]).map(k=>'<button class="chip '+(FILTER===k[0]?"on":"")+'" onclick="FILTER=\''+k[0]+'\';render()">'+k[1]+'</button>').join("")+'</div>'
+    +'<div class="who"><label for="who">Your name</label><input id="who" placeholder="Type your name so we know who reviewed" maxlength="80" value="'+esc(keep)+'">'+(p?'<button class="btn ok" onclick="approveAll()">✓ Approve all '+p+' pending</button>':'')+'</div></div>';
+  if(!n) h+='<div class="empty">No posts have been shared in this calendar yet.</div>';
+  else if(!show.length) h+='<div class="empty">Nothing in this list.</div>';
+  let cur="";
+  show.forEach(x=>{ const d=ist(x.at), mk=MON[d.m]+" "+d.y, k=kind(x);
+    if(mk!==cur){ cur=mk; h+='<div class="month"><span>'+mk+'</span><span>'+show.filter(y=>{const q=ist(y.at);return q.m===d.m&&q.y===d.y;}).length+' posts</span></div>'; }
+    const lines=String(x.brief||"").split("\n").map(s=>s.trim()).filter(Boolean); const title=lines[0]||x.caption||x.type||"Post"; const rest=lines.slice(1).join("\n");
+    const stl={a:"Approved",c:"Changes asked",l:x.status,p:"To review"}[k];
+    h+='<div class="card '+({a:"s-ok",c:"s-ch",l:"s-lock",p:""}[k])+'" id="c-'+x.id+'"><div class="date"><span>'+DOW[d.w]+'</span><b>'+d.d+'</b><span>'+MON[d.m].slice(0,3)+'</span></div><div>'
+      +'<div class="meta">'+(x.type?'<span class="tag">'+esc(x.type)+'</span>':'')+(x.platforms||[]).map(pl=>'<span class="pl" style="background:'+(PC[pl]||"#64748b")+'">'+esc(pl)+'</span>').join("")+'<span class="st '+k+'">'+esc(stl)+'</span></div>'
+      +'<h3>'+esc(title)+'</h3>'+(rest?'<div class="sub">'+esc(rest)+'</div>':'')
+      +(x.caption&&lines[0]?'<div class="cap"><small>Caption</small>'+esc(x.caption)+(x.hashtags?'\n'+esc(x.hashtags):'')+'</div>':'')
+      +(k==="c"&&x.note?'<div class="note"><small>Change you asked for'+(x.by?' · '+esc(x.by.replace(/ \(client\)$/,"")):'')+'</small>'+esc(x.note)+'</div>':'')
+      +(k==="l"?'':'<div class="acts">'+(k==="a"?'<button class="btn gh" disabled>✓ Approved</button>':'<button class="btn ok" onclick="act(\''+x.id+'\',\'approve\')">✓ Approve</button>')+'<button class="btn ch" onclick="openBox(\''+x.id+'\')">✎ '+(k==="c"?"Edit change request":"Request a change")+'</button></div>'
+        +'<div class="cbox" id="b-'+x.id+'"><textarea id="t-'+x.id+'" maxlength="2000" placeholder="What should we change? For example: use a different date, change the topic, add our offer…">'+esc(k==="c"?x.note||"":"")+'</textarea><div class="row"><button class="btn pri" onclick="act(\''+x.id+'\',\'changes\')">Send change request</button><button class="btn gh" onclick="openBox(\''+x.id+'\',1)">Cancel</button></div></div>')
+      +'</div></div>'; });
+  $("#app").innerHTML=h;
+}
+function openBox(id,close){ const b=document.getElementById("b-"+id); if(!b)return; b.classList.toggle("open",!close); if(!close){ const t=document.getElementById("t-"+id); if(t)t.focus(); } }
+async function act(id,action){
+  if(BUSY)return; const who=needName(); if(!who)return; let note=null;
+  if(action==="changes"){ const t=document.getElementById("t-"+id); note=(t?t.value:"").trim(); if(!note){ toast("Please write what should change",true); if(t)t.focus(); return; } }
+  BUSY=true; const y=window.scrollY;
+  try{ const j=await rpc("cr_share_act",{p_token:TOKEN,p_item:id,p_action:action,p_note:note,p_name:who});
+    if(!j||j.error){ toast({locked:"This post is already scheduled or published and can no longer be changed.",invalid:"This link is no longer active.",name:"Please type your name first"}[j&&j.error]||"Could not save. Please try again.",true); }
+    else { const x=(D.items||[]).find(i=>i.id===id); if(x){ x.status=action==="approve"?"Approved":"Changes Requested"; x.note=action==="approve"?null:note; x.by=who+" (client)"; } render(); window.scrollTo(0,y); toast(action==="approve"?"Approved — thank you":"Change request sent to the team"); }
+  }catch(e){ toast(e.message||"Could not save",true); }
+  BUSY=false;
+}
+async function approveAll(){
+  if(BUSY)return; const who=needName(); if(!who)return; const p=(D.items||[]).filter(x=>kind(x)==="p").length; if(!p)return;
+  if(!confirm("Approve all "+p+" posts that are still waiting for review?\n\nPosts where you asked for a change stay as they are."))return;
+  BUSY=true;
+  try{ const j=await rpc("cr_share_act",{p_token:TOKEN,p_item:null,p_action:"approve_all",p_note:null,p_name:who}); if(!j||j.error) toast("Could not save. Please try again.",true); else { toast(j.count+" posts approved — thank you"); await load(false); } }
+  catch(e){ toast(e.message||"Could not save",true); }
+  BUSY=false;
+}
+load(true);
+</script>
+</body>
+</html>
