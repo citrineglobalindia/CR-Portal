@@ -5579,6 +5579,15 @@ body:not(.client-view) #previewPane .site .hero-meta [data-jump]:hover{outline:1
 .gal-ed-it input{width:100%;font-size:11.5px;padding:5px 7px;border:1px solid #e5e7ec;border-radius:7px;min-width:0}
 .gal-ed-act{display:flex;gap:4px}.gal-ed-act button{flex:1;border:1px solid #e5e7ec;background:#fff;border-radius:7px;padding:3px 0;font-size:12px;cursor:pointer}
 .gal-ed-act button:disabled{opacity:.35;cursor:default}.gal-ed-act button.x{color:#dc2626;border-color:#f3c4c4}
+
+.sec-hide-row{display:flex;gap:10px;align-items:flex-start;border:1px solid #e5e7ec;background:#fafaf6;border-radius:10px;padding:9px 11px;margin:4px 0 10px;cursor:pointer}
+.sec-hide-row.on{border-color:#f3c988;background:#fff7e6}
+.sec-hide-row input{margin-top:2px;width:15px;height:15px;accent-color:#b45309}
+.sec-hide-row b{display:block;font-size:12.5px}.sec-hide-row i{display:block;font-style:normal;font-size:11px;color:#6b7280;margin-top:1px}
+.sec-hid-badge{margin-left:8px;font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;background:#b45309;color:#fff;border-radius:99px;padding:2px 8px}
+body:not(.client-view) .site section.sec-hidden-ed{position:relative}
+body:not(.client-view) .site section.sec-hidden-ed > *{opacity:.3;filter:grayscale(.7)}
+body:not(.client-view) .site section.sec-hidden-ed::after{content:"HIDDEN FROM THE CLIENT";position:absolute;top:14px;right:14px;z-index:50;background:#b45309;color:#fff;font:800 11px/1 'Manrope',system-ui,sans-serif;letter-spacing:.08em;padding:7px 11px;border-radius:99px;opacity:1}
 </style>
 </head>
 <body>
@@ -8454,6 +8463,7 @@ function renderSectionControlsHtml(sectionId){
       </div>`
     : '';
   return `
+    ${sectionId==='cta' ? '' : `<label class="sec-hide-row${s.hidden?' on':''}"><input type="checkbox" ${s.hidden?'checked':''} onchange="secSetHidden('${sectionId}',this.checked)"><span><b>Hide this section from the proposal</b><i>${s.hidden?'Hidden — the client will not see it, and it is left out of the PDF.':'Tick to leave this section out of the client link and the PDF. Your content is kept.'}</i></span></label>`}
     <div class="se-mount-block">
       <div class="se-mount-title">Section text · shown at the top of this section</div>
       ${(sectionId==='pricing'||sectionId==='work') ? '' : `<div class="field"><label>Small label (above the heading)</label>
@@ -8514,6 +8524,16 @@ function bgPreviewColor(s){
   return p ? p.swatch : '#ffffff';
 }
 
+/* Hide / show a whole section. Hidden sections are removed from the client link and the PDF; in the editor they stay visible but dimmed. */
+function secIsHidden(id){ const s = (state.sections||[]).find(x => x.id === id); return !!(s && s.hidden); }
+function secSetHidden(id, on){ const s = (state.sections||[]).find(x => x.id === id); if (!s) return; s.hidden = !!on; try{ refreshSectionMount(id); }catch(_){} try{ rebuildBgPicker(id); }catch(_){} const lab = document.querySelector('[data-section-mount="'+id+'"] .sec-hide-row'); if (lab){ lab.classList.toggle('on', !!on); const i = lab.querySelector('i'); if (i) i.textContent = on ? 'Hidden — the client will not see it, and it is left out of the PDF.' : 'Tick to leave this section out of the client link and the PDF. Your content is kept.'; } render(true); try{ if (typeof spMarkDirty === 'function') spMarkDirty(); }catch(_){} showToast(on ? 'Section hidden from the proposal' : 'Section is visible again'); }
+function secApplyHidden(){
+  try{ const client = document.body.classList.contains('client-view') || (typeof SP !== 'undefined' && /client/.test(SP.mode||''));
+    (state.sections||[]).forEach(s => { document.querySelectorAll('.site section[id="'+s.id+'"]').forEach(el => { if (s.hidden){ if (client) el.remove(); else el.classList.add('sec-hidden-ed'); } else el.classList.remove('sec-hidden-ed'); });
+      document.querySelectorAll('.site a[href="#'+s.id+'"]').forEach(a => { if (s.hidden && client) a.remove(); else a.style.opacity = s.hidden ? '.35' : ''; }); });
+    document.querySelectorAll('details.acc').forEach(d => { const m = d.querySelector('[data-section-mount]'); if (!m) return; const hid = secIsHidden(m.getAttribute('data-section-mount')); let b = d.querySelector('summary .sec-hid-badge'); if (hid && !b){ b = document.createElement('span'); b.className = 'sec-hid-badge'; b.textContent = 'Hidden'; d.querySelector('summary span').appendChild(b); } else if (!hid && b) b.remove(); });
+  }catch(_){}
+}
 function updateSection(idx, key, val){
   if (!state.sections[idx]) return;
   state.sections[idx][key] = val;
@@ -9011,6 +9031,9 @@ function invPay(id,v){ var e=document.getElementById(id); if(e) e.value=v; invTo
 
 /* ===================== RENDER ===================== */
 function render(skipItems){
+  try{ return renderInner(skipItems); } finally { secApplyHidden(); }
+}
+function renderInner(skipItems){
   try{ ptypeSync(); }catch(_){}
   try{ syncBoundDescs(); }catch(_){}
   try{ invSyncLeft(); }catch(_){}
@@ -11676,10 +11699,10 @@ function spPdfHtml(d, acc){
   </div>`;
   // 2. about
   const about = (d.clientAbout||'').trim(), rich = (sec('discover').desc||'').trim();
-  if (about || rich) h += `<div class="pg">${head(sec('discover').eyebrow||'About Your Business', sec('discover').heading||'Understanding your business', '')}${about?`<p class="pp">${esc(about)}</p>`:''}${rich?`<div class="prich">${mdToHtml(rich)}</div>`:''}</div>`;
+  if (about || rich) h += `<div class="pg" data-s="discover">${head(sec('discover').eyebrow||'About Your Business', sec('discover').heading||'Understanding your business', '')}${about?`<p class="pp">${esc(about)}</p>`:''}${rich?`<div class="prich">${mdToHtml(rich)}</div>`:''}</div>`;
   // 3. services
   if ((d.req||[]).length){
-    h += `<div class="pg${(about||rich)?' flow':''}">${head(sec('requirements').eyebrow||'Services Required', sec('requirements').heading||'What you need', sec('requirements').desc)}`;
+    h += `<div class="pg${(about||rich)?' flow':''}" data-s="requirements">${head(sec('requirements').eyebrow||'Services Required', sec('requirements').heading||'What you need', sec('requirements').desc)}`;
     h += d.req.map((r,i) => { const D = dlvParse(reqDetail(r)); const steps = D.pts;
       return `<div class="svc"><div class="pdf-avoid"><div class="svc-h"><span class="svc-n" style="background:${esc(r.color||'#c2703f')}">${String(i+1).padStart(2,'0')}</span><div><b>${esc(r.t)}</b><span>${esc(r.d||'')}</span></div></div>`
         + D.intro.slice(0,1).map(x=>`<p class="svc-p">${esc(x)}</p>`).join('') + `</div>`
@@ -11690,18 +11713,18 @@ function spPdfHtml(d, acc){
   // 4. deliverables
   const dl = dlvActive();
   if (dl && dl.length){
-    h += `<div class="pg">${head(sec('deliverables').eyebrow||'What We Deliver', sec('deliverables').heading||'What we deliver', d.solIntro)}`;
+    h += `<div class="pg" data-s="deliverables">${head(sec('deliverables').eyebrow||'What We Deliver', sec('deliverables').heading||'What we deliver', d.solIntro)}`;
     h += dl.map(g => `<div class="dg"><div class="dg-hw pdf-avoid"><div class="dg-h" style="border-color:${esc(g.color||'#c2703f')};color:${esc(g.color||'#c2703f')}">${esc(g.cat)}</div></div><div class="dg-items">${pairs((g.items||[]).map(it=>`<div class="dg-it"><i>${it.e||'•'}</i><div><b>${esc(it.t)}</b><span>${esc(it.d||'')}</span></div></div>`), 'dg-row')}</div></div>`).join('');
     h += `</div>`;
   }
   // 5. timeline
   if ((d.timeline||[]).length){
-    h += `<div class="pg">${head(sec('timeline').eyebrow||'Timeline', sec('timeline').heading||'Timeline', sec('timeline').desc)}`;
+    h += `<div class="pg" data-s="timeline">${head(sec('timeline').eyebrow||'Timeline', sec('timeline').heading||'Timeline', sec('timeline').desc)}`;
     h += d.timeline.map((x,i)=>`<div class="tl pdf-avoid"><div class="tl-n">${i+1}</div><div class="tl-b"><div class="tl-h"><b>${esc(x.n)}</b>${x.dur?`<em>${esc(x.dur)}</em>`:''}</div><p>${esc(x.d||'')}</p>${(x.feats||[]).length?`<div class="tl-f">${x.feats.map(f=>`<i>${esc(f.t)}</i>`).join('')}</div>`:''}</div></div>`).join('');
     h += `</div>`;
   }
   // 6. pricing
-  h += `<div class="pg">${head(sec('pricing').eyebrow||'Investment', sec('pricing').heading||'Pricing', sec('pricing').desc)}`;
+  h += `<div class="pg" data-s="pricing">${head(sec('pricing').eyebrow||'Investment', sec('pricing').heading||'Pricing', sec('pricing').desc)}`;
   h += `<table class="pt"><thead><tr><th>Item</th>${single?'':'<th>Billing</th>'}<th class="r">${single?'':'Cost ('+esc(cur)+')'}</th></tr></thead><tbody>`
     + (d.prices||[]).map(x=>`<tr class="pdf-avoid"><td><b>${esc(x.d)}</b>${x.note?`<span>${esc(x.note)}</span>`:''}</td>${single?'':`<td>${x.bill==='monthly'?'Monthly':'One-time'}</td>`}<td class="r">${single?'Included':((Number(x.a)||0)>0?(Math.round(x.a)).toLocaleString('en-IN'):'To be confirmed')}</td></tr>`).join('')
     + (single?`<tr class="pk pdf-avoid"><td><b>${esc(P.label||'Total package fee')}</b><span>${sM?'Billed monthly':'One-time'}</span></td><td class="r"><b>${(Number(P.amt)||0)>0?money(P.amt)+(sM?' / month':''):'To be confirmed'}</b></td></tr>`:'')
@@ -11714,7 +11737,7 @@ function spPdfHtml(d, acc){
   h += `</div>`;
   // 7. terms
   const terms = termsActive();
-  if (terms && terms.length) h += `<div class="pg">${head(sec('terms').eyebrow||'Terms & Conditions', sec('terms').heading||'Terms', sec('terms').desc)}<div class="tm">${pairs(terms.map((x,i)=>`<div class="tm-i"><em>${String(i+1).padStart(2,'0')}</em><div><b>${esc(x.t)}</b><span>${esc(x.d)}</span></div></div>`), 'tm-row')}</div></div>`;
+  if (terms && terms.length) h += `<div class="pg" data-s="terms">${head(sec('terms').eyebrow||'Terms & Conditions', sec('terms').heading||'Terms', sec('terms').desc)}<div class="tm">${pairs(terms.map((x,i)=>`<div class="tm-i"><em>${String(i+1).padStart(2,'0')}</em><div><b>${esc(x.t)}</b><span>${esc(x.d)}</span></div></div>`), 'tm-row')}</div></div>`;
   // 8. acceptance
   const link = (typeof SP !== 'undefined' && SP.slug) ? 'https://proposal.stepstones.in/' + SP.slug : '';
   const vn = (d.validNote||'').trim() ? d.validNote.trim().split('{date}').join(fmtDate(d.pvalid)) : `This proposal is valid until ${fmtDate(d.pvalid)}.`;
@@ -11792,6 +11815,7 @@ function spPdfHtml(d, acc){
   .ppdf .sig span{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#8a7a70}.ppdf .sig i{display:block;height:54px;border-bottom:1.5px solid #14100d;margin-bottom:6px}
   .ppdf .sig b{display:block}.ppdf .sig em{font-style:normal;color:#6b5a50;font-size:11.5px}
   .ppdf .ct{text-align:center;color:#8a7a70;font-size:11px;border-top:1px solid #eadfd6;padding-top:12px}`;
+  try{ const hid = (state.sections||[]).filter(x => x.hidden).map(x => x.id); if (hid.length){ const tmp = document.createElement('div'); tmp.innerHTML = h; hid.forEach(id => tmp.querySelectorAll('[data-s="'+id+'"]').forEach(el => el.remove())); tmp.querySelectorAll('.pn').forEach((el,i) => { el.textContent = String(i+1).padStart(2,'0'); }); h = tmp.innerHTML; } }catch(_){}
   return `<style>${css}</style><div class="ppdf">${h}</div>`;
 }
 function spPdfPreviewClose(){
@@ -11999,7 +12023,7 @@ async function spTrackStart(){
   return true;
 }
 
-function spBootDone(){ try{ document.documentElement.classList.remove('sp-boot'); }catch(_){} }
+function spBootDone(){ try{ secApplyHidden(); }catch(_){} try{ document.documentElement.classList.remove('sp-boot'); }catch(_){} }
 /* ============ NEW init ============ */
 init = async function init(){
   // Run original init's prep work (theme picker etc.) — but skip its routing logic
